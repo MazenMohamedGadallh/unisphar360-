@@ -550,6 +550,57 @@ html .student-shell .search-item-text mark { background: color-mix(in srgb, var(
 }
 .g-hud-item:hover, .g-hud-item.open { border-color: var(--g-accent); background: var(--g-surface-2); }
 .g-hud-item:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+/* ---- Study plan ---- */
+html .student-shell .g-plan { padding: 20px; margin-bottom: 24px; }
+.g-plan-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 16px; }
+.g-plan-nav { display: flex; align-items: center; gap: 8px; }
+.g-plan-nav strong { min-width: 120px; text-align: center; font: 700 17px/1.2 var(--g-display); }
+.g-plan-nav .g-btn-ghost { min-height: 38px; padding: 6px 12px; }
+.g-plan-progress { flex: 1; max-width: 360px; padding-top: 0; border-top: 0; }
+/* Seven columns only when each day is wide enough to read; otherwise the week wraps. */
+.g-plan-week { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.g-plan-day {
+    display: flex; flex-direction: column; gap: 8px; padding: 10px;
+    border: 1px solid var(--g-line); border-radius: 10px; background: var(--g-panel);
+}
+.g-plan-day.today { border: 2px solid var(--g-now); }
+.g-plan-day.past { opacity: .75; }
+.g-plan-day-head { display: flex; align-items: baseline; gap: 6px; color: var(--g-muted); font-size: 13px; font-weight: 600; }
+.g-plan-day-head b { font: 700 18px/1 var(--g-display); color: var(--g-text); }
+.g-plan-day-head em { font-style: normal; color: var(--g-now); font-size: 12px; }
+.g-plan-add {
+    margin-inline-start: auto; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    border: 1px solid var(--g-line); border-radius: 6px; background: transparent; color: var(--g-muted); cursor: pointer;
+}
+.g-plan-add:hover { color: var(--g-accent-text); border-color: var(--g-accent); }
+.g-plan-add .ui-icon { width: 14px; height: 14px; }
+.g-plan-free { margin: 4px 0; text-align: center; color: var(--g-muted); font-size: 13px; }
+.g-plan-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px; background: var(--g-surface); border: 1px solid var(--g-line); }
+.g-plan-item.done .g-plan-text span { text-decoration: line-through; color: var(--g-muted); }
+.g-plan-check {
+    flex-shrink: 0; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; padding: 0;
+    border: 2px solid var(--g-outline, var(--g-line)); border-radius: 5px; background: transparent; color: var(--g-on-accent); cursor: pointer;
+}
+.g-plan-item.done .g-plan-check { background: var(--g-accent); border-color: var(--g-accent); }
+.g-plan-check .ui-icon { width: 13px; height: 13px; }
+.g-plan-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; overflow-wrap: break-word; }
+.g-plan-text small { font-weight: 400; font-size: 12px; color: var(--g-muted); }
+.g-plan-del { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--g-muted); cursor: pointer; opacity: .6; }
+.g-plan-del:hover, .g-plan-del:focus-visible { opacity: 1; color: var(--g-danger); background: var(--g-surface-2); }
+.g-plan-del .ui-icon { width: 14px; height: 14px; }
+html .student-shell .g-plan-form { padding: 24px; margin-bottom: 40px; }
+html .student-shell .g-plan-form h2 { margin: 0 0 16px; font-size: 20px; }
+.g-plan-form form { display: grid; grid-template-columns: 170px 2fr 100px 1.5fr auto; gap: 12px; align-items: end; }
+.g-plan-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--g-muted); }
+@media (max-width: 1100px) {
+    .g-plan-form form { grid-template-columns: 1fr 1fr; }
+    .g-plan-form .wide { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+    .g-plan-week { grid-template-columns: 1fr; }
+    .g-plan-form form { grid-template-columns: 1fr; }
+}
+
 /* ---- Career ---- */
 .g-career-skills { display: flex; flex-direction: column; gap: 12px; padding: 24px; margin-bottom: 24px; }
 .g-chips { display: flex; flex-wrap: wrap; gap: 6px; }
