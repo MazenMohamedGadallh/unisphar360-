@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,6 +53,33 @@ public class DailyStudyTests : IClassFixture<ApiFactory>
         var resp = await student.PostAsJsonAsync("/api/student/today/mistakes", new RecordMistakesRequest(new[] { foreign }));
         var body = await resp.Content.ReadFromJsonAsync<Dictionary<string, int>>();
         Assert.Equal(0, body!["reviewsAdded"]);
+    }
+
+    [Fact]
+    public async Task History_ShowsEachMasteredTopicWithItsTime_NewestFirst()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var mazenId = await db.Users.Where(u => u.Email == "mazenmohamed@unisphere.edu").Select(u => u.Id).SingleAsync();
+        var course = await db.Courses.FirstAsync();
+        var material = await db.CourseMaterials.FirstAsync(m => m.CourseId == course.Id);
+        var older = new Models.CourseTopic { CourseId = course.Id, MaterialId = material.Id, OrderIndex = 9001, Title = "History test A" };
+        var newer = new Models.CourseTopic { CourseId = course.Id, MaterialId = material.Id, OrderIndex = 9002, Title = "History test B" };
+        db.CourseTopics.AddRange(older, newer);
+        await db.SaveChangesAsync();
+        var at = DateTime.UtcNow.AddMinutes(-5);
+        db.TopicProgress.AddRange(
+            new Models.TopicProgress { UserId = mazenId, TopicId = older.Id, MasteredAtUtc = at.AddDays(-1) },
+            new Models.TopicProgress { UserId = mazenId, TopicId = newer.Id, MasteredAtUtc = at });
+        await db.SaveChangesAsync();
+
+        var history = await _factory.StudentClient.GetFromJsonAsync<List<ProgressEventDto>>("/api/student/today/history");
+
+        var mine = history!.Where(e => e.Title.StartsWith("History test")).ToList();
+        Assert.Equal(new[] { "History test B", "History test A" }, mine.Select(e => e.Title));
+        Assert.All(mine, e => Assert.True(e.IsTopic && e.CourseTitle == course.Title && e.TopicId != null));
+        Assert.Equal(at.ToLocalTime(), mine[0].At, TimeSpan.FromSeconds(1));
+        Assert.Equal(history.OrderByDescending(e => e.At).Select(e => e.At), history.Select(e => e.At));
     }
 
     [Fact]

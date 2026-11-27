@@ -222,6 +222,9 @@ else
     // Search, theme, assistant, notifications and the account menu: one copy, used by both shells.
     private RenderFragment TopBarTools => __builder =>
     {
+        @* Students get their XP and streak buttons in this spot instead of search. *@
+        @if (!IsStudent)
+        {
         <div class="search-wrap" @onkeydown="SearchKeyDown">
             <div class="search-box">
                 <span class="search-icon"><UiIcon Name="search" /></span>
@@ -285,6 +288,7 @@ else
                 <div class="search-backdrop" @onclick="CloseSearch"></div>
             }
         </div>
+        }
 
         <div class="top-bar-actions">
             <button type="button" class="icon-btn theme-toggle" title="Dark mode"

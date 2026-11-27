@@ -69,6 +69,24 @@ public class DailyStudyService
         return new TodayPlanDto(today, rows, done, Streak(studied, today), thisWeek, subjects);
     }
 
+    /// Everything that earned XP or kept the streak, newest first, with times in server-local time.
+    public async Task<List<ProgressEventDto>> GetHistoryAsync(int userId, CancellationToken ct)
+    {
+        var topics = (await _db.TopicProgress.AsNoTracking()
+                .Where(p => p.UserId == userId)
+                .Join(_db.CourseTopics.AsNoTracking(), p => p.TopicId, t => t.Id, (p, t) => new { p.MasteredAtUtc, t.Id, t.Title, t.CourseId })
+                .Join(_db.Courses.AsNoTracking(), x => x.CourseId, c => c.Id, (x, c) => new { x.MasteredAtUtc, x.Id, x.Title, x.CourseId, CourseTitle = c.Title })
+                .ToListAsync(ct))
+            .Select(x => new ProgressEventDto(DateTime.SpecifyKind(x.MasteredAtUtc, DateTimeKind.Utc).ToLocalTime(), true, x.Title, x.CourseTitle, x.CourseId, x.Id));
+        // Same rule as the streak: any done session tied to a lecture.
+        var reviews = (await _db.StudyPlanItems.AsNoTracking()
+                .Where(i => i.UserId == userId && i.IsDone && i.MaterialId != null)
+                .Join(_db.CourseMaterials.AsNoTracking(), i => i.MaterialId, m => m.Id, (i, m) => new { i.Date, i.Title, m.CourseId, CourseTitle = m.Course!.Title })
+                .ToListAsync(ct))
+            .Select(x => new ProgressEventDto(x.Date.Date, false, x.Title, x.CourseTitle, x.CourseId, null));
+        return topics.Concat(reviews).OrderByDescending(e => e.At).ToList();
+    }
+
     /// Days in a row with at least one studied lesson. Today still counts as open until it ends,
     /// so a streak is not broken just because today's session is not done yet.
     public static int Streak(IEnumerable<DateTime> studiedDates, DateTime today)

@@ -16,6 +16,10 @@ public class TodayController(DailyStudyService daily) : ControllerBase
     public Task<TodayPlanDto> Get(CancellationToken ct) =>
         daily.GetTodayAsync(MeId, DateTime.Today, ct);
 
+    [HttpGet("history")]
+    public Task<List<ProgressEventDto>> History(CancellationToken ct) =>
+        daily.GetHistoryAsync(MeId, ct);
+
     [HttpPost("quiz")]
     public async Task<ActionResult<DailyQuizDto>> Quiz(CancellationToken ct)
     {

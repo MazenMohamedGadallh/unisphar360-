@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UniSphere.Api.Data;
-using UniSphere.Api.Models;
+using UniSphere.Api.Dtos;
 using UniSphere.Api.Services;
 
 namespace UniSphere.Api.Controllers;
@@ -12,104 +12,75 @@ namespace UniSphere.Api.Controllers;
 [Route("api/[controller]")]
 public class CareerController : ControllerBase
 {
+    public const int PathCount = 4;
+    private const string Passed = "Passed", InProgress = "In progress", NotTaken = "Not taken";
+
     private readonly AppDbContext _db;
     public CareerController(AppDbContext db) => _db = db;
 
-    [HttpGet("recommendations")]
-    public async Task<ActionResult<IReadOnlyList<object>>> GetRecommendations()
+    /// Career paths ranked by the skills the student's own courses teach, with the courses that close each gap.
+    [HttpGet("plan")]
+    public async Task<ActionResult<StudentCareerPlanDto>> GetPlan(CancellationToken ct)
     {
         var userId = User.GetUserId();
-        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
         if (user is null) return NotFound();
 
-        // Get completed courses
-        var completedCourses = await _db.Enrollments.AsNoTracking()
-            .Where(e => e.UserId == userId && !string.IsNullOrEmpty(e.GradeLetter))
-            .Include(e => e.Course)
-            .Select(e => e.Course!.Title)
-            .ToListAsync();
-
-        var major = user.Major.ToLowerInvariant();
-        var recommendations = new List<object>();
-
-        // AI / Data Science career path
-        if (major.Contains("ai") || major.Contains("data") || major.Contains("machine") || major.Contains("computer"))
-        {
-            recommendations.Add(new
-            {
-                Title = "Machine Learning Engineer",
-                Description = "Design and implement ML models for production systems. Requires strong programming, statistics, and data modeling skills.",
-                RequiredSkills = "Python, TensorFlow/PyTorch, SQL, Statistics, Cloud (AWS/GCP)",
-                RecommendedCourses = "CS350 (Machine Learning), CS351 (Deep Learning), CS362 (NLP)",
-                InternshipTypes = "ML Engineering Intern, Data Science Intern, AI Research Intern",
-                MatchConfidence = completedCourses.Any(c => c.Contains("Machine Learning") || c.Contains("Deep Learning")) ? "High" : "Medium"
-            });
-            recommendations.Add(new
-            {
-                Title = "Data Scientist",
-                Description = "Analyze complex datasets to extract insights and build predictive models. Strong analytical and communication skills needed.",
-                RequiredSkills = "Python, R, SQL, Statistics, Data Visualization, Communication",
-                RecommendedCourses = "CS350 (Machine Learning), CS330 (Database Systems), CS120 (Discrete Math)",
-                InternshipTypes = "Data Science Intern, Business Intelligence Intern, Analytics Intern",
-                MatchConfidence = "Medium"
-            });
-        }
-
-        // Software Engineering career path
-        if (major.Contains("software") || major.Contains("computer") || major.Contains("web"))
-        {
-            recommendations.Add(new
-            {
-                Title = "Full-Stack Developer",
-                Description = "Build end-to-end web applications. Requires proficiency in frontend, backend, databases, and deployment.",
-                RequiredSkills = "JavaScript/TypeScript, React/Angular, Node.js/.NET, SQL, Git, CI/CD",
-                RecommendedCourses = "CS240 (Mobile App Dev), CS240 (Web Dev), CS330 (Database Systems)",
-                InternshipTypes = "Software Engineering Intern, Full-Stack Developer Intern, QA Intern",
-                MatchConfidence = completedCourses.Any(c => c.Contains("Web") || c.Contains("Mobile")) ? "High" : "Medium"
-            });
-        }
-
-        // Always add generic recommendations
-        recommendations.Add(new
-        {
-            Title = "Research Assistant",
-            Description = "Work with professors on cutting-edge research. Great for students considering graduate studies.",
-            RequiredSkills = "Academic writing, Literature review, Data analysis, Critical thinking",
-            RecommendedCourses = "CS362 (NLP), CS430 (Advanced Databases), CS420 (Cloud Computing)",
-            InternshipTypes = "Research Intern, Lab Assistant, Teaching Assistant",
-            MatchConfidence = "Medium"
-        });
-
-        return Ok(recommendations);
-    }
-
-    [HttpGet("skill-gaps")]
-    public async Task<ActionResult<object>> GetSkillGaps()
-    {
-        var userId = User.GetUserId();
-        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
-        if (user is null) return NotFound();
-
-        var completedCourses = await _db.Enrollments.AsNoTracking()
+        var enrolled = await _db.Enrollments.AsNoTracking()
             .Where(e => e.UserId == userId)
-            .Include(e => e.Course)
-            .Select(e => e.Course!.Title)
-            .ToListAsync();
+            .Select(e => new { e.CourseId, e.Course!.Code, e.Course.Title, e.Course.Description, e.Semester, e.GradeLetter, e.GradePoints })
+            .ToListAsync(ct);
+        var courses = enrolled
+            .GroupBy(e => e.CourseId)
+            .Select(g =>
+            {
+                // A passed attempt wins over a later retake still in progress.
+                var status = g.Any(e => e.GradeLetter != "" && e.GradePoints >= PeopleImporter.PassedGradePoints) ? Passed
+                    : g.Any(e => e.Semester == "Current") ? InProgress : NotTaken;
+                var e = g.First();
+                return (Dto: new CareerCourseDto(e.CourseId, e.Code, e.Title, status), Skills: CareerCatalog.CourseSkills(e.Title, e.Description));
+            })
+            .ToList();
 
-        var allCourses = await _db.Courses.AsNoTracking()
-            .Where(c => user.UniversityId.HasValue && c.UniversityId == user.UniversityId)
+        var enrolledIds = courses.Select(c => c.Dto.CourseId).ToHashSet();
+        var others = await _db.Courses.AsNoTracking()
+            .Where(c => user.UniversityId.HasValue && c.UniversityId == user.UniversityId && !enrolledIds.Contains(c.Id))
             .EligibleForStudent(user)
-            .Select(c => c.Title)
-            .ToListAsync();
-        var pendingCourses = allCourses.Except(completedCourses).ToList();
+            .OrderBy(c => c.Code)
+            .Select(c => new { c.Id, c.Code, c.Title, c.Description })
+            .ToListAsync(ct);
+        courses.AddRange(others.Select(c => (new CareerCourseDto(c.Id, c.Code, c.Title, NotTaken), CareerCatalog.CourseSkills(c.Title, c.Description))));
 
-        return Ok(new
-        {
-            CompletedCourses = completedCourses,
-            PendingCourses = pendingCourses,
-            Recommendation = pendingCourses.Any()
-                ? $"Consider taking {pendingCourses.First()} to broaden your skill set."
-                : "You have explored a wide range of courses. Consider advanced topics or internships."
-        });
+        var have = SkillsOf(courses.Where(c => c.Dto.Status == Passed).SelectMany(c => c.Skills));
+        var learning = SkillsOf(courses.Where(c => c.Dto.Status == InProgress).SelectMany(c => c.Skills));
+        learning.ExceptWith(have);
+
+        var paths = CareerCatalog.RoleSkills
+            .Select(role =>
+            {
+                var skills = role.Value
+                    .Select(s => new CareerSkillDto(s, have.Contains(s) ? "Have" : learning.Contains(s) ? "Learning" : "Missing"))
+                    .ToList();
+                var gaps = skills.Where(s => s.Status != "Have").Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var next = courses
+                    .Where(c => c.Dto.Status != Passed && c.Skills.Any(gaps.Contains))
+                    .OrderBy(c => c.Dto.Status == InProgress ? 0 : 1)
+                    .ThenByDescending(c => c.Skills.Count(gaps.Contains))
+                    .Select(c => c.Dto)
+                    .Take(3)
+                    .ToList();
+                var description = CareerCatalog.RoleDescriptions.GetValueOrDefault(role.Key, "");
+                return new CareerPathDto(role.Key, description, CareerCatalog.MatchPercent(role.Value, have, learning), skills, next);
+            })
+            .OrderByDescending(p => p.MatchPercent).ThenBy(p => p.Title)
+            .Take(PathCount)
+            .ToList();
+
+        var ordered = courses.Select(c => c.Dto)
+            .OrderBy(c => c.Status == InProgress ? 0 : c.Status == Passed ? 1 : 2).ThenBy(c => c.Code)
+            .ToList();
+        return new StudentCareerPlanDto(have.Order().ToList(), learning.Order().ToList(), paths, ordered);
     }
+
+    private static HashSet<string> SkillsOf(IEnumerable<string> skills) => new(skills, StringComparer.OrdinalIgnoreCase);
 }

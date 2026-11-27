@@ -447,6 +447,17 @@ public record TodayPlanItemDto(
     int Id, int CourseId, string CourseTitle, int MaterialId, string MaterialTitle,
     int Hours, bool IsDone, bool IsReview);
 
+/// Status: "Passed", "In progress" or "Not taken".
+public record CareerCourseDto(int CourseId, string Code, string Title, string Status);
+/// Status: "Have" (from a passed course), "Learning" (a current course) or "Missing".
+public record CareerSkillDto(string Name, string Status);
+public record CareerPathDto(string Title, string Description, int MatchPercent, IReadOnlyList<CareerSkillDto> Skills, IReadOnlyList<CareerCourseDto> NextCourses);
+public record StudentCareerPlanDto(IReadOnlyList<string> SkillsHave, IReadOnlyList<string> SkillsLearning,
+    IReadOnlyList<CareerPathDto> Paths, IReadOnlyList<CareerCourseDto> Courses);
+
+/// One thing the student did: a mastered topic (+1 XP, exact time) or a finished review (date only, no XP).
+public record ProgressEventDto(DateTime At, bool IsTopic, string Title, string CourseTitle, int CourseId, int? TopicId);
+
 public record TodayPlanDto(DateTime Date, IReadOnlyList<TodayPlanItemDto> Items, int DoneCount,
     int StreakDays = 0, int LessonsThisWeek = 0, IReadOnlyList<TodaySubjectDto>? Subjects = null);
 

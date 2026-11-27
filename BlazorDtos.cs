@@ -36,23 +36,6 @@ public class AuditLogEntry
     public DateTime Timestamp { get; set; }
 }
 
-public class CareerRecommendationDto
-{
-    public string Title { get; set; } = "";
-    public string Description { get; set; } = "";
-    public string RequiredSkills { get; set; } = "";
-    public string RecommendedCourses { get; set; } = "";
-    public string InternshipTypes { get; set; } = "";
-    public string MatchConfidence { get; set; } = "Medium";
-}
-
-public class SkillGapAnalysis
-{
-    public List<string> CompletedCourses { get; set; } = new();
-    public List<string> PendingCourses { get; set; } = new();
-    public string Recommendation { get; set; } = "";
-}
-
 public class EnrollmentDto
 {
     public int Id { get; set; }

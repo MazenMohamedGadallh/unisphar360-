@@ -79,9 +79,66 @@
     <div class="main-content">
         <header class="top-bar">
             <button class="menu-toggle mobile-menu-toggle" @onclick="() => SetSidebar(!SidebarOpen)" aria-label="Open menu"><UiIcon Name="menu" /></button>
-            <div class="g-hud" aria-label="Your progress">
-                <span class="g-hud-item g-hud-streak" title="Days in a row with study">@_streak-day streak</span>
-                <span class="g-hud-item g-hud-xp" title="One XP for every mastered topic">@_xp XP</span>
+            <div class="g-hud" aria-label="Your progress" @onkeydown="HudKeyDown">
+                <button type="button" class="g-hud-item g-hud-streak @(_panel == "streak" ? "open" : "")" aria-expanded="@(_panel == "streak")"
+                        title="See the days you studied" @onclick='() => TogglePanelAsync("streak")'>@_streak-day streak</button>
+                <span class="g-hud-xp-wrap">
+                    <button type="button" class="g-hud-item g-hud-xp @(_panel == "xp" ? "open" : "") @(_gain > 0 ? "gained" : "")" aria-expanded="@(_panel == "xp")"
+                            title="See where each XP came from" @onclick='() => TogglePanelAsync("xp")'>@_xp XP</button>
+                    @if (_gain > 0)
+                    {
+                        <span class="g-hud-gain" @key="_gainKey" role="status">+@_gain XP</span>
+                    }
+                </span>
+                @if (_panel is not null)
+                {
+                    <div class="g-hud-backdrop" @onclick="ClosePanel"></div>
+                    <div class="g-hud-panel" role="dialog" aria-label="@(_panel == "xp" ? "XP history" : "Streak history")">
+                        @if (_panel == "xp")
+                        {
+                            <div class="g-hud-head"><strong>@_xp XP</strong><span>One XP each time you master a topic (100% on its quiz).</span></div>
+                        }
+                        else
+                        {
+                            <div class="g-hud-head"><strong>@_streak-day streak</strong><span>A day counts when you master a topic or finish a review.</span></div>
+                            <div class="g-hud-days" aria-label="Last 14 days">
+                                @for (var d = 13; d >= 0; d--)
+                                {
+                                    var day = DateTime.Today.AddDays(-d);
+                                    var on = _history?.Any(e => e.At.Date == day) == true;
+                                    var tip = day.ToString("ddd d MMM") + (on ? " · studied" : "");
+                                    <span class="@(on ? "on" : "")" title="@tip">@(day.ToString("ddd")[0])</span>
+                                }
+                            </div>
+                        }
+                        @if (_history is null)
+                        {
+                            <p class="g-hud-empty">Loading…</p>
+                        }
+                        else
+                        {
+                            var rows = _panel == "xp" ? _history.Where(e => e.IsTopic).ToList() : _history;
+                            if (rows.Count == 0)
+                            {
+                                <p class="g-hud-empty">@(_panel == "xp" ? "No XP yet. Master a topic to earn your first one." : "No study days yet. Finish a lesson to start a streak.")</p>
+                            }
+                            <div class="g-hud-list">
+                                @foreach (var group in rows.GroupBy(e => e.At.Date))
+                                {
+                                    <div class="g-hud-day">@DayLabel(group.Key)<small>@(group.Count(e => e.IsTopic)) XP</small></div>
+                                    @foreach (var e in group)
+                                    {
+                                        <a class="g-hud-row" href="@(e.TopicId is int t ? $"/student/topics/{t}" : $"/student/subjects/{e.CourseId}")" @onclick="ClosePanel">
+                                            <span class="g-hud-tag @(e.IsTopic ? "xp" : "")">@(e.IsTopic ? "+1 XP" : "Review")</span>
+                                            <span class="g-hud-what">@e.Title<small>@e.CourseTitle</small></span>
+                                            <time>@(e.IsTopic ? e.At.ToString("h:mm tt") : "")</time>
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                }
             </div>
             @TopBarTools
         </header>
@@ -117,7 +174,45 @@
         catch (Exception) { _xp = 0; }
     }
 
-    private void OnProgressChanged() => _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    private string? _panel;
+    private List<ProgressEventDto>? _history;
+
+    private async Task TogglePanelAsync(string which)
+    {
+        _panel = _panel == which ? null : which;
+        if (_panel is null) return;
+        try { _history = await Http.GetFromJsonAsync<List<ProgressEventDto>>("/api/student/today/history") ?? new(); }
+        catch (Exception) { _history = new(); }
+    }
+
+    private void ClosePanel() => _panel = null;
+
+    private void HudKeyDown(KeyboardEventArgs e) { if (e.Key == "Escape") _panel = null; }
+
+    private static string DayLabel(DateTime day) =>
+        day == DateTime.Today ? "Today" : day == DateTime.Today.AddDays(-1) ? "Yesterday" : day.ToString("dddd, d MMM yyyy");
+
+    private int _gain;
+    private int _gainKey;
+
+    private void OnProgressChanged() => _ = InvokeAsync(async () =>
+    {
+        var before = _xp;
+        await LoadAsync();
+        _history = null;
+        _panel = null;
+        if (_xp > before)
+        {
+            // Show "+N XP" floating up from the badge, then clear it.
+            _gain = _xp - before;
+            var key = ++_gainKey;
+            StateHasChanged();
+            await Task.Delay(1800);
+            if (key != _gainKey) return;
+            _gain = 0;
+        }
+        StateHasChanged();
+    });
 
     private Task CloseSidebar() => SetSidebar(false);
 

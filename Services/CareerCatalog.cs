@@ -65,7 +65,58 @@ public static class CareerCatalog
         ["NLP Engineer"] = ["Python", "NLP", "Machine Learning", "Deep Learning", "Git"]
     };
 
-    public static readonly string[] DefaultSkills = ["Communication", "Teamwork", "Problem Solving", "Time Management"];
+    public static readonly Dictionary<string, string> RoleDescriptions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Machine Learning Engineer"] = "Builds and ships machine learning models that run in real products.",
+        ["Data Scientist"] = "Finds answers in data and builds models that predict what happens next.",
+        ["Data Analyst"] = "Turns raw data into reports and dashboards that help people decide.",
+        ["Backend Developer"] = "Builds the servers, APIs and databases behind apps and websites.",
+        ["Full-Stack Developer"] = "Builds complete web apps, from the page in the browser to the database.",
+        ["Frontend Developer"] = "Builds the screens people see and click in a web app.",
+        ["Mobile Developer"] = "Builds apps for Android and iPhone.",
+        ["DevOps Engineer"] = "Keeps software building, shipping and running smoothly on servers and the cloud.",
+        ["QA Engineer"] = "Tests software and finds bugs before users do.",
+        ["Software Engineer"] = "Designs, writes and maintains software in a team.",
+        ["NLP Engineer"] = "Builds software that reads, understands and writes human language.",
+    };
+
+    // Course titles rarely name tools, so common course subjects map to the skills they teach.
+    private static readonly (string Pattern, string[] Skills)[] CourseSkillHints =
+    [
+        (@"database|\bdbms\b|data\s?management", ["SQL"]),
+        (@"\bweb\b|internet\s?programming", ["HTML/CSS", "JavaScript"]),
+        (@"data\s?(mining|science|analytics|visuali)|big\s?data", ["Data Analysis", "Python"]),
+        (@"artificial\s?intelligence|\bai\b", ["Machine Learning", "Python"]),
+        (@"neural|computer\s?vision", ["Deep Learning", "Python"]),
+        (@"programming|algorithm|data\s?structure", ["Problem Solving"]),
+        (@"operating\s?system", ["Linux"]),
+        (@"cloud", ["AWS", "Azure"]),
+        (@"software\s?(engineering|testing|quality)", ["Testing", "Agile/Scrum", "Git"]),
+        (@"probability|statistic", ["Statistics"]),
+        (@"network|distributed", ["Linux"]),
+        (@"mobile|android", ["Mobile Development"]),
+        (@"project|technical\s?writing|presentation", ["Communication", "Teamwork"]),
+    ];
+
+    public static List<string> CourseSkills(string title, string? description)
+    {
+        var text = $"{title} {description}";
+        var skills = DetectSkills(text);
+        foreach (var (pattern, hinted) in CourseSkillHints)
+            if (Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase))
+                skills.AddRange(hinted);
+        return skills.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// Match for one role: a skill from a passed course counts fully, one being learned now counts half.
+    public static int MatchPercent(IReadOnlyCollection<string> required, ICollection<string> have, ICollection<string> learning)
+    {
+        if (required.Count == 0) return 0;
+        var score = required.Sum(r => have.Contains(r) ? 1.0 : learning.Contains(r) ? 0.5 : 0);
+        return (int)Math.Round(100 * score / required.Count, MidpointRounding.AwayFromZero);
+    }
+
+    public static readonly string[] DefaultSkills =["Communication", "Teamwork", "Problem Solving", "Time Management"];
 
     public static readonly Dictionary<string, string[]> InterviewQuestions = new(StringComparer.OrdinalIgnoreCase)
     {
