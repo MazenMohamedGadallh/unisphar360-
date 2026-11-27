@@ -107,7 +107,7 @@ public record CreateCourseAssignmentRequest(int DoctorUserId, int CourseId);
 
 // AI teaching assistant (/api/doctor/ai)
 
-public record QuizGenerationRequest(int CourseId, int? MaterialId, int QuestionCount = 5);
+public record QuizGenerationRequest(int CourseId, int? MaterialId, int QuestionCount = 5, IReadOnlyList<string>? AvoidQuestions = null);
 
 public record GeneratedQuestionDto(
     string Question, IReadOnlyList<string> Options, int CorrectIndex,

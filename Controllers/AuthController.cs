@@ -146,6 +146,61 @@ public class AuthController : ControllerBase
         return Ok(BuildResponse(user));
     }
 
+    // Google / GitHub / Facebook sign-in: the browser signs in with Firebase and sends us its ID token.
+    [AllowAnonymous]
+    [HttpPost("firebase")]
+    public async Task<ActionResult<AuthResponse>> FirebaseLogin(FirebaseLoginRequest req, [FromServices] IFirebaseTokenVerifier verifier)
+    {
+        if (!verifier.IsConfigured)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, "Social sign-in is not set up on this server.");
+
+        FirebaseIdentity? identity;
+        try { identity = await verifier.VerifyAsync(req.IdToken ?? ""); }
+        catch { return StatusCode(StatusCodes.Status503ServiceUnavailable, "Could not reach Google to check the sign-in. Try again."); }
+        if (identity is null) return Unauthorized("The sign-in could not be verified. Try again.");
+
+        var email = (identity.Email ?? "").Trim().ToLowerInvariant();
+        if (email.Length == 0)
+            return BadRequest("That account doesn't share an email address. Make your email visible on it, or sign in another way.");
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (user is not null)
+        {
+            if (user.IsDeleted) return Unauthorized("This account no longer exists. Contact an administrator.");
+            // Only a provider-verified email may unlock an existing account, or anyone could claim it.
+            if (!identity.EmailVerified)
+                return Conflict("An account with this email already exists. Sign in with your password, or use Google with the same email.");
+            if (!user.IsActive)
+                return StatusCode(StatusCodes.Status403Forbidden, "This account has been deactivated. Contact an administrator.");
+        }
+        else
+        {
+            var parts = (identity.Name ?? "").Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            var first = parts.Length > 0 ? parts[0] : email.Split('@')[0];
+            var last = parts.Length > 1 ? parts[1] : "";
+            user = new AppUser
+            {
+                FirstName = first,
+                LastName = last,
+                FullName = $"{first} {last}".Trim(),
+                Email = email,
+                Major = "Undeclared",
+                Role = UserRole.Student,
+                // No usable password: this account signs in through its provider only.
+                PasswordHash = PasswordService.Hash(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)))
+            };
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync();
+            _db.SemesterRecords.Add(new SemesterRecord { UserId = user.Id, Label = "Current semester", IsCurrent = true });
+            _db.Notifications.Add(new Notification { UserId = user.Id, Title = "Welcome to UniSphere 360+", Body = "Your account is ready. Add your university and department from your profile." });
+        }
+
+        user.LastLoginAtUtc = DateTime.UtcNow;
+        _db.LoginRecords.Add(new LoginRecord { UserId = user.Id });
+        await _db.SaveChangesAsync();
+        return Ok(BuildResponse(user));
+    }
+
     [AllowAnonymous]
     [HttpGet("roles")]
     public async Task<IReadOnlyList<RoleDto>> Roles() =>

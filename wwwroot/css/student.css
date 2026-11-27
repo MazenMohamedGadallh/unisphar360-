@@ -1,0 +1,748 @@
+/* Student skin, ported from the Stitch "UniSphere 360+ HUD" design system.
+   Scoped to .student-shell; loaded after theme.css. Shared-class selectors are prefixed with `html`
+   so they beat the [data-theme="dark"] .x rules in theme.css in both themes.
+   The sidebar logo (image + its animation from theme.css) is intentionally left untouched. */
+
+/* ---- Tokens (light default) ---- */
+.student-shell, .signin, .reg-hub, .role-shell {
+    --g-bg: #f4f1fa;          /* page background */
+    --g-panel: #faf8fe;       /* sidebar, top bar, inputs */
+    --g-surface: #ffffff;     /* cards */
+    --g-surface-2: #f1ecfb;   /* raised / selected */
+    --g-surface-3: #e7dff7;   /* locked nodes */
+    --g-line: #dfd6f5;        /* borders */
+    --g-outline: #7c6fa3;
+    --g-text: #1e1438;
+    --g-muted: #5b4d80;
+    --g-track: #e4dcf6;       /* empty XP segments */
+    --g-accent: #6d28d9;      /* royal purple: main actions, done, XP, mastery */
+    --g-accent-text: #6d28d9;
+    --g-on-accent: #ffffff;
+    --g-now: #855300;         /* amber: streak and "next up" highlights only */
+    --g-on-now: #ffffff;
+    --g-locked: #7c6fa3;
+    --g-danger: #ba1a1a;
+    --g-danger-bg: #ffdad6;
+    --g-on-danger-bg: #93000a;
+    --g-ok: #15803d;          /* success messages */
+    --g-display: "Sofia Sans Semi Condensed", "Mulish", system-ui, sans-serif;
+    --g-body: "Mulish", system-ui, sans-serif;
+    --g-mono: "Source Code Pro", ui-monospace, monospace;
+    background: var(--g-bg);
+    color: var(--g-text);
+    font-family: var(--g-body);
+    font-size: 15px;
+    line-height: 1.6;
+}
+[data-theme="dark"] .student-shell, [data-theme="dark"] .signin, [data-theme="dark"] .reg-hub, [data-theme="dark"] .role-shell {
+    --g-bg: #110c21;
+    --g-panel: #17102e;
+    --g-surface: #1f1738;
+    --g-surface-2: #2a2048;
+    --g-surface-3: #342857;
+    --g-line: #36285e;
+    --g-outline: #8b7fb8;
+    --g-text: #f5f3ff;
+    --g-muted: #c4b8e8;
+    --g-track: #36285e;
+    --g-accent: #a78bfa;
+    --g-accent-text: #c4b5fd;
+    --g-on-accent: #1e1038;
+    --g-now: #ffb95f;
+    --g-on-now: #472a00;
+    --g-locked: #8b7fb8;
+    --g-danger: #ffb4ab;
+    --g-danger-bg: #93000a;
+    --g-on-danger-bg: #ffdad6;
+    --g-ok: #4ade80;
+}
+
+/* Point the shared theme.css variables at the Stitch tokens, so pages and components we never restyled
+   (charts, chat, tables) pick up the new colors too. The --color-* copies are resolved on :root, so they are set again here. */
+.student-shell, .signin, .reg-hub, .role-shell {
+    --primary: var(--g-accent); --primary-hover: var(--g-accent); --primary-strong: var(--g-accent);
+    --primary-light: var(--g-surface-2); --primary-soft: var(--g-surface-2); --on-primary: var(--g-on-accent);
+    --highlight: var(--g-accent); --highlight-light: var(--g-surface-2);
+    --accent-from: var(--g-accent); --accent-to: var(--g-accent); --banner-from: var(--g-surface-2); --banner-to: var(--g-surface-2);
+    --hero-from: var(--g-surface-2); --hero-to: var(--g-surface-2); --on-hero: var(--g-text);
+    --secondary: var(--g-now); --secondary-light: var(--g-surface-2);
+    --success: var(--g-ok); --success-light: var(--g-surface-2);
+    --warning: var(--g-now); --warning-light: var(--g-surface-2);
+    --danger: var(--g-danger); --danger-hover: var(--g-danger); --danger-light: var(--g-danger-bg);
+    --bg: var(--g-bg); --surface: var(--g-surface); --card: var(--g-surface); --surface-2: var(--g-surface-2);
+    --field-bg: var(--g-panel); --sidebar-bg: var(--g-panel); --topbar-bg: var(--g-bg);
+    --border: var(--g-line); --border-strong: var(--g-outline);
+    --text: var(--g-text); --text-secondary: var(--g-muted); --text-muted: var(--g-muted);
+    --shadow-xs: none; --shadow: none; --shadow-md: none; --shadow-glow: none;
+    --font-sans: var(--g-body); --font-serif: var(--g-display);
+    --color-primary: var(--g-accent); --color-primary-light: var(--g-surface-2); --color-primary-soft: var(--g-surface-2);
+    --color-primary-hover: var(--g-accent); --color-secondary: var(--g-now); --color-secondary-light: var(--g-surface-2);
+    --color-success: var(--g-ok); --color-success-light: var(--g-surface-2);
+    --color-warning: var(--g-now); --color-warning-light: var(--g-surface-2);
+    --color-danger: var(--g-danger); --color-danger-light: var(--g-danger-bg); --color-danger-hover: var(--g-danger);
+    --color-bg: var(--g-bg); --color-surface: var(--g-surface); --color-card: var(--g-surface); --color-border: var(--g-line);
+    --color-text: var(--g-text); --color-text-secondary: var(--g-muted); --color-text-muted: var(--g-muted);
+    --color-banner-from: var(--g-surface-2); --color-banner-to: var(--g-surface-2);
+    --shadow-card: none; --shadow-card-lg: none;
+}
+
+/* ---- Shape helpers (names kept from the first skin; now rounded panels with a hairline edge) ---- */
+.g-cut, .g-cut-sm { border-radius: 12px; }
+
+.g-label { font: 600 13px/1.4 var(--g-body); letter-spacing: .01em; color: var(--g-muted); }
+
+/* ---- Buttons ---- */
+.g-btn, .g-btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 22px; border: 1px solid transparent; border-radius: 8px;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    font: 600 15px/1.2 var(--g-body);
+}
+/* The main "do this next" action is royal purple; everything else stays calm. */
+.g-btn { background: var(--g-accent); color: var(--g-on-accent); }
+.g-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.g-btn-ghost { background: var(--g-panel); color: var(--g-text); border-color: var(--g-line); }
+.g-btn-ghost:hover:not(:disabled) { background: var(--g-surface-2); }
+.g-btn:disabled, .g-btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---- Level badge ---- */
+.g-badge {
+    display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; border-radius: 4px;
+    background: var(--g-surface-2); color: var(--g-accent-text);
+    font: 700 14px/1.2 var(--g-display); font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+
+/* ---- Segmented XP bar ---- */
+.g-seg { display: flex; gap: 4px; max-width: 320px; }
+.g-seg span { flex: 1; height: 8px; border-radius: 9999px; background: var(--g-track); }
+.g-seg span.on { background: var(--g-accent); }
+
+/* ---- Hexagon mission node ---- */
+.g-hex {
+    display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 66px;
+    background: var(--g-surface-3); color: var(--g-muted);
+    font: 700 20px/1 var(--g-display); font-variant-numeric: tabular-nums;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.g-hex.done { background: var(--g-accent); color: var(--g-on-accent); }
+.g-hex.now { background: var(--g-now); color: var(--g-on-now); width: 72px; height: 80px; }
+.g-hex.lock { background: var(--g-surface-3); color: var(--g-muted); }
+
+/* ---- Shared classes restyled inside the shell ---- */
+html .student-shell :is(h1, h2, h3, .page-header h1) {
+    font-family: var(--g-display); font-weight: 700; letter-spacing: -.01em; color: var(--g-text); text-transform: none;
+}
+html .student-shell :is(.page-header p, .loading, .empty-state) { color: var(--g-muted); }
+html .student-shell .empty-state .empty-icon {
+    background: var(--g-surface-2); color: var(--g-accent-text); border-radius: 0;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+html .student-shell .card {
+    background: var(--g-surface); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 12px;
+    box-shadow: none; background-image: none; clip-path: none;
+}
+html .student-shell .card-header { border-bottom: 1px solid var(--g-line); background: transparent; padding: 16px 24px; }
+html .student-shell .card-header h3 { font-size: 20px; letter-spacing: 0; text-transform: none; }
+html .student-shell .card-body { padding: 24px; }
+
+html .student-shell .btn {
+    min-height: 44px; padding: 10px 22px; border-radius: 8px; clip-path: none;
+    font-family: var(--g-body); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none;
+}
+html .student-shell .btn-primary { background: var(--g-accent); color: var(--g-on-accent); border-color: transparent; box-shadow: none; }
+html .student-shell .btn-primary:hover:not(:disabled) { background: var(--g-accent); filter: brightness(1.08); box-shadow: none; }
+html .student-shell :is(.btn-secondary, .btn-outline) { background: var(--g-panel); color: var(--g-text); border: 1px solid var(--g-line); box-shadow: none; }
+html .student-shell :is(.btn-secondary, .btn-outline):hover:not(:disabled) { background: var(--g-surface-2); color: var(--g-text); }
+html .student-shell .btn-danger { background: var(--g-danger); color: var(--g-on-accent); }
+
+html .student-shell :is(.form-input, .form-select, textarea) {
+    background: var(--g-panel); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 8px; box-shadow: none;
+    font-family: var(--g-body); font-size: 15px; padding: 11px 14px;
+}
+html .student-shell :is(.form-input, .form-select):focus { border-color: var(--g-accent); box-shadow: none; }
+html .student-shell :is(.form-input, textarea)::placeholder { color: var(--g-muted); opacity: .8; }
+html .student-shell :is(.form-group label, label.form-label, .form-label) { font-size: 13px; font-weight: 600; color: var(--g-muted); margin-bottom: 6px; }
+
+html .student-shell .alert { border-radius: 8px; background: var(--g-surface-2); color: var(--g-text); border: 1px solid var(--g-line); }
+html .student-shell .alert-error { background: var(--g-danger-bg); color: var(--g-on-danger-bg); border-color: transparent; }
+html .student-shell .alert-success { border-color: var(--g-accent); }
+html .student-shell .alert-warning { border-color: var(--g-now); }
+
+html .student-shell .status-badge {
+    border-radius: 4px; background: var(--g-surface-2); color: var(--g-text); box-shadow: none;
+    font-family: var(--g-body); font-weight: 600; font-size: 12px; letter-spacing: .01em; text-transform: none;
+}
+html .student-shell .status-badge:is(.excellent, .passed, .good, .available) { color: var(--g-accent-text); }
+html .student-shell .status-badge.in-progress { color: var(--g-now); }
+html .student-shell .status-badge:is(.needs-attention, .locked) { background: var(--g-danger-bg); color: var(--g-on-danger-bg); }
+
+html .student-shell .recommendation-item { background: transparent; border-bottom: 1px solid var(--g-line); }
+html .student-shell .recommendation-item:hover { background: var(--g-surface-2); }
+html .student-shell .recommendation-item.selected { border-color: var(--g-accent); }
+
+html .student-shell .mcq-option {
+    background: var(--g-panel); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 8px;
+    padding: 14px 16px; font-size: 15px; text-align: start;
+}
+html .student-shell .mcq-option:hover:not(:disabled) { background: var(--g-surface-2); }
+html .student-shell .mcq-option.selected { border-color: var(--g-accent); background: var(--g-surface-2); }
+html .student-shell .mcq-option.correct { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface)); }
+html .student-shell .mcq-option.wrong { border-color: var(--g-danger); background: color-mix(in srgb, var(--g-danger) 14%, var(--g-surface)); }
+
+html .student-shell :is(.data-table, table) th {
+    background: var(--g-surface-2); color: var(--g-muted); border-bottom: 1px solid var(--g-line);
+    font-family: var(--g-body); font-weight: 600; font-size: 13px; letter-spacing: 0; text-transform: none;
+}
+html .student-shell :is(.data-table, table) td { border-bottom: 1px solid var(--g-line); color: var(--g-text); }
+html .student-shell .data-table tbody tr:hover { background: var(--g-surface-2); }
+
+/* ---- XP bar, badge, subject header ---- */
+.g-xp { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100%; }
+.g-subject-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.g-subject-head h1, .g-subject-head h3 { margin: 4px 0 0; }
+.g-subject-head .g-label:first-child { font-family: var(--g-mono); font-weight: 600; font-size: 14px; }
+html .student-shell .subject-card {
+    display: flex; flex-direction: column; gap: 12px; color: var(--g-text); text-decoration: none; padding: 24px;
+}
+html .student-shell .subject-card h3 { font-family: var(--g-body); font-size: 18px; font-weight: 700; letter-spacing: 0; }
+html .student-shell .subject-card:hover { background: var(--g-surface-2); }
+html .student-shell .subject-hero { display: flex; flex-direction: column; align-items: stretch; text-align: start; gap: 16px; padding: 24px; margin-bottom: 24px; }
+html .student-shell .subject-hero .g-subject-head { width: 100%; }
+html .student-shell .subject-hero h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.2; }
+
+/* ---- My Subjects: Continue now + Behind schedule ---- */
+.g-featured { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+.g-featured.pair { grid-template-columns: 7fr 5fr; }
+html .student-shell .g-feature { justify-content: space-between; gap: 14px; }
+html .student-shell .g-feature-now { border: 2px solid var(--g-now); }
+html .student-shell .g-feature-behind { border: 1px solid var(--g-danger); }
+.g-tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 4px;
+    font: 600 13px/1.4 var(--g-body);
+}
+.g-tag .ui-icon { width: 15px; height: 15px; }
+.g-tag-now { background: var(--g-now); color: var(--g-on-now); }
+.g-tag-behind { background: var(--g-danger-bg); color: var(--g-on-danger-bg); }
+.g-feature-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+html .student-shell .g-feature-title h2 { margin: 0; font-size: 24px; line-height: 1.25; }
+.g-code { font: 600 14px/1.4 var(--g-mono); color: var(--g-muted); }
+.g-feature-text { margin: 0; color: var(--g-muted); font-size: 15px; }
+.g-feature-progress { display: flex; align-items: center; gap: 14px; padding-top: 12px; border-top: 1px solid var(--g-line); }
+.g-meter { flex: 1; height: 10px; border-radius: 9999px; background: var(--g-track); overflow: hidden; }
+.g-meter span { display: block; height: 100%; border-radius: 9999px; background: var(--g-accent); }
+.g-meter.danger span { background: var(--g-danger); }
+.g-meter-label { font: 600 13px/1.2 var(--g-body); font-variant-numeric: tabular-nums; color: var(--g-accent-text); white-space: nowrap; }
+.g-meter-label.danger { color: var(--g-danger); }
+@media (max-width: 900px) { .g-featured.pair { grid-template-columns: 1fr; } }
+
+/* ---- Mission map (subject page) ---- */
+.g-path-card { padding: 24px 16px 32px; margin-bottom: 24px; }
+.g-path { display: flex; flex-direction: column; align-items: center; gap: 16px; --swing: min(140px, 26vw); }
+.g-path-lecture {
+    align-self: stretch; margin: 16px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--g-line);
+    font: 600 16px/1.4 var(--g-body); color: var(--g-text); text-align: start;
+}
+.g-path-step {
+    display: flex; align-items: center; gap: 16px;
+    transform: translateX(calc(var(--offset) * var(--swing)));
+}
+.g-path-step .g-hex { text-decoration: none; flex-shrink: 0; }
+.g-path-step .g-hex .ui-icon { width: 24px; height: 24px; }
+/* The next mission is the one card on the map: a warm 2px frame, no glow. */
+.g-path-step.next {
+    padding: 14px 18px; border: 2px solid var(--g-now); border-radius: 12px; background: var(--g-surface-2);
+}
+.g-path-title { display: flex; flex-direction: column; gap: 2px; max-width: 220px; }
+.g-path-title a { color: var(--g-text); font-weight: 600; font-size: 16px; text-decoration: none; }
+.g-path-title a:hover { color: var(--g-accent-text); }
+.g-path-step.next .g-path-title a { font-size: 18px; font-weight: 700; }
+.g-path-step.next .g-label { color: var(--g-now); }
+.g-path-step.mastered .g-path-title a { color: var(--g-muted); font-weight: 500; }
+.g-path-locked { color: var(--g-muted); font-weight: 600; font-size: 16px; }
+.g-path-exam { margin-top: 20px; }
+.g-path-exam.locked {
+    padding: 14px 22px; border: 1px dashed var(--g-outline); border-radius: 12px; background: var(--g-panel);
+    color: var(--g-muted); font: 600 15px/1.2 var(--g-body);
+}
+@media (max-width: 640px) {
+    .g-path { --swing: 14vw; }
+    .g-path-title { max-width: 150px; }
+    .g-path-title a { font-size: 15px; }
+}
+
+/* Loading state for the subject map: a skeleton of the path instead of one plain line. */
+.g-map-loading { display: flex; flex-direction: column; gap: 24px; }
+.g-map-loading-banner { padding: 24px; border: 1px solid var(--g-accent); border-radius: 12px; background: var(--g-surface); }
+.g-map-loading-banner h2 { margin: 0; font-size: 24px; line-height: 1.3; }
+.g-map-loading-banner p { margin: 6px 0 16px; color: var(--g-muted); }
+.g-map-loading-bar { height: 8px; border-radius: 9999px; background: var(--g-track); overflow: hidden; }
+.g-map-loading-bar span { display: block; height: 100%; width: 35%; border-radius: 9999px; background: var(--g-accent); }
+.g-map-skeleton { display: flex; flex-direction: column; gap: 20px; width: min(560px, 100%); margin-inline: auto; opacity: .7; }
+.g-map-skeleton-row { display: flex; align-items: center; gap: 16px; transform: translateX(calc(var(--offset) * min(120px, 18vw))); }
+.g-map-skeleton-row .g-hex { width: 56px; height: 62px; }
+.g-map-skeleton-lines { display: flex; flex-direction: column; gap: 8px; }
+.g-map-skeleton-lines span { display: block; height: 12px; width: 120px; border-radius: 6px; background: var(--g-surface-2); }
+.g-map-skeleton-lines span + span { height: 16px; width: 200px; background: var(--g-surface-3); }
+@media (prefers-reduced-motion: no-preference) {
+    .g-map-loading-bar span { animation: g-loading 1.4s ease-in-out infinite; }
+    .g-map-skeleton :is(.g-hex, .g-map-skeleton-lines span) { animation: g-pulse 1.6s ease-in-out infinite; }
+    @keyframes g-loading { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+    @keyframes g-pulse { 50% { opacity: .45; } }
+}
+
+/* ---- Home (Stitch "Home / Today") ---- */
+.g-home { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+.g-home-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+html .student-shell .g-home-head h1 { margin: 0 0 4px; font-size: clamp(26px, 3vw, 34px); line-height: 1.18; }
+.g-home-head p { margin: 0; font-size: 16px; color: var(--g-muted); }
+.g-goal {
+    padding: 6px 16px; border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-surface);
+    font: 600 13px/1.4 var(--g-body); font-variant-numeric: tabular-nums; color: var(--g-muted); white-space: nowrap;
+}
+.g-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+html .student-shell .g-section-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 24px; line-height: 1.25; }
+.g-section-head h2 .ui-icon { width: 22px; height: 22px; color: var(--g-now); }
+.g-today-rows { display: flex; flex-direction: column; gap: 16px; }
+.g-today-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 24px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-surface);
+}
+.g-today-row.next { border-color: var(--g-now); }
+.g-today-row.done { background: var(--g-panel); }
+.g-today-main { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.g-today-titleline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+html .student-shell .g-today-titleline h3 { margin: 0; font-family: var(--g-body); font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.g-today-next { margin: 0; font-size: 15px; color: var(--g-muted); }
+.g-today-row.next .g-today-next { color: var(--g-text); font-size: 16px; }
+.g-today-donetext { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--g-accent-text); font-size: 15px; }
+.g-today-donetext .ui-icon { width: 18px; height: 18px; }
+.g-today-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.g-today-meta .g-xp { width: 192px; flex: 0 0 auto; }
+.g-today-row > :is(.g-btn, .g-btn-ghost) { flex-shrink: 0; }
+.g-today-row .g-btn .ui-icon { width: 18px; height: 18px; }
+@media (max-width: 760px) {
+    .g-today-row { flex-direction: column; align-items: stretch; padding: 18px; }
+    .g-today-row > :is(.g-btn, .g-btn-ghost) { width: 100%; }
+}
+html .student-shell .today-list.card { padding: 8px 24px; margin: 0; }
+html .student-shell .today-quiz.card { padding: 24px; margin: 8px 0 0; }
+
+.g-attention { display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px; }
+.g-attention-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+html .student-shell .g-attention-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px;
+    color: var(--g-text); text-decoration: none;
+}
+html .student-shell .g-attention-item:hover { background: var(--g-surface-2); }
+html .student-shell .g-attention-item h3 { margin: 4px 0 2px; font-family: var(--g-body); font-size: 16px; font-weight: 600; letter-spacing: 0; }
+.g-attention-item p { margin: 0; color: var(--g-muted); font-size: 15px; }
+.g-attention-item > .ui-icon { flex-shrink: 0; color: var(--g-muted); }
+.g-due-soon { color: var(--g-now); }
+@media (max-width: 760px) { .g-attention-grid { grid-template-columns: 1fr; } }
+
+/* ---- Today rows (old list markup, still used by the review items) ---- */
+html .student-shell .g-today-subject {
+    align-items: center; gap: 16px; flex-wrap: nowrap;
+    padding: 20px 24px; margin-bottom: 12px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-surface);
+}
+/* The first subject is today's main mission. */
+html .student-shell .g-today-subject:first-of-type { border-color: var(--g-now); }
+html .student-shell .g-today-subject > :is(.g-btn, .g-btn-ghost) { flex-shrink: 0; }
+html .student-shell .today-chip {
+    border-radius: 4px; background: var(--g-surface-2); color: var(--g-text); box-shadow: none; clip-path: none;
+    font-family: var(--g-body); font-weight: 600; letter-spacing: 0;
+}
+html .student-shell .today-chip .ui-icon { color: var(--g-now); }
+html .student-shell .g-today-subject .today-text { gap: 8px; }
+html .student-shell .g-today-subject .today-title { font-size: 18px; font-weight: 700; }
+html .student-shell .today-item { border-color: var(--g-line); }
+html .student-shell .today-item.done .today-title { text-decoration: none; opacity: .7; }
+@media (max-width: 640px) {
+    html .student-shell .g-today-subject { flex-wrap: wrap; padding: 16px; }
+    html .student-shell .g-today-subject .today-text { flex-basis: calc(100% - 70px); }
+    html .student-shell .g-today-subject > :is(.g-btn, .g-btn-ghost) { width: 100%; }
+}
+
+/* ---- Small celebration: a segment lights up ---- */
+@media (prefers-reduced-motion: no-preference) {
+    .g-seg span.lit { animation: g-light-up 1s ease-out both; }
+    @keyframes g-light-up {
+        0% { background: var(--g-track); }
+        40% { background: var(--g-now); }
+        100% { background: var(--g-accent); }
+    }
+}
+
+/* ---- XP gain after a mastered topic ---- */
+.g-gain {
+    display: flex; align-items: center; gap: 16px; margin: 16px 0; padding: 14px 16px;
+    background: var(--g-surface-2); border: 1px solid var(--g-accent); border-radius: 12px;
+}
+.g-plus { font: 700 24px/1 var(--g-display); color: var(--g-accent-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+    .g-plus { animation: g-rise .22s cubic-bezier(.2, 0, 0, 1) both; }
+    @keyframes g-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* ---- Big celebration: level unlocked ---- */
+.g-levelup {
+    position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px;
+    background: color-mix(in srgb, var(--g-bg) 88%, transparent);
+}
+.g-levelup-box {
+    display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+    width: min(480px, 100%); padding: 40px 28px; background: var(--g-surface);
+    border: 2px solid var(--g-accent); border-radius: 16px; clip-path: none;
+}
+html .student-shell .g-levelup-box h2 { margin: 0; font-size: clamp(32px, 7vw, 44px); line-height: 1.1; color: var(--g-text); }
+.g-levelup-box p { margin: 0 0 8px; color: var(--g-muted); font-size: 16px; }
+.g-levelup-box .g-btn { background: var(--g-accent); color: var(--g-on-accent); min-height: 48px; padding-inline: 32px; }
+@media (prefers-reduced-motion: no-preference) {
+    .g-levelup-box { animation: g-unlock .22s cubic-bezier(.2, 0, 0, 1) both; }
+    @keyframes g-unlock { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+}
+
+/* ---- Lesson and quiz ---- */
+html .student-shell .lesson-part {
+    padding: 24px; margin-bottom: 16px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-surface);
+    font-size: 16px; line-height: 1.65;
+}
+html .student-shell .quiz-question {
+    padding: 24px; margin-bottom: 16px; background: var(--g-surface); border: 1px solid var(--g-line); border-radius: 12px; box-shadow: none;
+}
+html .student-shell .quiz-question h4 { font-size: 16px; font-weight: 600; line-height: 1.5; }
+html .student-shell .quiz-question.right { border-color: var(--g-accent); }
+html .student-shell .quiz-question.missed { border-color: var(--g-danger); }
+html .student-shell .answer-block {
+    background: var(--g-surface-2); border: 1px solid var(--g-line); border-radius: 8px; color: var(--g-text); padding: 14px 16px;
+}
+html .student-shell .quiz-summary {
+    display: flex; flex-direction: column; gap: 16px; padding: 24px; margin-top: 8px;
+    background: var(--g-surface); border: 1px solid var(--g-line); border-radius: 12px; color: var(--g-text);
+}
+html .student-shell .quiz-summary.passed { border: 2px solid var(--g-accent); }
+html .student-shell .quiz-summary.retry { border-color: var(--g-now); }
+.quiz-summary-head { display: flex; align-items: flex-start; gap: 12px; }
+.quiz-summary-head > .ui-icon { width: 28px; height: 28px; flex-shrink: 0; margin-top: 2px; }
+.quiz-summary.passed .quiz-summary-head > .ui-icon { color: var(--g-accent-text); }
+.quiz-summary.retry .quiz-summary-head > .ui-icon { color: var(--g-now); }
+html .student-shell .quiz-summary h3 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.quiz-summary-head p { margin: 0; color: var(--g-muted); }
+html .student-shell .quiz-recap { padding: 16px; border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-panel); color: var(--g-text); }
+.quiz-summary-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.quiz-summary-actions .ui-icon { width: 18px; height: 18px; }
+.g-gain-row { display: flex; align-items: center; gap: 16px; }
+.g-gain-row .g-xp { flex: 1; }
+.g-gain-row .g-seg { max-width: none; }
+.g-gain-row .g-seg span { height: 12px; }
+.g-btn.g-btn-mint { background: var(--g-accent); color: var(--g-on-accent); }
+
+/* Lesson page (Stitch "Lesson + quiz"): one calm reading column. */
+html .student-shell .page-content > .g-lesson, .g-lesson { max-width: 768px; margin-inline: auto; display: flex; flex-direction: column; gap: 24px; }
+.g-lesson-section { display: flex; flex-direction: column; gap: 16px; }
+.g-lesson-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+html .student-shell .g-lesson-head h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; }
+html .student-shell .g-lesson-head h2 { margin: 0; font-size: 24px; line-height: 1.25; }
+.g-now-text { color: var(--g-now); }
+.g-accent-text { color: var(--g-accent-text); }
+.g-tag-done { background: var(--g-surface-2); color: var(--g-accent-text); }
+.g-lesson-note { margin: 0; color: var(--g-muted); }
+html .student-shell .lesson-part { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+html .student-shell .lesson-part .material-content { color: var(--g-muted); font-size: 16px; line-height: 1.65; max-width: 68ch; }
+.g-lesson-more { align-self: flex-start; }
+.g-video {
+    display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--g-line); border-radius: 12px;
+    background: var(--g-panel); color: var(--g-text); text-decoration: none;
+}
+.g-video:hover { background: var(--g-surface-2); }
+.g-video-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 8px; background: var(--g-surface-2); color: var(--g-accent-text);
+}
+.g-video-text { display: flex; flex-direction: column; gap: 2px; }
+.g-video-text strong { font-size: 16px; }
+.g-video-text span { color: var(--g-muted); font-size: 15px; }
+.g-quiz-section { padding-top: 24px; border-top: 1px solid var(--g-line); }
+html .student-shell .quiz-question { display: flex; flex-direction: column; gap: 12px; }
+html .student-shell .quiz-question h4 { margin: 0; }
+html .student-shell .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+html .student-shell .mcq-options.tf { display: grid; grid-template-columns: 1fr 1fr; }
+html .student-shell .mcq-options.tf .mcq-option { text-align: center; font-weight: 600; }
+html .student-shell .mcq-option.selected { color: var(--g-text); }
+html .student-shell .mcq-options.tf .mcq-option.selected { color: var(--g-accent-text); }
+html .student-shell .written-answer { width: 100%; min-height: 96px; }
+html .student-shell :is(.tag-choice, .course-pick) {
+    border-radius: 8px; border: 1px solid var(--g-line); background: var(--g-panel); color: var(--g-text);
+    font-size: 15px; padding: 14px; transition: border-color .1s ease-out, background .1s ease-out;
+}
+html .student-shell :is(.tag-choice, .course-pick):hover { background: var(--g-surface-2); }
+html .student-shell .tag-choice.on { border-color: var(--g-accent); background: var(--g-surface-2); box-shadow: none; }
+
+/* ---- Other student pages ---- */
+html .student-shell .hero-score { background: var(--g-surface); color: var(--g-text); border: 1px solid var(--g-line); border-radius: 12px; box-shadow: none; }
+html .student-shell .gauge-track { stroke: var(--g-track); }
+html .student-shell .gauge-value { fill: var(--g-text); font-family: var(--g-display); }
+html .student-shell .gauge-sub { fill: var(--g-muted); }
+html .student-shell :is(.card-value, .stat-value) { font-family: var(--g-display); color: var(--g-text); font-variant-numeric: tabular-nums; }
+html .student-shell .view-tabs {
+    display: inline-flex; gap: 4px; padding: 4px; background: var(--g-panel); border: 1px solid var(--g-line); border-radius: 8px; box-shadow: none;
+}
+html .student-shell .view-tabs button {
+    border-radius: 4px; color: var(--g-muted); font-family: var(--g-body); font-weight: 600; font-size: 15px; padding: 8px 16px;
+}
+html .student-shell .view-tabs button.active { background: var(--g-surface-2); color: var(--g-accent-text); box-shadow: none; }
+html .student-shell .match-badge {
+    border-radius: 4px; background: var(--g-surface-2); box-shadow: none;
+    font-family: var(--g-body); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px;
+}
+html .student-shell .match-badge.high { color: var(--g-accent-text); }
+html .student-shell .match-badge.medium { color: var(--g-now); }
+
+/* ---- Shell: sidebar, top bar, HUD ---- */
+/* theme.css forces .app-container to transparent !important; the shell paints its own flat background. */
+html .student-shell.app-container { background: var(--g-bg) !important; position: relative; z-index: 0; }
+html .student-shell .sidebar {
+    background: var(--g-panel); border-right: 1px solid var(--g-line); box-shadow: none; backdrop-filter: none;
+}
+html .student-shell :is(.sidebar-header, .sidebar-section, .sidebar-footer) { border-color: var(--g-line); }
+/* Logo text keeps its own face; only its colors follow the theme. The sphere image and its motion are untouched. */
+html .student-shell .logo-text { font-family: "Chakra Petch", sans-serif; font-weight: 700; color: var(--g-text); }
+html .student-shell .logo-plus { color: var(--g-accent-text); }
+/* "360+" is painted with the theme gradient; keep the brand blue it had before the remap above. */
+html .student-shell .logo { --accent-from: #1E4FB8; --accent-to: #1E4FB8; }
+html[data-theme="dark"] .student-shell .logo { --accent-from: #8DB4FF; --accent-to: #8DB4FF; }
+html .student-shell .sidebar-section-title { font-family: var(--g-body); font-weight: 600; font-size: 12px; letter-spacing: .02em; text-transform: none; color: var(--g-muted); }
+html .student-shell .nav-item {
+    color: var(--g-muted); border: 1px solid transparent; border-radius: 8px;
+    font-family: var(--g-body); font-weight: 600; font-size: 15px; letter-spacing: 0; padding: 10px 14px;
+}
+html .student-shell .nav-item::before { display: none; }
+html .student-shell .nav-item:hover { background: var(--g-surface); color: var(--g-text); }
+html .student-shell .nav-item.active {
+    background: var(--g-surface-2); color: var(--g-accent-text); border-color: var(--g-line); box-shadow: none; font-weight: 700;
+}
+html .student-shell :is(.nav-item.active .nav-icon, .nav-item:hover .nav-icon) { color: inherit; }
+html .student-shell .nav-icon { color: inherit; }
+html .student-shell .sidebar-logout:hover { background: var(--g-danger-bg); color: var(--g-on-danger-bg); }
+
+html .student-shell .top-bar { background: var(--g-bg); border-bottom: 1px solid var(--g-line); backdrop-filter: none; box-shadow: none; }
+html .student-shell .page-content { background: transparent; background-image: none; padding: 32px clamp(16px, 3vw, 32px); }
+html .student-shell .page-content > * { max-width: 1024px; margin-inline: auto; }
+html .student-shell .page-header { margin-bottom: 32px; }
+html .student-shell .page-header h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.18; }
+html .student-shell .page-header p { font-size: 16px; line-height: 1.6; max-width: 65ch; }
+html .student-shell :is(.icon-btn, .menu-toggle) { color: var(--g-muted); border-radius: 8px; }
+html .student-shell :is(.icon-btn, .menu-toggle):hover { color: var(--g-text); background: var(--g-surface-2); }
+html .student-shell .search-box { background: var(--g-panel); border: 1px solid var(--g-line); border-radius: 8px; color: var(--g-text); }
+html .student-shell .search-box input { color: var(--g-text); font-family: var(--g-body); font-size: 15px; }
+html .student-shell :is(.search-dropdown, .avatar-menu) { background: var(--g-surface); border: 1px solid var(--g-line); border-radius: 12px; color: var(--g-text); }
+html .student-shell :is(.search-item.selected, .search-item:hover, .avatar-menu-item:hover) { background: var(--g-surface-2); }
+/* The shared column layout splits a title around its highlighted word; keep the title on one line. */
+html .student-shell .search-item-text { display: block; }
+html .student-shell .search-item-text small { display: block; }
+html .student-shell .search-item-text mark { background: color-mix(in srgb, var(--g-accent) 30%, transparent); color: inherit; padding: 0 1px; }
+
+.g-hud { display: flex; align-items: center; gap: 8px; margin-right: 12px; flex-shrink: 0; }
+.g-hud-item {
+    padding: 5px 12px; border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-surface);
+    font: 700 14px/1.2 var(--g-display); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.g-hud-streak { color: var(--g-now); }
+.g-hud-xp { color: var(--g-accent-text); }
+@media (max-width: 640px) {
+    .g-hud { margin-right: 4px; gap: 4px; }
+    .g-hud-item { padding: 4px 8px; font-size: 13px; }
+}
+
+/* State changes resolve quickly; nothing jumps. */
+@media (prefers-reduced-motion: no-preference) {
+    html .student-shell :is(.subject-card, .g-btn, .g-btn-ghost, .btn, .nav-item, .mcq-option) {
+        transition: background-color .1s ease-out, border-color .1s ease-out, color .1s ease-out, filter .1s ease-out;
+    }
+}
+
+/* ---- Focus (last, so it wins over the resets above) ---- */
+html .student-shell :is(.g-btn, .g-btn-ghost, .btn, .mcq-option, .nav-item, a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--g-accent); outline-offset: 2px; box-shadow: none;
+}
+html .student-shell :is(.form-input, .form-select, textarea):focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; box-shadow: none; }
+/* A hexagon's clip-path cuts an outline, so the whole mission row shows the ring instead. */
+html .student-shell .g-hex:focus-visible { outline: none; }
+html .student-shell .g-path-step:has(.g-hex:focus-visible) { outline: 2px solid var(--g-accent); outline-offset: 6px; border-radius: 12px; }
+
+/* Sign-in page: same Stitch colors as the student pages (it shares the tokens above), replacing the old navy panel. */
+.signin-brand { background: var(--g-panel); color: var(--g-text); border-right: 1px solid var(--g-line); }
+.signin-pitch h2, .signin-pitch p, .signin-pitch li { text-shadow: none; }
+.signin-logo, .signin-pitch h2 { color: var(--g-text); }
+.signin-logo b, .signin-pitch li .ui-icon { color: var(--g-accent-text); }
+.signin-pitch p, .signin-pitch li, .signin-note { color: var(--g-muted); }
+.signin-pitch h2 { font-family: var(--g-display); }
+.signin-form { border-radius: 12px; }
+.signin .btn-primary { background: var(--g-accent); color: var(--g-on-accent); border-color: transparent; box-shadow: none; }
+.signin .btn-primary:hover:not(:disabled) { background: var(--g-accent); filter: brightness(1.08); }
+
+/* Register page: same Stitch colors (shares the tokens above); overrides the old purple .reg-hub rules in app.legacy.css. */
+.login-container.reg-hub { background: var(--g-bg) !important; color: var(--g-text); }
+.reg-hub .login-brand-name, .reg-hub .login-header h1, .reg-hub .form-group label { color: var(--g-text); }
+.reg-hub .logo-plus { color: var(--g-accent-text); -webkit-text-fill-color: var(--g-accent-text); }
+.reg-hub .hub-brand small, .reg-hub .form-section-title { color: var(--g-muted); }
+.reg-hub .login-card { border-radius: 12px; }
+.reg-hub .login-card a { color: var(--g-accent-text); }
+.reg-hub .form-group select option { background: var(--g-panel); color: var(--g-text); }
+.reg-hub .role-option { background: var(--g-panel); color: var(--g-text); border-color: var(--g-line); border-radius: 8px; }
+.reg-hub .role-option:hover { border-color: var(--g-accent); transform: none; }
+.reg-hub .role-option.selected { background: var(--g-surface-2); color: var(--g-accent-text); border-color: var(--g-accent); box-shadow: none; }
+.reg-hub .btn-primary { background: var(--g-accent) !important; color: var(--g-on-accent); border-radius: 8px; box-shadow: none; }
+.reg-hub .validation-message { color: var(--g-danger); }
+html .reg-hub .login-header p, html .reg-hub .field-hint { color: var(--g-muted); }
+html .reg-hub .form-group :is(input, textarea)::placeholder { color: var(--g-locked); opacity: 1; }
+
+/* Google / GitHub / Facebook buttons on the sign-in and register pages. */
+.social-signin { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.social-signin .alert { margin: 0; }
+.social-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.social-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 10px;
+    border: 1px solid var(--g-line); border-radius: 8px; background: var(--g-panel); color: var(--g-text);
+    font: 600 14px/1.2 var(--g-body); cursor: pointer;
+}
+.social-btn:hover:not(:disabled) { background: var(--g-surface-2); border-color: var(--g-accent); }
+.social-btn:disabled { opacity: .6; cursor: wait; }
+.social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.social-divider { display: flex; align-items: center; gap: 12px; color: var(--g-muted); font-size: 13px; }
+.social-divider::before, .social-divider::after { content: ""; flex: 1; height: 1px; background: var(--g-line); }
+@media (max-width: 420px) { .social-buttons { grid-template-columns: 1fr; } }
+.social-wait { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--g-muted); font-size: 14px; }
+.social-wait .search-spinner { width: 16px; height: 16px; flex-shrink: 0; }
+.social-google { min-height: 44px; display: flex; justify-content: center; color-scheme: normal; }
+.social-buttons.two { grid-template-columns: repeat(2, 1fr); }
+
+/* ===== Backgrounds and motion, ported from the React design (campus + library photos) with its royal-purple tint. ===== */
+
+/* Sign-in and register: full-bleed campus photo, purple scrim, soft violet glow, slow "breathing" zoom. */
+.hero-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #160d2e; pointer-events: none; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: campus-breathe 28s ease-in-out infinite; will-change: transform; }
+.hero-scrim {
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(115deg, rgba(28, 14, 62, .72) 0%, rgba(49, 22, 98, .44) 48%, rgba(24, 11, 54, .72) 100%),
+        linear-gradient(180deg, rgba(24, 11, 54, .44) 0%, rgba(45, 20, 92, .14) 40%, rgba(20, 10, 44, .58) 100%);
+}
+.hero-glow {
+    position: absolute; top: -96px; left: 26%; width: 560px; height: 420px; border-radius: 50%; opacity: .45; filter: blur(48px);
+    background: radial-gradient(circle, rgba(167, 139, 250, .32) 0%, rgba(139, 92, 246, 0) 70%);
+}
+.signin { position: relative; z-index: 0; }
+.login-container.reg-hub { background: transparent !important; z-index: 0; }
+/* app.legacy.css caps every .login-container child at 460px; the backdrop must span the screen. */
+.login-container > .hero-bg { width: auto; max-width: none; }
+
+/* Brand side sits on the photo: light text in both themes, frosted feature pills. */
+/* theme.css adds a divider in dark mode ([data-theme="dark"] .signin-brand); the photo runs edge to edge, so no line. */
+html .signin-brand, html[data-theme="dark"] .signin-brand { background: transparent; border-right: 0; }
+html .signin-main { border-left: 0; }
+.signin-logo, .signin-pitch h2 { color: #fff; }
+.signin-pitch h2 { text-shadow: 0 4px 24px rgba(11, 13, 30, .58), 0 1px 4px rgba(11, 13, 30, .45); }
+.signin-pitch p, .signin-note { color: rgba(243, 238, 255, .88); text-shadow: 0 2px 14px rgba(11, 13, 30, .65); }
+.signin-logo b, .reg-hub .logo-plus { background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.signin-pitch ul { gap: 10px; }
+.signin-pitch li {
+    width: fit-content; padding: 10px 16px; border-radius: 999px; color: #f5f3ff; text-shadow: none;
+    background: rgba(28, 14, 58, .52); border: 1px solid rgba(216, 180, 254, .32);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(17, 8, 38, .3), inset 0 1px 0 rgba(255, 255, 255, .14);
+    transition: transform .2s cubic-bezier(.16, 1, .3, 1), border-color .2s ease, background-color .2s ease;
+}
+.signin-pitch li:hover { transform: translateY(-2px); background: rgba(42, 21, 86, .66); border-color: rgba(196, 181, 253, .55); }
+.signin-pitch li .ui-icon { color: #d8b4fe; }
+
+/* Frosted form cards on top of the photo. */
+.signin-main { background: transparent; }
+.signin-form, .reg-hub .login-card {
+    background: color-mix(in srgb, var(--g-surface) 84%, transparent) !important;
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px) !important;
+    box-shadow: 0 28px 64px rgba(14, 6, 34, .58), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.reg-hub .login-brand-name, .reg-hub .hub-brand small { color: #fff; }
+
+/* Staggered fade-up on load. */
+.signin-pitch > *, .signin-logo, .signin-form, .reg-hub .reg-nav, .reg-hub .login-card {
+    animation: hero-rise .62s cubic-bezier(.16, 1, .3, 1) both;
+}
+.signin-pitch > :nth-child(1) { animation-delay: 130ms; }
+.signin-pitch > :nth-child(2) { animation-delay: 220ms; }
+.signin-pitch > :nth-child(3) { animation-delay: 300ms; }
+.signin-form, .reg-hub .login-card { animation-delay: 380ms; }
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+
+/* Student pages: faded library photo, lavender veil, two drifting violet orbs, architectural line art. */
+.ws-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(145deg, #f5f2fc 0%, #ede7fa 52%, #f6f2fb 100%); }
+[data-theme="dark"] .ws-bg { background: linear-gradient(145deg, #100b1f 0%, #17102e 54%, #1d1438 100%); }
+.ws-photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .13;
+    filter: saturate(.75) hue-rotate(-8deg) contrast(1.02) blur(.6px); animation: campus-breathe 32s ease-in-out infinite;
+}
+[data-theme="dark"] .ws-photo { filter: saturate(.8) brightness(.55) contrast(1.08) blur(.8px); }
+.ws-veil {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 35%, rgba(245, 242, 252, .72) 0%, rgba(237, 231, 250, .44) 60%, rgba(229, 220, 248, .58) 100%);
+}
+[data-theme="dark"] .ws-veil {
+    background: radial-gradient(ellipse at 50% 35%, rgba(17, 12, 33, .76) 0%, rgba(22, 15, 44, .54) 62%, rgba(14, 9, 28, .74) 100%);
+}
+.ws-orb { position: absolute; border-radius: 50%; filter: blur(48px); will-change: transform; }
+.ws-orb-a { top: -160px; left: 6%; width: 540px; height: 540px; animation: ws-orb-a 24s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(124, 58, 237, .14) 0%, rgba(124, 58, 237, 0) 70%); }
+.ws-orb-b { top: 28%; right: -128px; width: 500px; height: 500px; animation: ws-orb-b 28s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(168, 85, 247, .12) 0%, rgba(168, 85, 247, 0) 70%); }
+[data-theme="dark"] .ws-orb-a { background: radial-gradient(circle, rgba(139, 92, 246, .22) 0%, rgba(109, 40, 217, 0) 70%); }
+[data-theme="dark"] .ws-orb-b { background: radial-gradient(circle, rgba(192, 132, 252, .16) 0%, rgba(147, 51, 234, 0) 70%); }
+.ws-lines { position: absolute; inset: 0; width: 100%; height: 100%; color: #6d28d9; }
+[data-theme="dark"] .ws-lines { color: #c4b5fd; }
+.ws-drift { animation: ws-drift 24s ease-in-out infinite; }
+
+/* Sidebar and top bar turn translucent so the backdrop shows through. */
+html .student-shell .sidebar {
+    background: color-mix(in srgb, var(--g-panel) 84%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+html .student-shell .top-bar {
+    background: color-mix(in srgb, var(--g-bg) 76%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+
+/* Cards lift slightly on hover. */
+.g-today-row, .g-deadline, .g-subject, .stat-card { transition: transform .18s cubic-bezier(.4, 0, .2, 1), border-color .18s ease; }
+:is(.g-today-row, .g-deadline, .g-subject, .stat-card):hover { transform: translateY(-2px); }
+
+@keyframes campus-breathe {
+    0%, 100% { transform: scale(1.01) translate3d(0, 0, 0); }
+    50% { transform: scale(1.06) translate3d(-1%, -.6%, 0); }
+}
+@keyframes ws-orb-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(48px, 28px, 0) scale(1.08); }
+    66% { transform: translate3d(-24px, 42px, 0) scale(.95); }
+}
+@keyframes ws-orb-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(-52px, -34px, 0) scale(1.09); }
+    66% { transform: translate3d(-18px, 36px, 0) scale(.94); }
+}
+@keyframes ws-drift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -14px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-photo, .ws-photo, .ws-orb, .ws-drift,
+    .signin-pitch > *, .signin-logo, .signin-form, .reg-hub .reg-nav, .reg-hub .login-card { animation: none !important; }
+    :is(.g-today-row, .g-deadline, .g-subject, .stat-card, .signin-pitch li):hover { transform: none; }
+}
+
+/* Doctor, graduate and admin pages: same purple tokens (shared theme.css variables are remapped above). */
+html .role-shell.app-container { background: var(--g-bg) !important; }
+html .role-shell :is(.sidebar, .top-bar) { background: var(--g-panel); border-color: var(--g-line); }
+html .role-shell .logo-plus { color: var(--g-accent-text); -webkit-text-fill-color: var(--g-accent-text); }
+html .role-shell .btn-primary { background: var(--g-accent); color: var(--g-on-accent); border-color: transparent; }
+/* No footer line on the brand side any more: keep the pitch vertically centred under the logo. */
+html .signin-brand { justify-content: flex-start; }
+html .signin-pitch { margin-block: auto; }

@@ -123,6 +123,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IUniversityScope, UniversityScope>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
 builder.Services.AddScoped<AcademicService>();
 builder.Services.AddScoped<GraduationService>();
 builder.Services.AddScoped<GraduateProfileService>();
@@ -141,6 +142,11 @@ builder.Services.AddScoped<ThemeService>();builder.Services.AddSingleton(new Per
 builder.Services.AddScoped<IPerformanceModel, WeightedPerformanceModel>();
 builder.Services.AddScoped<PerformanceAnalysisService>();
 builder.Services.AddScoped<StudyPlanGenerator>();
+builder.Services.AddScoped<DailyStudyService>();
+builder.Services.AddScoped<StudentProfileService>();
+builder.Services.AddScoped<TopicService>();
+builder.Services.AddScoped<LessonService>();
+builder.Services.AddScoped<StudentProgress>();
 builder.Services.AddScoped<ResearchFileStorage>();
 builder.Services.AddScoped<CourseMaterialFileStorage>();
 

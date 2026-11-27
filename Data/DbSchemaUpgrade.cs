@@ -154,6 +154,72 @@ public static class DbSchemaUpgrade
         db.Database.ExecuteSqlRaw("""CREATE UNIQUE INDEX IF NOT EXISTS "IX_ExamAnswers_AttemptId_QuestionId" ON "ExamAnswers" ("AttemptId", "QuestionId");""");
         db.Database.ExecuteSqlRaw("""CREATE INDEX IF NOT EXISTS "IX_ExamAnswers_QuestionId" ON "ExamAnswers" ("QuestionId");""");
         AddColumnIfMissing(db, "ExamAnswers", "TextAnswer", "TEXT NULL");
+        AddColumnIfMissing(db, "StudyPlanItems", "MaterialId", "INTEGER NULL");
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "StudentProfiles" (
+                "UserId" INTEGER NOT NULL CONSTRAINT "PK_StudentProfiles" PRIMARY KEY,
+                "Goals" TEXT NOT NULL DEFAULT '',
+                "Problems" TEXT NOT NULL DEFAULT '',
+                "Tags" TEXT NOT NULL DEFAULT '',
+                "CompletedAtUtc" TEXT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "CourseTopics" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_CourseTopics" PRIMARY KEY AUTOINCREMENT,
+                "CourseId" INTEGER NOT NULL,
+                "MaterialId" INTEGER NOT NULL,
+                "OrderIndex" INTEGER NOT NULL,
+                "Title" TEXT NOT NULL,
+                "Content" TEXT NOT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""CREATE UNIQUE INDEX IF NOT EXISTS "IX_CourseTopics_MaterialId_OrderIndex" ON "CourseTopics" ("MaterialId", "OrderIndex");""");
+        db.Database.ExecuteSqlRaw("""CREATE INDEX IF NOT EXISTS "IX_CourseTopics_CourseId" ON "CourseTopics" ("CourseId");""");
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "TopicProgress" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_TopicProgress" PRIMARY KEY AUTOINCREMENT,
+                "UserId" INTEGER NOT NULL,
+                "TopicId" INTEGER NOT NULL,
+                "MasteredAtUtc" TEXT NOT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""CREATE UNIQUE INDEX IF NOT EXISTS "IX_TopicProgress_UserId_TopicId" ON "TopicProgress" ("UserId", "TopicId");""");
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "StudentCourseLevels" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_StudentCourseLevels" PRIMARY KEY AUTOINCREMENT,
+                "UserId" INTEGER NOT NULL,
+                "CourseId" INTEGER NOT NULL,
+                "PassedLevel" INTEGER NOT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""CREATE UNIQUE INDEX IF NOT EXISTS "IX_StudentCourseLevels_UserId_CourseId" ON "StudentCourseLevels" ("UserId", "CourseId");""");
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "TopicExplanations" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_TopicExplanations" PRIMARY KEY AUTOINCREMENT,
+                "TopicId" INTEGER NOT NULL,
+                "Style" TEXT NOT NULL,
+                "Content" TEXT NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""CREATE UNIQUE INDEX IF NOT EXISTS "IX_TopicExplanations_TopicId_Style" ON "TopicExplanations" ("TopicId", "Style");""");
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS "StudentQuizzes" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_StudentQuizzes" PRIMARY KEY AUTOINCREMENT,
+                "UserId" INTEGER NOT NULL,
+                "CourseId" INTEGER NOT NULL,
+                "TopicId" INTEGER NULL,
+                "Level" INTEGER NULL,
+                "QuestionsJson" TEXT NOT NULL,
+                "CreatedAtUtc" TEXT NOT NULL,
+                "SubmittedAtUtc" TEXT NULL,
+                "Correct" INTEGER NOT NULL,
+                "Total" INTEGER NOT NULL
+            );
+            """);
+        db.Database.ExecuteSqlRaw("""CREATE INDEX IF NOT EXISTS "IX_StudentQuizzes_UserId" ON "StudentQuizzes" ("UserId");""");
+        AddColumnIfMissing(db, "StudyPlanItems", "ReviewLevel", "INTEGER NOT NULL DEFAULT 0");
         AddColumnIfMissing(db, "ExamAnswers", "GradedAtUtc", "TEXT NULL");
     }
 

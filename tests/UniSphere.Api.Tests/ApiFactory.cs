@@ -104,7 +104,12 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
         base.Dispose(disposing);
         if (disposing)
         {
-            try { File.Delete(_dbPath); } catch { /* best effort */ }
+            // Pooled connections keep the file open on Windows, so the delete silently failed and the temp folder filled up.
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (var file in new[] { _dbPath, _dbPath + "-wal", _dbPath + "-shm" })
+            {
+                try { File.Delete(file); } catch { /* best effort */ }
+            }
             try
             {
                 if (Directory.Exists(_researchPath))

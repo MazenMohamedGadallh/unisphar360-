@@ -105,26 +105,25 @@ public class GraduateAiService(
         var user = template.Replace("{cv}", truncated);
 
         var ragQuestion = template.Replace("{cv}", "(provided above as the excerpts titled \"Uploaded CV\")");
-        var viaRag = await TryRagJsonAsync(system, ragQuestion, truncated, ParseCvAnalysis, ct);
+        var viaRag = await TryRagJsonAsync(system, ragQuestion, new RagDocument("cv", "Uploaded CV", truncated), ParseCvAnalysis, ct);
         if (viaRag is { } ragResult) return ragResult;
         return await GenerateJsonAsync<CvAnalysisData>(system, user, 2048, ParseCvAnalysis, ct);
     }
 
     private async Task<(T Value, AiMeta Meta)?> TryRagJsonAsync<T>(
-        string systemPrompt, string userPrompt, string documentText,
+        string systemPrompt, string userPrompt, RagDocument document,
         Func<JsonElement, T> parse, CancellationToken ct)
     {
         if (!rag.IsConfigured) return null;
         try
         {
-            var answer = await rag.QueryAsync(userPrompt,
-                [new RagDocument("cv", "Uploaded CV", documentText)], systemPrompt, ct);
+            var answer = await rag.QueryAsync(userPrompt, [document], systemPrompt, ct);
             var value = parse(ExtractJson(answer.Answer));
             return (value, new AiMeta(rag.DisplayName, $"{answer.Provider}/{answer.Model}"));
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            logger.LogInformation("RAG CV analysis unavailable, using the provider chain: {Reason}", ex.Message);
+            logger.LogInformation("RAG {Document} request unavailable, using the provider chain: {Reason}", document.Title, ex.Message);
             return null;
         }
     }
@@ -165,13 +164,21 @@ public class GraduateAiService(
 
     public async Task<(PracticeQuizData Value, AiMeta Meta)> GeneratePracticeQuizAsync(
         string courseTitle, string materialTitle, string materialText, int count, CancellationToken ct,
-        int userId = 0)
+        int userId = 0, IReadOnlyList<string>? avoidQuestions = null)
     {
         var system = "You are a university learning assistant. Generate accurate multiple-choice practice questions strictly from the supplied lecture material. " +
             "Do not invent facts. Return ONLY JSON with exactly: {\"questions\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\",\"reference\":\"...\"}]}.";
-        var user = $"Course: {courseTitle}\nMaterial: {materialTitle}\nGenerate {count} questions.\nLecture content:\n{materialText[..Math.Min(materialText.Length, 12000)]}";
+        var lecture = materialText[..Math.Min(materialText.Length, 12000)];
+        var avoid = avoidQuestions is { Count: > 0 }
+            ? "\nThe student already answered these questions. Write different ones on other points:\n- " +
+              string.Join("\n- ", avoidQuestions.Take(15).Select(q => q.Length > 300 ? q[..300] : q))
+            : "";
+        var ask = $"Course: {courseTitle}\nMaterial: {materialTitle}\nGenerate {count} questions.{avoid}";
 
-        return await GenerateJsonAsync<PracticeQuizData>(system, user, 2048, ParsePracticeQuiz, ct);
+        var viaRag = await TryRagJsonAsync(system, ask + "\nUse the lecture provided above as the excerpts.",
+            new RagDocument("lecture", materialTitle, lecture), ParsePracticeQuiz, ct);
+        if (viaRag is { } ragResult) return ragResult;
+        return await GenerateJsonAsync<PracticeQuizData>(system, $"{ask}\nLecture content:\n{lecture}", 2048, ParsePracticeQuiz, ct);
     }
 
     private static PracticeQuizData ParsePracticeQuiz(JsonElement root)

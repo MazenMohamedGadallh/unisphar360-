@@ -124,6 +124,8 @@ public class StudyPlanItem
     public int Hours { get; set; }
     public string? Note { get; set; }
     public bool IsDone { get; set; }
+    public int? MaterialId { get; set; }     // the lecture this session is about
+    public int ReviewLevel { get; set; }     // 0 = normal session, 1+ = review after a wrong answer
 }
 
 public class ActivityItem

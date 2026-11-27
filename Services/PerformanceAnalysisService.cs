@@ -38,7 +38,9 @@ public class PerformanceAnalysisService
             .Where(i => i.UserId == userId && i.Date >= weekStart && i.Date < weekStart.AddDays(7))
             .ToListAsync();
 
-        var avgPoints = enrollments.Count == 0 ? 0 : enrollments.Average(e => e.GradePoints);
+        // Courses without a grade yet would count as zeros, so the average uses graded courses only.
+        var graded = enrollments.Where(AcademicService.IsGraded).ToList();
+        var avgPoints = graded.Count == 0 ? 0 : graded.Average(e => e.GradePoints);
         var avgAtt = enrollments.Count == 0 ? 0 : enrollments.Average(e => (double)e.AttendancePercent);
         var completion = planItems.Count == 0 ? 0 : (double)planItems.Count(i => i.IsDone) / planItems.Count;
         var hours = planItems.Sum(i => (double)i.Hours);
@@ -57,8 +59,23 @@ public class PerformanceAnalysisService
         foreach (var e in enrollments)
         {
             var title = e.Course?.Title ?? $"Course {e.CourseId}";
+            if (!AcademicService.IsGraded(e))
+            {
+                var lowAttendance = e.AttendancePercent < 90;
+                courseRisks.Add(new PerformanceCourseRiskDto(title,
+                    lowAttendance ? "NeedsAttention" : "OnTrack",
+                    $"No grade yet; attendance {e.AttendancePercent}%."));
+                if (lowAttendance)
+                {
+                    weaknesses.Add($"{title}: Attendance {e.AttendancePercent}% below 90%.");
+                    if (recommendations.Count < 4)
+                        recommendations.Add($"Raise attendance in {title} — every session counts toward your grade.");
+                }
+                continue;
+            }
+
             var status = AcademicService.ComputeStatus(e.GradePoints, e.AttendancePercent);
-            var courseRisk = status == "Excellent" ? "OnTrack" : status == "Good" ? "NeedsAttention" : "AtRisk";
+            var courseRisk = status == "Needs Attention" ? "AtRisk" : status == "Good" && e.GradePoints < 3.3 ? "NeedsAttention" : "OnTrack";
             var reason = status == "Excellent"
                 ? $"{e.GradeLetter} with {e.AttendancePercent}% attendance."
                 : status == "Good" && e.AttendancePercent < 90
@@ -78,8 +95,9 @@ public class PerformanceAnalysisService
                 weaknesses.Add($"{title}: Attendance {e.AttendancePercent}% below 90%.");
             else if (e.GradePoints < 3.0)
                 weaknesses.Add($"{title}: Grade {e.GradeLetter} below B.");
-            else
-                weaknesses.Add($"{title}: {reason}");
+            else if (e.GradePoints < 3.3)
+                weaknesses.Add($"{title}: Grade {e.GradeLetter}, just at the B line.");
+            // B+ and above with good attendance is not a weakness; it only gets a recommendation below.
 
             if (status != "Excellent" && recommendations.Count < 4)
             {

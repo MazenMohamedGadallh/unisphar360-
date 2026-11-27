@@ -1,0 +1,161 @@
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject StudentProgress Progress
+
+<div class="quiz-runner">
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="alert alert-error">@_error</div>
+    }
+
+    @if (_quiz is null)
+    {
+        <button class="btn btn-primary" @onclick="StartAsync" disabled="@_busy">
+            <UiIcon Name="sparkles" /> @(_busy ? "Preparing your questions..." : StartLabel)
+        </button>
+    }
+    else
+    {
+        @foreach (var q in _quiz.Questions)
+        {
+            var result = _result?.Items.FirstOrDefault(r => r.Index == q.Index);
+            <div class="quiz-question @(result is null ? "" : result.Correct ? "right" : "missed")">
+                <span class="g-label">Question @(q.Index + 1) of @_quiz.Questions.Count · @TypeLabel(q.Type)</span>
+                <h4 dir="auto">@q.Question</h4>
+                @if (q.Options.Count > 0)
+                {
+                    <div class="mcq-options @(q.Type == "TrueFalse" ? "tf" : "")">
+                        @for (var i = 0; i < q.Options.Count; i++)
+                        {
+                            var option = i;
+                            <button type="button" dir="auto" disabled="@(_result is not null)"
+                                    class="mcq-option @(_options.GetValueOrDefault(q.Index, -1) == option ? "selected" : "")"
+                                    @onclick="() => _options[q.Index] = option">@q.Options[i]</button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <textarea class="form-input written-answer" dir="auto" maxlength="3000" disabled="@(_result is not null)"
+                              placeholder="Write your answer in your own words..."
+                              value="@_texts.GetValueOrDefault(q.Index, "")"
+                              @oninput="e => _texts[q.Index] = e.Value?.ToString() ?? string.Empty"></textarea>
+                }
+                @if (result is not null)
+                {
+                    <div class="answer-block">
+                        <p><strong>@(result.Correct ? "Correct." : "Not yet.")</strong> @result.Feedback</p>
+                        @if (!result.Correct)
+                        {
+                            <p dir="auto"><strong>@(q.Options.Count > 0 ? "Right answer:" : "Model answer:")</strong> @result.CorrectAnswer</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (_result is null)
+        {
+            <button class="btn btn-primary" @onclick="SubmitAsync" disabled="@_busy">@(_busy ? "Checking..." : "Check my answers")</button>
+        }
+        else
+        {
+            <div class="quiz-summary @(_result.Passed ? "passed" : "retry")" role="status">
+                <div class="quiz-summary-head">
+                    <UiIcon Name="@(_result.Passed ? "check" : "lightbulb")" />
+                    <div>
+                        <h3>@_result.Correct of @_result.Total correct@(_result.Passed ? "" : " · Almost there")</h3>
+                        <p>@(_result.Passed ? PassedText : "Only a perfect score masters this mission. Here is a simpler recap of what you missed:")</p>
+                    </div>
+                </div>
+                @if (_result.Passed)
+                {
+                    @AfterPass
+                }
+                else
+                {
+                    <div class="quiz-recap material-content" dir="auto">@_result.ReExplanation</div>
+                    <div class="quiz-summary-actions">
+                        <button class="g-btn" @onclick="RetryAsync" disabled="@_busy">
+                            <UiIcon Name="refresh" /> @(_busy ? "Preparing new questions..." : "Try again with new questions")
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string StartUrl { get; set; } = "";
+    [Parameter] public string StartLabel { get; set; } = "Test me";
+    [Parameter] public string PassedText { get; set; } = "Mastered. +1 XP";
+    [Parameter] public EventCallback<QuizResultDto> OnResult { get; set; }
+    // Shown inside the result card after a perfect score (XP gained, next steps).
+    [Parameter] public RenderFragment? AfterPass { get; set; }
+
+    private StudentQuizDto? _quiz;
+    private QuizResultDto? _result;
+    private readonly Dictionary<int, int> _options = new();
+    private readonly Dictionary<int, string> _texts = new();
+    private bool _busy;
+    private string _error = "";
+
+    private static string TypeLabel(string type) => type switch
+    {
+        "MCQ" => "Multiple choice",
+        "TrueFalse" => "True or false",
+        "Definition" => "Define in your words",
+        "Essay" => "Short written answer",
+        _ => type,
+    };
+
+    private async Task StartAsync()
+    {
+        _busy = true;
+        _error = "";
+        try
+        {
+            var resp = await Http.PostAsync(StartUrl, null);
+            if (resp.IsSuccessStatusCode)
+            {
+                _quiz = await resp.Content.ReadFromJsonAsync<StudentQuizDto>();
+                _result = null;
+                _options.Clear();
+                _texts.Clear();
+            }
+            else
+            {
+                var body = await resp.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+                _error = body?.GetValueOrDefault("message") ?? "The questions could not be prepared right now.";
+            }
+        }
+        catch (Exception) { _error = "The questions could not be prepared right now. Try again in a minute."; }
+        finally { _busy = false; }
+    }
+
+    private Task RetryAsync() => StartAsync();
+
+    private async Task SubmitAsync()
+    {
+        if (_quiz is null) return;
+        _busy = true;
+        _error = "";
+        try
+        {
+            var answers = _quiz.Questions.Select(q => new QuizAnswerDto(q.Index,
+                _options.TryGetValue(q.Index, out var o) ? o : null,
+                _texts.TryGetValue(q.Index, out var t) ? t : null)).ToList();
+            var resp = await Http.PostAsJsonAsync($"/api/student/quizzes/{_quiz.QuizId}/submit", new SubmitQuizRequest(answers));
+            if (!resp.IsSuccessStatusCode) { _error = "Your answers could not be checked. Try again."; return; }
+            _result = await resp.Content.ReadFromJsonAsync<QuizResultDto>();
+            if (_result is not null)
+            {
+                if (_result.Passed) Progress.Notify();
+                await OnResult.InvokeAsync(_result);
+            }
+        }
+        catch (Exception) { _error = "Your answers could not be checked. Try again."; }
+        finally { _busy = false; }
+    }
+}

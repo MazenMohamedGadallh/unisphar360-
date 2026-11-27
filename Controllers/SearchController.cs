@@ -134,9 +134,12 @@ public class SearchController : ControllerBase
             .ThenBy(m => m.Title, StringComparer.OrdinalIgnoreCase)
             .Take(take)
             .Select(m => new SearchItemDto(m.Id, m.Title, $"{m.Course?.Title} · {m.Type}",
-                user.Role == UserRole.Doctor
-                    ? $"/doctor/courses/{m.CourseId}"
-                    : $"/university?materialId={m.Id}", "\U0001F4C4"))
+                user.Role switch
+                {
+                    UserRole.Doctor => $"/doctor/courses/{m.CourseId}",
+                    UserRole.Student => $"/student/subjects/{m.CourseId}?material={m.Id}",
+                    _ => $"/university?materialId={m.Id}",
+                },"\U0001F4C4"))
             .ToList();
         return new SearchGroupDto("material", "Summaries & materials", items);
     }
@@ -183,13 +186,11 @@ public class SearchController : ControllerBase
         var pages = new (string Title, string Route, string[] Roles, string Icon)[]
         {
             ("Home", RoleRoutes.HomeFor(role), new[] { "Student", "Doctor", "Graduate", "Admin" }, "\U0001F3E0"),
-            ("My Courses", "/university", new[] { "Student" }, "\U0001F3DB"),
+            ("My Subjects", "/student/subjects", new[] { "Student" }, "\U0001F3AF"),
             ("Study Plan", "/study-planner", new[] { "Student" }, "\U0001F393"),
             ("Career", "/career-assistant", new[] { "Student" }, "\U0001F4BC"),
-            ("Research Hub", "/research-hub", new[] { "Student", "Graduate" }, "\U0001F50D"),
-            ("Campus", "/student-services", new[] { "Student" }, "\U0001F3E2"),
+            ("Research Hub", "/research-hub", new[] { "Graduate" }, "\U0001F50D"),
             ("Performance", "/analytics", new[] { "Student" }, "\U0001F4C8"),
-            ("My Exams", "/student/exams", new[] { "Student" }, "\U0001F4DD"),
             ("AI Assistant", "/chat", new[] { "Student", "Doctor", "Graduate" }, "\U0001F4F1"),
             ("Doctor Dashboard", "/doctor", new[] { "Doctor" }, "\U0001F3E0"),
             ("My Courses", "/doctor/courses", new[] { "Doctor" }, "\U0001F4DA"),

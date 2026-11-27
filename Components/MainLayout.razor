@@ -11,7 +11,13 @@
 
 <AuthorizeView>
     <Authorized>
-<div class="app-container @(_sidebarCollapsed ? "sidebar-collapsed" : "")">    <!-- Sidebar -->
+@if (IsStudent)
+{
+    <StudentShell @bind-SidebarOpen="_sidebarOpen" TopBarTools="TopBarTools" OnLogout="OpenLogoutModal">@Body</StudentShell>
+}
+else
+{
+<div class="app-container role-shell @(_sidebarCollapsed ? "sidebar-collapsed" : "")">    <!-- Sidebar -->
     <aside class="sidebar @(_sidebarOpen ? "open" : "")">
         <div class="sidebar-header">
             <div class="logo">
@@ -80,126 +86,7 @@
             <button class="menu-toggle sidebar-toggle" @onclick="ToggleSidebarAsync" title="@(_sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")" aria-label="@(_sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")" aria-expanded="@(!_sidebarCollapsed)"><UiIcon Name="@(_sidebarCollapsed ? "panel-left-open" : "panel-left-close")" /></button>
             <button class="menu-toggle mobile-menu-toggle" @onclick="() => _sidebarOpen = !_sidebarOpen"><UiIcon Name="menu" /></button>
 
-            <div class="search-wrap" @onkeydown="SearchKeyDown">
-                <div class="search-box">
-                    <span class="search-icon"><UiIcon Name="search" /></span>
-                    <input id="topbar-search" type="text" placeholder="Search courses, events, modules..."
-                           @bind="_searchQuery" @bind:event="oninput" @bind:after="SearchTextChangedAsync"
-                           @onfocus="SearchFocused" @onblur="SearchBlurred" @ref="_searchInput"
-                           autocomplete="off" role="combobox" aria-expanded="@_searchOpen" aria-label="Search" aria-controls="topbar-search-list" />
-                    @if (_searchLoading)
-                    {
-                        <span class="search-spinner" aria-hidden="true"></span>
-                    }
-                </div>
-                @if (_searchOpen)
-                {
-                    <div class="search-dropdown" id="topbar-search-list" role="listbox" aria-label="Search results">
-                        @if (!string.IsNullOrEmpty(_searchError))
-                        {
-                            <div class="alert alert-error search-alert">@_searchError</div>
-                        }
-                        else if (_showRecents)
-                        {
-                            <div class="search-group-label">Recent searches</div>
-                            @foreach (var recent in _recentSearches)
-                            {
-                                <div class="search-item" @onmousedown:preventDefault @onclick="() => SearchRecentAsync(recent)">
-                                    <span class="search-item-icon"><UiIcon Name="history" /></span>
-                                    <span class="search-item-text">@recent</span>
-                                </div>
-                            }
-                        }
-                        else if (_searchQuery.Trim().Length < 2)
-                        {
-                            <div class="empty-state">Type at least 2 characters to search.</div>
-                        }
-                        else if (!_flat.Any() && !_searchLoading)
-                        {
-                            <div class="empty-state">No results for "@_searchQuery".</div>
-                        }
-                        else
-                        {
-                            var lastGroup = "";
-                            var flatIndex = -1;
-                            @foreach (var entry in _flat)
-                            {
-                                flatIndex++;
-                                var fi = flatIndex;
-                                @if (entry.Group != lastGroup)
-                                {
-                                    lastGroup = entry.Group;
-                                    <div class="search-group-label">@entry.Group</div>
-                                }
-                                <div role="option" aria-selected="@(fi == _selectedIndex)"
-                                     class="search-item @(fi == _selectedIndex ? "selected" : "")"
-                                     @onmousedown:preventDefault @onclick="() => SelectResultAsync(entry.Item)">
-                                    <span class="search-item-icon"><UiIcon Name="@entry.Item.Icon" /></span>
-                                    <span class="search-item-text">@Highlight(entry.Item.Title, _searchQuery)<small>@entry.Item.Subtitle</small></span>
-                                </div>
-                            }
-                        }
-                    </div>
-                    <div class="search-backdrop" @onclick="CloseSearch"></div>
-                }
-            </div>
-
-            <div class="top-bar-actions">
-                <button type="button" class="icon-btn theme-toggle" title="Dark mode"
-                        aria-label="@(_themeDark ? "Switch to light mode" : "Switch to dark mode")"
-                        @onclick="ToggleThemeAsync">
-                    <UiIcon Name="@(_themeDark ? "sun" : "moon")" />
-                </button>
-                <NavLink href="@AssistantRoute" class="icon-btn" title="AI Assistant">
-                    <UiIcon Name="sparkles" />
-                </NavLink>
-                <NavLink href="/notifications" class="icon-btn" title="Notifications">
-                    <UiIcon Name="bell" />
-                    @if (_unreadCount > 0)
-                    {
-                        <span class="badge">@_unreadCount</span>
-                    }
-                </NavLink>
-                <div class="avatar-wrap">
-                    <button type="button" class="user-avatar" title="Account"
-                            aria-label="Account menu" aria-expanded="@_avatarMenuOpen"
-                            @onclick="ToggleAvatarMenu">
-                        @if (!string.IsNullOrEmpty(_userAvatar))
-                        {
-                            <img src="@_userAvatar" alt="Profile" />
-                        }
-                        else
-                        {
-                            <span class="avatar-initial">@_userInitial</span>
-                        }
-                    </button>
-                    @if (_avatarMenuOpen)
-                    {
-                        <div class="avatar-menu" role="menu" aria-label="Account">
-                            <div class="avatar-menu-user">
-                                @if (!string.IsNullOrEmpty(_userAvatar))
-                                {
-                                    <img class="avatar-menu-photo" src="@_userAvatar" alt="" />
-                                }
-                                else
-                                {
-                                    <span class="avatar-initial">@_userInitial</span>
-                                }
-                                <span class="avatar-menu-name">@_userFullName</span>
-                            </div>
-                            <NavLink href="@ProfileRoute" class="avatar-menu-item" role="menuitem" @onclick="CloseAvatarMenu">
-                                <span class="nav-icon"><UiIcon Name="user-round" /></span>
-                                <span>My Profile</span>
-                            </NavLink>
-                            <button type="button" class="avatar-menu-item logout" role="menuitem" @onclick="OpenLogoutModalFromMenu">
-                                <span class="nav-icon"><UiIcon Name="log-out" /></span>
-                                <span>Logout</span>
-                            </button>
-                        </div>
-                        <div class="search-backdrop" @onclick="CloseAvatarMenu"></div>
-                    }
-                </div>
-            </div>
+            @TopBarTools
         </header>
 
         <!-- Page content -->
@@ -208,11 +95,18 @@
         </main>
     </div>
 </div>
+}
     </Authorized>
     <NotAuthorized>
-        @if (!AuthService.IsInitialized)
+        @if (!AuthService.IsInitialized && IsStudent)
         {
-            <div class="app-container @(_sidebarCollapsed ? "sidebar-collapsed" : "")">
+            <StudentShell @bind-SidebarOpen="_sidebarOpen" TopBarTools="TopBarTools" OnLogout="OpenLogoutModal">
+                <div class="auth-loading" role="status"><span class="search-spinner" aria-hidden="true"></span><span>Loading&hellip;</span></div>
+            </StudentShell>
+        }
+        else if (!AuthService.IsInitialized)
+        {
+            <div class="app-container role-shell @(_sidebarCollapsed ? "sidebar-collapsed" : "")">
                 <aside class="sidebar @(_sidebarOpen ? "open" : "")">
                     <div class="sidebar-header">
                         <div class="logo">
@@ -322,6 +216,133 @@
     private bool _guardActive;
 
     private bool _themeDark => ThemeService.Effective == "dark";
+
+    private bool IsStudent => string.Equals(_userRole, "Student", StringComparison.OrdinalIgnoreCase);
+
+    // Search, theme, assistant, notifications and the account menu: one copy, used by both shells.
+    private RenderFragment TopBarTools => __builder =>
+    {
+        <div class="search-wrap" @onkeydown="SearchKeyDown">
+            <div class="search-box">
+                <span class="search-icon"><UiIcon Name="search" /></span>
+                <input id="topbar-search" type="text" placeholder="Search courses, events, modules..."
+                       @bind="_searchQuery" @bind:event="oninput" @bind:after="SearchTextChangedAsync"
+                       @onfocus="SearchFocused" @onblur="SearchBlurred" @ref="_searchInput"
+                       autocomplete="off" role="combobox" aria-expanded="@_searchOpen" aria-label="Search" aria-controls="topbar-search-list" />
+                @if (_searchLoading)
+                {
+                    <span class="search-spinner" aria-hidden="true"></span>
+                }
+            </div>
+            @if (_searchOpen)
+            {
+                <div class="search-dropdown" id="topbar-search-list" role="listbox" aria-label="Search results">
+                    @if (!string.IsNullOrEmpty(_searchError))
+                    {
+                        <div class="alert alert-error search-alert">@_searchError</div>
+                    }
+                    else if (_showRecents)
+                    {
+                        <div class="search-group-label">Recent searches</div>
+                        @foreach (var recent in _recentSearches)
+                        {
+                            <div class="search-item" @onmousedown:preventDefault @onclick="() => SearchRecentAsync(recent)">
+                                <span class="search-item-icon"><UiIcon Name="history" /></span>
+                                <span class="search-item-text">@recent</span>
+                            </div>
+                        }
+                    }
+                    else if (_searchQuery.Trim().Length < 2)
+                    {
+                        <div class="empty-state">Type at least 2 characters to search.</div>
+                    }
+                    else if (!_flat.Any() && !_searchLoading)
+                    {
+                        <div class="empty-state">No results for "@_searchQuery".</div>
+                    }
+                    else
+                    {
+                        var lastGroup = "";
+                        var flatIndex = -1;
+                        @foreach (var entry in _flat)
+                        {
+                            flatIndex++;
+                            var fi = flatIndex;
+                            @if (entry.Group != lastGroup)
+                            {
+                                lastGroup = entry.Group;
+                                <div class="search-group-label">@entry.Group</div>
+                            }
+                            <div role="option" aria-selected="@(fi == _selectedIndex)"
+                                 class="search-item @(fi == _selectedIndex ? "selected" : "")"
+                                 @onmousedown:preventDefault @onclick="() => SelectResultAsync(entry.Item)">
+                                <span class="search-item-icon"><UiIcon Name="@entry.Item.Icon" /></span>
+                                <span class="search-item-text">@Highlight(entry.Item.Title, _searchQuery)<small>@entry.Item.Subtitle</small></span>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="search-backdrop" @onclick="CloseSearch"></div>
+            }
+        </div>
+
+        <div class="top-bar-actions">
+            <button type="button" class="icon-btn theme-toggle" title="Dark mode"
+                    aria-label="@(_themeDark ? "Switch to light mode" : "Switch to dark mode")"
+                    @onclick="ToggleThemeAsync">
+                <UiIcon Name="@(_themeDark ? "sun" : "moon")" />
+            </button>
+            <NavLink href="@AssistantRoute" class="icon-btn" title="AI Assistant">
+                <UiIcon Name="sparkles" />
+            </NavLink>
+            <NavLink href="/notifications" class="icon-btn" title="Notifications">
+                <UiIcon Name="bell" />
+                @if (_unreadCount > 0)
+                {
+                    <span class="badge">@_unreadCount</span>
+                }
+            </NavLink>
+            <div class="avatar-wrap">
+                <button type="button" class="user-avatar" title="Account"
+                        aria-label="Account menu" aria-expanded="@_avatarMenuOpen"
+                        @onclick="ToggleAvatarMenu">
+                    @if (!string.IsNullOrEmpty(_userAvatar))
+                    {
+                        <img src="@_userAvatar" alt="Profile" />
+                    }
+                    else
+                    {
+                        <span class="avatar-initial">@_userInitial</span>
+                    }
+                </button>
+                @if (_avatarMenuOpen)
+                {
+                    <div class="avatar-menu" role="menu" aria-label="Account">
+                        <div class="avatar-menu-user">
+                            @if (!string.IsNullOrEmpty(_userAvatar))
+                            {
+                                <img class="avatar-menu-photo" src="@_userAvatar" alt="" />
+                            }
+                            else
+                            {
+                                <span class="avatar-initial">@_userInitial</span>
+                            }
+                            <span class="avatar-menu-name">@_userFullName</span>
+                        </div>
+                        <NavLink href="@ProfileRoute" class="avatar-menu-item" role="menuitem" @onclick="CloseAvatarMenu">
+                            <span class="nav-icon"><UiIcon Name="user-round" /></span>
+                            <span>My Profile</span>
+                        </NavLink>
+                        <button type="button" class="avatar-menu-item logout" role="menuitem" @onclick="OpenLogoutModalFromMenu">
+                            <span class="nav-icon"><UiIcon Name="log-out" /></span>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                    <div class="search-backdrop" @onclick="CloseAvatarMenu"></div>
+                }
+            </div>
+        </div>
+    };
 
     private string ProfileRoute => _userRole?.ToLowerInvariant() switch
     {

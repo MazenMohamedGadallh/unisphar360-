@@ -1,0 +1,7 @@
+@using UniSphere.Api.Dtos
+
+<span class="g-badge" title="@(State.Completed ? "Every level done" : $"Working on level {State.Level + 1}")">@StudentGame.LevelLabel(State)</span>
+
+@code {
+    [Parameter, EditorRequired] public LevelStateDto State { get; set; } = default!;
+}

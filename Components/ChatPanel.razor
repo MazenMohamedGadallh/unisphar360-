@@ -65,6 +65,8 @@
         </div>
 
         <div class="chat-toolbar">
+            @if (ShowProviderPicker)
+            {
             <select class="chat-provider" value="@_provider" @onchange="ProviderChangedAsync" disabled="@(_streaming || !_providers.Any())" aria-label="AI provider">
                 @if (!_providers.Any())
                 {
@@ -75,6 +77,7 @@
                     <option value="@p.Name">@p.DisplayName (@p.Model)</option>
                 }
             </select>
+            }
             <span class="chat-toolbar-spacer"></span>
             @if (_confirmDeleteId is not null)
             {
@@ -248,6 +251,10 @@
     [Parameter] public string EmptyHint { get; set; } = "Ask about your courses, study plan or grades — I reply with your own materials as context.";
     [Parameter] public string InputPlaceholder { get; set; } = "Ask UniSphere 360+ anything…";
     [Parameter] public string[] Suggestions { get; set; } = DefaultSuggestions;
+    // Always answer through the RAG service when it is up; the provider picker is hidden.
+    [Parameter] public bool RagOnly { get; set; }
+
+    private bool ShowProviderPicker => !(RagOnly && _provider == "rag");
 
     private static readonly string[] DefaultSuggestions =
     [
@@ -358,7 +365,8 @@
                 if (saved.Success) stored = saved.Value;
             }
             catch { /* best effort */ }
-            _provider = _providers.Any(p => p.Name == stored) ? stored! : _providers.FirstOrDefault()?.Name ?? "";
+            _provider = RagOnly && _providers.Any(p => p.Name == "rag") ? "rag"
+                : _providers.Any(p => p.Name == stored) ? stored! : _providers.FirstOrDefault()?.Name ?? "";
             if (!_providers.Any())
                 await LoadProvidersReasonAsync();
             else

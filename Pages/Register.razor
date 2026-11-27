@@ -13,6 +13,7 @@
 
 <div class="login-container reg-hub">
     <div class="login-scene" aria-hidden="true"></div>
+    <div class="hero-bg" aria-hidden="true"><img class="hero-photo" src="/images/campus-hero.jpg" alt="" decoding="async" /><div class="hero-scrim"></div><div class="hero-glow"></div></div>
     <header class="hub-nav reg-nav">
         <a href="/login" class="login-brand-logo reg-logo">
             <span class="logo-mark brand-sphere"><img src="/images/unisphar-sphere.png" alt="UniSphere" /></span>
@@ -33,6 +34,8 @@
         {
             <div class="alert alert-error">@_serverError</div>
         }
+
+        <SocialSignIn DividerText="or sign up with your email" />
 
         <EditForm Model="_model" OnValidSubmit="HandleRegister">
             <DataAnnotationsValidator />
@@ -364,8 +367,10 @@
 
             if (result.Succeeded)
             {
-                // The API returns a token, so the user is logged in right away.
-                Nav.NavigateTo(UniSphere.Api.Services.RoleRoutes.HomeFor(result.User?.Role));
+                // The API returns a token, so the user is logged in right away. Students go on to step 2: About you.
+                Nav.NavigateTo(string.Equals(result.User?.Role?.ToString(), "Student", StringComparison.OrdinalIgnoreCase)
+                    ? "/student/onboarding"
+                    : UniSphere.Api.Services.RoleRoutes.HomeFor(result.User?.Role));
                 return;
             }
 

@@ -140,7 +140,7 @@ else
                                 <div class="bar-wrapper">
                                     <div class="bar" style="width: @(row.GradePoints / 4.0 * 100.0)%"></div>
                                 </div>
-                                <span class="bar-value">@row.GradeLetter · @row.AttendancePercent%</span>
+                                <span class="bar-value">@(string.IsNullOrWhiteSpace(row.GradeLetter) ? "No grade yet" : row.GradeLetter) · @row.AttendancePercent%</span>
                             </div>
                         }
                     </div>

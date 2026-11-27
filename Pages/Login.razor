@@ -7,6 +7,7 @@
 <PageTitle>Sign in - UniSphere 360+</PageTitle>
 
 <div class="signin">
+    <div class="hero-bg" aria-hidden="true"><img class="hero-photo" src="/images/campus-hero.jpg" alt="" decoding="async" /><div class="hero-scrim"></div><div class="hero-glow"></div></div>
     <aside class="signin-brand">
         <a class="signin-logo" href="/login">
             <img src="/images/unisphar-sphere-64.png" alt="" width="36" height="36" />
@@ -22,8 +23,6 @@
                 <li><UiIcon Name="briefcase" /> Career help when you graduate</li>
             </ul>
         </div>
-
-        <small class="signin-note">&copy; @DateTime.Now.Year UniSphere 360+</small>
     </aside>
 
     <main class="signin-main">
@@ -43,6 +42,8 @@
             {
                 <div class="alert alert-error">@_error</div>
             }
+
+            <SocialSignIn />
 
             <form @onsubmit="HandleLogin">
                 <div class="signin-field">

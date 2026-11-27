@@ -42,8 +42,10 @@ public class AcademicService
     public static string GreetingFor(int hour) =>
         hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
 
-    public static string ComputeStatus(double gradePoints, int attendancePercent)
+    public static string ComputeStatus(double gradePoints, int attendancePercent, bool graded = true)
     {
+        // A course without a grade yet is judged on attendance only, never as a zero.
+        if (!graded) return attendancePercent < 90 ? "Needs Attention" : "In Progress";
         if (attendancePercent < 90 || gradePoints < 3.0) return "Needs Attention";
         if (gradePoints >= 3.7 && attendancePercent >= 90) return "Excellent";
         return "Good";
@@ -151,8 +153,10 @@ public class AcademicService
             e.GradeLetter,
             e.GradePoints,
             e.AttendancePercent,
-            ComputeStatus(e.GradePoints, e.AttendancePercent))).ToList();
+            ComputeStatus(e.GradePoints, e.AttendancePercent, IsGraded(e)))).ToList();
     }
+
+    public static bool IsGraded(Enrollment e) => !string.IsNullOrWhiteSpace(e.GradeLetter);
 
     public static DashboardStudyDayDto ToDashboardDayDto(StudyPlanItem i) =>
         new(i.Id, i.Date, i.Date.ToString("ddd", Inv), i.Title, i.Hours, i.IsDone, i.Hours == 0);
@@ -268,7 +272,7 @@ public class AcademicService
 
         var enrollments = await _db.Enrollments.AsNoTracking()
             .Where(e => e.UserId == userId && e.Semester.ToLower() == CurrentSemester).ToListAsync();
-        var toImprove = enrollments.Count(e => e.GradePoints <= 3.0);
+        var toImprove = enrollments.Count(e => IsGraded(e) ? e.GradePoints <= 3.0 : e.AttendancePercent < 85);
         var recommended = await GetRecommendedAsync(userId, 4);
 
         var percent = current.TotalCourses == 0
@@ -301,9 +305,9 @@ public class AcademicService
             displayTitles.GetValueOrDefault(e.CourseId, e.Course?.Title ?? ""),
             e.GradeLetter,
             e.GradePoints,
-            $"{e.GradeLetter} ({e.GradePoints.ToString("0.0", Inv)})",
+            IsGraded(e) ? $"{e.GradeLetter} ({e.GradePoints.ToString("0.0", Inv)})" : "Not graded yet",
             e.AttendancePercent,
-            ComputeStatus(e.GradePoints, e.AttendancePercent))).ToList();
+            ComputeStatus(e.GradePoints, e.AttendancePercent, IsGraded(e)))).ToList();
     }
 
     public async Task<IReadOnlyList<CourseDto>> GetRecommendedAsync(int userId, int take = 4)

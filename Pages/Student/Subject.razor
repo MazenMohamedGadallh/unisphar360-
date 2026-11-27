@@ -1,0 +1,135 @@
+@page "/student/subjects/{CourseId:int}"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject IJSRuntime JS
+
+<PageTitle>@(_map?.Title ?? "Subject") - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Student">
+    <div class="page-header">
+        <a class="back-link" href="/student/subjects"><UiIcon Name="arrow-left" /> My Subjects</a>
+    </div>
+
+    @if (_notFound)
+    {
+        <div class="alert alert-error">This subject is not in your subjects for this term.</div>
+    }
+    else if (_map is null)
+    {
+        <div class="g-map-loading" role="status" aria-live="polite">
+            <div class="g-map-loading-banner">
+                <h2>Preparing your subject map</h2>
+                <p>The first time takes a little longer while your lectures are split into short missions.</p>
+                <div class="g-map-loading-bar"><span></span></div>
+            </div>
+            <div class="g-map-skeleton" aria-hidden="true">
+                @foreach (var offset in new[] { "-0.6", "0.1", "0.7" })
+                {
+                    <div class="g-map-skeleton-row" style="--offset:@offset">
+                        <span class="g-hex"></span>
+                        <span class="g-map-skeleton-lines"><span></span><span></span></span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card subject-hero">
+            <div class="g-subject-head">
+                <div>
+                    <span class="g-label">@_map.Code</span>
+                    <span class="g-label"> · @_map.Level.Points XP</span>
+                    <h1>@_map.Title</h1>
+                </div>
+                <LevelBadge State="_map.Level" />
+            </div>
+            <XpBar State="_map.Level" />
+        </div>
+
+        @if (_map.Lectures.Count == 0)
+        {
+            <div class="empty-state">This subject has no lecture text yet, so there are no missions to play.</div>
+        }
+        else
+        {
+            <div class="card g-path-card"><MissionPath Map="_map" /></div>
+        }
+
+        <div class="card topic-lecture">
+            <div class="card-header">
+                <h3>From your doctor</h3>
+                <span class="muted">The original lectures and assignments</span>
+            </div>
+            @if (_materials is null)
+            {
+                <div class="loading">Loading...</div>
+            }
+            else if (_materials.Count == 0)
+            {
+                <div class="empty-state">Your doctor has not uploaded anything for this subject yet.</div>
+            }
+            else
+            {
+                <div class="recommendation-list">
+                    @foreach (var m in _materials)
+                    {
+                        <div class="recommendation-item" id="material-@m.Id" @onclick="() => _openMaterialId = _openMaterialId == m.Id ? null : m.Id">
+                            <div class="rec-info">
+                                <span class="rec-code">@m.Type</span>
+                                <span class="rec-title" dir="auto">@m.Title</span>
+                                @if (m.DeadlineUtc is DateTime due)
+                                {
+                                    <span class="rec-track">Due @due.ToLocalTime().ToString("MMM d, yyyy")</span>
+                                }
+                            </div>
+                            <button type="button" class="rec-btn">@(_openMaterialId == m.Id ? "Close" : "Open")</button>
+                        </div>
+                        @if (_openMaterialId == m.Id && !string.IsNullOrWhiteSpace(m.Content))
+                        {
+                            <div class="card-body"><div class="material-content" dir="auto">@m.Content</div></div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+</RoleGate>
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+    [SupplyParameterFromQuery(Name = "material")] public int? MaterialToOpen { get; set; }
+
+    private SubjectMapDto? _map;
+    private bool _notFound;
+    private List<MaterialDto>? _materials;
+    private int? _openMaterialId;
+    private bool _scrollPending;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (!AuthService.IsInitialized) return;
+        _map = null;
+        _materials = null;
+        _openMaterialId = null;
+        _notFound = false;
+        var resp = await Http.GetAsync($"/api/student/subjects/{CourseId}");
+        if (resp.IsSuccessStatusCode) _map = await resp.Content.ReadFromJsonAsync<SubjectMapDto>();
+        else { _notFound = true; return; }
+        var files = await Http.GetAsync($"/api/university/me/materials?courseId={CourseId}&pageSize=50");
+        _materials = files.IsSuccessStatusCode
+            ? (await files.Content.ReadFromJsonAsync<PagedResultDto<MaterialDto>>())?.Items.ToList() ?? new()
+            : new();
+        if (MaterialToOpen is int open && _materials.Any(m => m.Id == open)) { _openMaterialId = open; _scrollPending = true; }
+    }
+
+    // Opened from a link: bring that file into view once it is on the page.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_scrollPending || _openMaterialId is not int id) return;
+        _scrollPending = false;
+        await JS.InvokeVoidAsync("eval", $"document.getElementById('material-{id}')?.scrollIntoView({{block:'start'}})");
+    }
+}

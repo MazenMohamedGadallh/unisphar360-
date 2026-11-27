@@ -9,13 +9,6 @@
 <RoleGate Roles="Student">
 
 <div class="dashboard">
-    <div class="welcome-banner">
-        <div class="welcome-content">
-            <h1>@_greeting, @_firstName!</h1>
-            <p>Here is what to study next.</p>
-        </div>
-    </div>
-
     @if (!string.IsNullOrEmpty(_summaryError))
     {
         <div class="alert alert-error">@_summaryError</div>
@@ -26,44 +19,29 @@
         <div class="alert alert-error">Access denied: you don't have permission to view that page.</div>
     }
 
-    @* One clear next step: the weakest course plus the next unfinished plan item. *@
-    @if (_performance is not null && _planner is not null)
+    @* The student's day comes first: what to study now and a short self-test on it. *@
+    <TodayCard Greeting="@($"{_greeting}, {_firstName}")" />
+
+    @if (_deadlines is { Count: > 0 })
     {
-        var weakest = WeakestCourse;
-        var next = NextPlanItem;
-        <section class="continue-card" aria-label="Continue studying">
-            <div class="continue-body">
-                <span class="continue-label">Continue studying</span>
-                @if (weakest is not null)
-                {
-                    <h2>@weakest.CourseName</h2>
-                    <p class="continue-why">Your lowest grade this term: @weakest.GradeLetter with @weakest.AttendancePercent% attendance. A focused session here moves your GPA the most.</p>
-                }
-                else
-                {
-                    <h2>You're on track in every course</h2>
-                    <p class="continue-why">Keep it going with the next item in your plan.</p>
-                }
-                @if (next is not null)
-                {
-                    <p class="continue-next"><UiIcon Name="calendar-days" /> Next in your plan: <strong>@next.Subject</strong>, @next.Hours hrs on @next.DayLabel</p>
-                }
-                else
-                {
-                    <p class="continue-next"><UiIcon Name="calendar-days" /> Nothing left in this week's plan.</p>
-                }
-                <div class="continue-actions">
-                    <NavLink href="/study-planner" class="btn btn-primary"><UiIcon Name="calendar-days" /> Open study plan</NavLink>
-                    <NavLink href="/student/assistant" class="btn btn-outline"><UiIcon Name="sparkles" /> Ask the AI about it</NavLink>
-                </div>
+        <section class="g-attention" aria-labelledby="g-attention-title">
+            <div class="g-section-head">
+                <h2 id="g-attention-title"><UiIcon Name="clock" /> Needs attention</h2>
             </div>
-            @if (_summary is not null)
-            {
-                <div class="continue-ring" style="--pct:@(_summary.CompletionPercent)" role="img" aria-label="@(_summary.CompletionPercent)% of courses completed">
-                    <span class="ring-value">@_summary.CompletionPercent%</span>
-                    <span class="ring-label">of your courses<br />completed</span>
-                </div>
-            }
+            <div class="g-attention-grid">
+                @foreach (var m in _deadlines)
+                {
+                    var soon = (m.DeadlineUtc!.Value.ToLocalTime().Date - DateTime.Today).Days <= 1;
+                    <a class="card g-attention-item" href="@($"/student/subjects/{m.CourseId}?material={m.Id}")">
+                        <div>
+                            <span class="g-label @(soon ? "g-due-soon" : "")">@DueLabel(m.DeadlineUtc.Value)</span>
+                            <h3 dir="auto">@m.Title</h3>
+                            <p dir="auto">@m.CourseName@(string.IsNullOrEmpty(m.InstructorName) ? "" : $" · Posted by {m.InstructorName}")</p>
+                        </div>
+                        <UiIcon Name="arrow-right" />
+                    </a>
+                }
+            </div>
         </section>
     }
 
@@ -108,10 +86,10 @@
         </div>
     </div>
 
-    <div class="two-column">
+    <div class="home-attention">
         <div class="card">
             <div class="card-header">
-                <h3>Needs attention</h3>
+                <h3>Courses to improve</h3>
                 <NavLink href="/analytics" class="view-all">Full performance <UiIcon Name="arrow-right" /></NavLink>
             </div>
             @if (!string.IsNullOrEmpty(_performanceError))
@@ -143,39 +121,6 @@
             }
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h3>Exams to take</h3>
-                <NavLink href="/student/exams" class="view-all">My exams <UiIcon Name="arrow-right" /></NavLink>
-            </div>
-            @if (!string.IsNullOrEmpty(_examsError))
-            {
-                <div class="alert alert-error">@_examsError <button class="btn btn-small" @onclick="LoadExamsAsync">Retry</button></div>
-            }
-            else if (_exams is null)
-            {
-                <div class="loading">Loading exams...</div>
-            }
-            else if (!_exams.Any())
-            {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="clipboard-check" /></div>You're all caught up. No open exams.</div>
-            }
-            else
-            {
-                <div class="attention-list">
-                    @foreach (var exam in _exams.Take(4))
-                    {
-                        <NavLink href="/student/exams" class="attention-item exam-item">
-                            <div class="attention-info">
-                                <span class="attention-name">@exam.Title</span>
-                                <span class="attention-meta">@exam.CourseTitle, @exam.QuestionCount questions@(exam.Marks is int m ? $", {m} marks" : "")</span>
-                            </div>
-                            <span class="status-badge in-progress">Not started</span>
-                        </NavLink>
-                    }
-                </div>
-            }
-        </div>
     </div>
 
     <div class="two-column">
@@ -231,7 +176,7 @@
         <div class="card">
             <div class="card-header">
                 <h3>New in your courses</h3>
-                <NavLink href="/university" class="view-all">My courses <UiIcon Name="arrow-right" /></NavLink>
+                <NavLink href="/student/subjects" class="view-all">My subjects <UiIcon Name="arrow-right" /></NavLink>
             </div>
             @if (!string.IsNullOrEmpty(_universityError))
             {
@@ -250,7 +195,7 @@
                 <div class="activity-list">
                     @foreach (var m in _uniMaterials.Take(5))
                     {
-                        <NavLink href="@($"/university?materialId={m.Id}")" class="activity-item">
+                        <NavLink href="@($"/student/subjects/{m.CourseId}?material={m.Id}")" class="activity-item">
                             <div class="activity-content">
                                 <span class="activity-message">@m.Title</span>
                                 <span class="activity-time">@m.CourseName, @m.Type, @m.CreatedAt.ToString("MMM d")</span>
@@ -277,10 +222,22 @@
     private string? _performanceError;
     private DashboardStudyPlanDto? _planner;
     private string? _plannerError;
-    private List<StudentExamDto>? _exams;
-    private string? _examsError;
     private string? _universityError;
     private List<MaterialDto>? _uniMaterials;
+    private List<MaterialDto>? _deadlines;
+
+    private static string DueLabel(DateTime dueUtc)
+    {
+        var due = dueUtc.ToLocalTime();
+        var days = (due.Date - DateTime.Today).Days;
+        return days switch
+        {
+            0 => $"Due today · {due:h:mm tt}",
+            1 => $"Due tomorrow · {due:h:mm tt}",
+            < 7 => $"Due in {days} days",
+            _ => $"Due {due:ddd, d MMM}",
+        };
+    }
 
     // Lowest grade points first; "Needs Attention" is the API's own flag.
     private IEnumerable<DashboardPerformanceRowDto> WeakCourses =>
@@ -330,7 +287,6 @@
         LoadSummaryAsync(),
         LoadPerformanceAsync(),
         LoadPlannerAsync(),
-        LoadExamsAsync(),
         LoadUniversityAsync());
 
     private async Task TryLoadAsync(Func<Task> load, Action<string?> setError, string what)
@@ -376,26 +332,22 @@
         _planner = await Http.GetFromJsonAsync<DashboardStudyPlanDto>("/api/dashboard/study-plan");
     }, e => _plannerError = e, "study plan");
 
-    // Open exams the student has not submitted yet.
-    private Task LoadExamsAsync() => TryLoadAsync(async () =>
-    {
-        var exams = await Http.GetFromJsonAsync<List<StudentExamDto>>("/api/student/exams") ?? new();
-        var attempts = await Http.GetFromJsonAsync<List<StudentAttemptListRowDto>>("/api/student/exams/attempts") ?? new();
-        var submitted = attempts.Where(x => x.SubmittedAtUtc is not null).Select(x => x.ExamId).ToHashSet();
-        _exams = exams.Where(e => !submitted.Contains(e.Id)).OrderByDescending(e => e.PublishedAtUtc).ToList();
-    }, e => _examsError = e, "exams");
-
     private Task LoadUniversityAsync() => TryLoadAsync(async () =>
     {
         try
         {
-            var page = await Http.GetFromJsonAsync<PagedResultDto<MaterialDto>>("/api/university/me/materials?page=1&pageSize=5");
-            _uniMaterials = page?.Items.ToList() ?? new();
+            // One call feeds both "New in your courses" (newest five) and "Needs attention" (soonest deadlines).
+            // shortcut: only the newest 100 materials are checked for deadlines; add a deadline query if courses grow past that.
+            var page = await Http.GetFromJsonAsync<PagedResultDto<MaterialDto>>("/api/university/me/materials?page=1&pageSize=100");
+            var items = page?.Items.ToList() ?? new();
+            _uniMaterials = items.Take(5).ToList();
+            _deadlines = items.Where(m => m.DeadlineUtc > DateTime.UtcNow).OrderBy(m => m.DeadlineUtc).Take(4).ToList();
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
             // Legit state, not an error: account has no university assigned.
             _uniMaterials = new();
+            _deadlines = new();
         }
     }, e => _universityError = e, "course materials");
 

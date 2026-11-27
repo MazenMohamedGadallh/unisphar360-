@@ -1,0 +1,55 @@
+@page "/student/subjects/{CourseId:int}/exam"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Level exam - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Student">
+    <div class="page-header">
+        <a class="back-link" href="/student/subjects/@CourseId"><UiIcon Name="arrow-left" /> Back to the map</a>
+        <h1>Level exam</h1>
+        <p>One question on each topic of this level. Get them all right to reach the next level;
+           any topic you miss is explained again so you can try once more.</p>
+    </div>
+
+    <div class="card lesson-card">
+        <div class="card-body">
+            <QuizRunner StartUrl="@($"/api/student/subjects/{CourseId}/level-exam")" StartLabel="Start the exam"
+                        PassedText="Level up! The next topics are now open." OnResult="OnResult" />
+            @if (_after?.Passed == true)
+            {
+                <div class="lesson-next">
+                    <a class="g-btn" href="/student/subjects/@CourseId">See my new level</a>
+                </div>
+            }
+        </div>
+    </div>
+</RoleGate>
+
+@if (_after is { Passed: true, Level: { } level } && _showLevelUp)
+{
+    <LevelUp Level="StudentGame.UnlockedLevel(level)" SubjectComplete="level.Completed" OnClose="CloseLevelUp" />
+}
+
+@code {
+    [Parameter] public int CourseId { get; set; }
+
+    private QuizResultDto? _after;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+    }
+
+    private bool _showLevelUp;
+
+    private void OnResult(QuizResultDto result)
+    {
+        _after = result;
+        _showLevelUp = result.Passed;
+    }
+
+    private void CloseLevelUp() => Nav.NavigateTo($"/student/subjects/{CourseId}");
+}

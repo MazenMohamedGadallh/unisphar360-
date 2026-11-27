@@ -38,6 +38,22 @@ public class StudyPlanGeneratorTests
     }
 
     [Fact]
+    public void Allocate_UngradedCourse_IsNotTreatedAsZero()
+    {
+        var plan = StudyPlanGenerator.Allocate(new StudyPlanCourseInput[]
+        {
+            new("Weak & hard", 2.0, 75, 3, 2.3),
+            new("Not graded yet", 3.0, 100, 3, 3.0, Graded: false, ClassAverageKnown: false),
+        }, 14);
+
+        var ungraded = plan.Single(c => c.Course == "Not graded yet");
+        Assert.Equal("Weak & hard", plan[0].Course);
+        Assert.Contains("no grade", ungraded.Reason);
+        Assert.DoesNotContain("0.0/4", ungraded.Reason);
+        Assert.DoesNotContain("hard for the class", ungraded.Reason);
+    }
+
+    [Fact]
     public void Allocate_NoCourses_ReturnsEmpty() =>
         Assert.Empty(StudyPlanGenerator.Allocate(Array.Empty<StudyPlanCourseInput>(), 14));
 }

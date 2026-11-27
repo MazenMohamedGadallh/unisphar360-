@@ -145,6 +145,7 @@ else
 </RoleGate>
 @code {
     [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "material")] public int? MaterialToOpen { get; set; }
 
     private List<CourseDto>? _courses;
     private CourseDto? _course;
@@ -177,6 +178,8 @@ else
             _materials = _materialsAllowed
                 ? (await response.Content.ReadFromJsonAsync<PagedResultDto<MaterialDto>>())?.Items.ToList() ?? new()
                 : new();
+            // Opened from "Today": show that lesson right away.
+            if (MaterialToOpen is int open && _materials.Any(m => m.Id == open)) _openMaterialId = open;
         }
         else if (_courses is null)
         {

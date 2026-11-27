@@ -113,7 +113,10 @@
 else if (_tab == "users")
 {
     <div class="card">
-        <div class="card-header"><h3>Users</h3></div>
+        <div class="card-header">
+            <h3>Users</h3>
+            <button class="btn btn-primary btn-sm" @onclick="OpenAddUserAsync">Add user</button>
+        </div>
         <div class="form-inline">
             <div class="form-group">
                 <label for="userSearch">Search</label>
@@ -180,6 +183,7 @@ else if (_tab == "users")
                                 <td class="row-actions">
                                     @if (!u.IsDeleted)
                                     {
+                                        <button class="btn btn-sm btn-secondary" @onclick="() => MessageUsers(u.FullName, u.Id)">Message</button>
                                         <button class="btn btn-sm btn-secondary" @onclick="() => OpenEditUserAsync(u)">Edit details</button>
                                         <button class="btn btn-sm @(u.IsActive ? "btn-secondary" : "btn-primary")" @onclick="() => AskStatusChangeAsync(u)">
                                             @(u.IsActive ? "Deactivate" : "Activate")
@@ -297,10 +301,30 @@ else if (_tab == "instructors")
         }
     </div>
 }
+else if (_tab == "courses")
+{
+    @if (_universities is not null)
+    {
+        <AdminCourses Universities="_universities" Ask="Ask" OnToast="OnChildToast" />
+    }
+}
+else if (_tab == "messages")
+{
+    @if (_universities is not null)
+    {
+        <AdminMessages Universities="_universities" Ask="Ask" OnToast="OnChildToast" />
+    }
+}
 else if (_tab == "risk")
 {
     <div class="card">
-        <div class="card-header"><h3>Students at risk</h3></div>
+        <div class="card-header">
+            <h3>Students at risk</h3>
+            @if (_risk is { Count: > 0 })
+            {
+                <button class="btn btn-primary btn-sm" @onclick="MessageAllAtRisk">Message all @_risk.Count</button>
+            }
+        </div>
         @if (_risk is null)
         {
             <div class="loading">Scoring students...</div>
@@ -313,7 +337,7 @@ else if (_tab == "risk")
         {
             <div class="table-wrapper">
                 <table class="data-table">
-                    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Score</th><th>Predicted GPA</th></tr></thead>
+                    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Score</th><th>Predicted GPA</th><th>Actions</th></tr></thead>
                     <tbody>
                         @foreach (var s in _risk)
                         {
@@ -323,6 +347,9 @@ else if (_tab == "risk")
                                 <td>@s.Department</td>
                                 <td>@s.Score.ToString("0")</td>
                                 <td>@s.PredictedGpa.ToString("0.00")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-secondary" @onclick="() => MessageUsers(s.FullName, s.Id)">Notify</button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -493,6 +520,16 @@ else if (_tab == "system")
     </div>
 }
 
+@if (_notifyIds is not null)
+{
+    <AdminNotifyModal ToLabel="@_notifyLabel" UserIds="_notifyIds" InitialTitle="@_notifyTitle" InitialBody="@_notifyBody" OnClose="OnModalClosed" />
+}
+
+@if (_addingUser && _universities is not null)
+{
+    <AdminAddUserModal Universities="_universities" OnClose="OnAddUserClosed" />
+}
+
 @if (_confirmMessage is not null)
 {
     <div class="modal-overlay" @onclick="CancelConfirm">
@@ -520,6 +557,8 @@ else if (_tab == "system")
         ["overview"] = "Overview",
         ["users"] = "Users",
         ["instructors"] = "Instructors",
+        ["courses"] = "Courses",
+        ["messages"] = "Messages",
         ["risk"] = "Student Risk",
         ["departments"] = "Departments",
         ["audit"] = "Audit Log",
@@ -559,6 +598,11 @@ else if (_tab == "system")
     private bool HasAssignmentOptions => !string.IsNullOrEmpty(_assignUniversityId);
 
     private SystemHealthDto? _health;
+
+    // Message and add-user dialogs
+    private int[]? _notifyIds;
+    private string _notifyLabel = "", _notifyTitle = "", _notifyBody = "";
+    private bool _addingUser;
 
     private string? _confirmTitle;
     private string? _confirmMessage;
@@ -623,6 +667,7 @@ else if (_tab == "system")
     {
         "users" => LoadUsersAsync(),
         "instructors" => LoadInstructorsAsync(),
+        "courses" or "messages" => LoadUniversitiesAsync(),
         "risk" => LoadRiskAsync(),
         "departments" => LoadDepartmentsAsync(),
         "audit" => LoadAuditAsync(),
@@ -823,6 +868,47 @@ else if (_tab == "system")
     {
         _auditPage = Math.Max(1, _auditPage + delta);
         await LoadAuditAsync();
+    }
+
+    private Task LoadUniversitiesAsync() => GuardedLoadAsync(async () =>
+        _universities ??= await Http.GetFromJsonAsync<List<UniversityDto>>("/api/auth/universities") ?? new());
+
+    private void OnChildToast((string Message, bool IsError) t) => Toast(t.Message, t.IsError);
+
+    private void MessageUsers(string name, int id)
+    {
+        _notifyIds = [id];
+        _notifyLabel = name;
+        _notifyTitle = _notifyBody = "";
+    }
+
+    private void MessageAllAtRisk()
+    {
+        if (_risk is not { Count: > 0 }) return;
+        _notifyIds = _risk.Select(s => s.Id).ToArray();
+        _notifyLabel = $"{_risk.Count} at-risk students";
+        _notifyTitle = "Let's get you back on track";
+        _notifyBody = "Your recent grades or attendance need attention. Open your study plan and talk to your doctors or advisor this week.";
+    }
+
+    private void OnModalClosed(string? result)
+    {
+        _notifyIds = null;
+        if (result is not null) Toast(result);
+    }
+
+    private async Task OpenAddUserAsync()
+    {
+        await LoadUniversitiesAsync();
+        _addingUser = _universities is not null;
+    }
+
+    private async Task OnAddUserClosed(string? result)
+    {
+        _addingUser = false;
+        if (result is null) return;
+        Toast(result);
+        await LoadUsersAsync();
     }
 
     private void Ask(string title, string message, Func<Task> action)

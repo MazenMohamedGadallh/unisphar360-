@@ -1,0 +1,95 @@
+@* Sends a notification to specific users (UserIds) or to everyone with a role (RoleId). *@
+@inject HttpClient Http
+
+<div class="modal-overlay" @onclick="() => CloseAsync(null)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notify-title" @onclick:stopPropagation="true" @onkeydown="OnKeyDown">
+        <div class="modal-header">
+            <h3 id="notify-title">Message @ToLabel</h3>
+            <button class="modal-close" @onclick="() => CloseAsync(null)" aria-label="Close"><UiIcon Name="x" /></button>
+        </div>
+        <div class="modal-body">
+            @if (_error is not null)
+            {
+                <div class="alert alert-error">@_error</div>
+            }
+            <p class="course-meta">It shows up in their notifications the next time they open the app.</p>
+            <div class="form-group">
+                <label for="notifyTitle">Title</label>
+                <input id="notifyTitle" @bind="_title" maxlength="200" />
+            </div>
+            <div class="form-group">
+                <label for="notifyBody">Message</label>
+                <textarea id="notifyBody" @bind="_body" rows="5" maxlength="2000"></textarea>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" @onclick="() => CloseAsync(null)" disabled="@_sending">Cancel</button>
+            <button class="btn btn-primary" @onclick="SendAsync" disabled="@_sending">@(_sending ? "Sending..." : "Send")</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ToLabel { get; set; } = "";
+    [Parameter] public int[]? UserIds { get; set; }
+    [Parameter] public int? RoleId { get; set; }
+    [Parameter] public string InitialTitle { get; set; } = "";
+    [Parameter] public string InitialBody { get; set; } = "";
+    // Called with a toast text after sending, or null when cancelled.
+    [Parameter] public EventCallback<string?> OnClose { get; set; }
+
+    private string _title = "";
+    private string _body = "";
+    private string? _error;
+    private bool _sending;
+
+    protected override void OnInitialized()
+    {
+        _title = InitialTitle;
+        _body = InitialBody;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_sending) _ = CloseAsync(null);
+    }
+
+    private Task CloseAsync(string? result) => OnClose.InvokeAsync(result);
+
+    private async Task SendAsync()
+    {
+        if (_sending) return;
+        if (string.IsNullOrWhiteSpace(_title) || string.IsNullOrWhiteSpace(_body))
+        {
+            _error = "Write a title and a message first.";
+            return;
+        }
+        _sending = true;
+        _error = null;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("/api/admin/notifications",
+                new { title = _title.Trim(), body = _body.Trim(), userIds = UserIds, roleId = RoleId });
+            if (response.IsSuccessStatusCode)
+            {
+                var sent = await response.Content.ReadFromJsonAsync<SentResult>();
+                await CloseAsync($"Message sent to {sent?.Recipients ?? 0} {(sent?.Recipients == 1 ? "person" : "people")}.");
+            }
+            else
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                _error = string.IsNullOrWhiteSpace(text) ? $"Could not send the message ({(int)response.StatusCode})." : text;
+            }
+        }
+        catch
+        {
+            _error = "Could not send the message. Check your connection and try again.";
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+
+    private record SentResult(string Message, int Recipients);
+}
