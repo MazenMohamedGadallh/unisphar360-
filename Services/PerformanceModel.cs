@@ -53,7 +53,7 @@ public class WeightedPerformanceModel : IPerformanceModel
         var factors = new List<FactorContributionDto>
         {
             new("Grades", _w.GradeWeight, Math.Round(grade, 1), Math.Round(_w.GradeWeight * grade, 1),
-                $"Average {input.AvgGradePoints:0.00} grade points across {input.CourseCount} courses."),
+                $"Average {input.AvgGradePoints:0.00} grade points across {input.CourseCount} graded {(input.CourseCount == 1 ? "course" : "courses")}."),
             new("Attendance", _w.AttendanceWeight, Math.Round(attendance, 1), Math.Round(_w.AttendanceWeight * attendance, 1),
                 $"Average attendance of {input.AvgAttendance:0}% this semester."),
             new("Study-plan completion", _w.PlanCompletionWeight, Math.Round(plan, 1), Math.Round(_w.PlanCompletionWeight * plan, 1),

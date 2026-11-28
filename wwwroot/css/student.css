@@ -550,6 +550,14 @@ html .student-shell .search-item-text mark { background: color-mix(in srgb, var(
 }
 .g-hud-item:hover, .g-hud-item.open { border-color: var(--g-accent); background: var(--g-surface-2); }
 .g-hud-item:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 2px; }
+/* ---- Performance: bar rows read as "label ........ value" above the bar, so long names never wrap per word ---- */
+html .student-shell .bar-chart { gap: 14px; }
+html .student-shell .bar-item { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+html .student-shell .bar-label { width: auto; text-align: start; font-size: 14px; font-weight: 600; color: var(--g-text); }
+html .student-shell .bar-value { grid-row: 1; grid-column: 2; width: auto; font-size: 13px; font-weight: 600; color: var(--g-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html .student-shell .bar-wrapper { grid-column: 1 / -1; height: 8px; background: var(--g-track); }
+html .student-shell .bar-wrapper .bar { background: var(--g-accent); border-radius: 999px; }
+
 /* ---- Study plan ---- */
 html .student-shell .g-plan { padding: 20px; margin-bottom: 24px; }
 .g-plan-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 16px; }

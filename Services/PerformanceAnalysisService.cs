@@ -49,7 +49,7 @@ public class PerformanceAnalysisService
 
         var output = _model.Analyze(new PerformanceModelInput(
             Math.Round(avgPoints, 2), Math.Round(avgAtt, 1), Math.Round(completion, 3),
-            hours, trend, enrollments.Count, previous is not null, planItems.Count > 0), currentGpa);
+            hours, trend, graded.Count, previous is not null, planItems.Count > 0), currentGpa);
 
         var strengths = new List<string>();
         var weaknesses = new List<string>();
