@@ -46,7 +46,7 @@ public class CareerJourneyService(AppDbContext db, CareerEvidenceService evidenc
         new("dna", 1, "Generate your Career DNA", "An assessment built from your own evidence.", "A Career DNA report exists.", 50, "/graduate/profile", e => e.Profile.CareerDnaJson != null),
 
         new("cv-upload", 2, "Upload a readable CV", "PDF or DOCX with selectable text.", "Text was extracted from your CV.", 40, "/graduate/cv", e => e.CvText.Length >= 200),
-        new("cv-analyze", 2, "Run an ATS analysis", "Review what a screening system would see.", "One AI analysis completed.", 60, "/graduate/cv", e => e.Analyses.Count > 0),
+        new("cv-analyze", 2, "Run an ATS analysis", "See how your CV measures up to your field.", "One CV analysis completed.", 60, "/graduate/cv", e => e.Analyses.Count > 0),
         new("cv-improve", 2, "Improve your CV", "Fix the highest-priority findings and analyze again.", "A later analysis scores higher than your first, or an analysis reaches 85.", 100, "/graduate/cv",
             e => e.Analyses.Count > 0 && (e.Analyses.Any(a => a.ScorePercent >= 85) || e.Analyses.Skip(1).Any(a => a.ScorePercent > e.Analyses[0].ScorePercent))),
 
@@ -81,7 +81,7 @@ public class CareerJourneyService(AppDbContext db, CareerEvidenceService evidenc
         var avg = e.InterviewAverage;
         return
         [
-            new("CV score of 70 or more", e.CvScore >= 70, e.CvScore is { } s ? $"Latest AI analysis: {s}/100." : "No AI analysis yet.", "/graduate/cv"),
+            new("CV score of 70 or more", e.CvScore >= 70, e.CvScore is { } s ? $"Latest CV analysis: {s}/100." : "No CV analysis yet.", "/graduate/cv"),
             new("Two skills proven in challenges", e.VerifiedSkills.Count >= 2, $"{e.VerifiedSkills.Count} proven.", "/graduate/skill-lab"),
             new("Two complete portfolio projects", e.ValidProjects >= 2, $"{e.ValidProjects} pass the checks.", "/graduate/portfolio"),
             new("HR and technical interviews, average 6/10", Completed(e, "HR") && Completed(e, "Technical") && avg >= 6,
@@ -99,7 +99,7 @@ public class CareerJourneyService(AppDbContext db, CareerEvidenceService evidenc
         ReadinessDimension[] dimensions =
         [
             new("Profile completeness", e.ProfileCompletion, "Weighted share of profile fields filled in.", "/graduate/profile"),
-            new("CV readiness", e.CvScore, e.CvScore is null ? "Run an AI analysis to assess this." : "Score of your latest AI analysis.", "/graduate/cv"),
+            new("CV readiness", e.CvScore, e.CvScore is null ? "Run a CV analysis to assess this." : "Score of your latest CV analysis.", "/graduate/cv"),
             new("Technical evidence", verified, $"Share of {e.RoleKey} skills proven in challenges. {evidencedPercent}% appear in your CV, portfolio or challenges.", "/graduate/skill-gap"),
             new("Portfolio readiness", Math.Min(e.ValidProjects, 3) * 100 / 3, "Complete projects out of a target of three.", "/graduate/portfolio"),
             new("Interview preparation", avg is null ? null : (int)Math.Round(avg.Value * 10), avg is null ? "No graded answers yet." : "Average AI estimate over your graded answers.", "/graduate/interview"),

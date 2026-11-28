@@ -1,114 +1,147 @@
 @page "/graduate/reports"
 @inherits UniSphere.Api.Components.GradPageBase
+@using UniSphere.Api.Dtos
 @using UniSphere.Api.Services
 @inject IJSRuntime JS
 
-<PageTitle>Career Readiness - UniSphere 360+</PageTitle>
+<PageTitle>Career Readiness Report - UniSphere 360+</PageTitle>
 
-<div class="page-header grad-header">
-    <div>
-        <h1>Career Readiness</h1>
-        <p>Six separate measures from your own evidence. There is deliberately no single overall score.</p>
-    </div>
-    <div class="grad-actions">
-        <button class="btn btn-secondary" @onclick="PrintAsync">Print</button>
-        <button class="btn btn-primary" disabled="@(_busy || _data is null)" @onclick="SaveAsync">@(_busy ? "Saving..." : "Save a snapshot")</button>
-    </div>
+<div class="grad-report-actions no-print">
+    <a class="btn btn-secondary" href="/graduate/profile">Back to Career Profile</a>
+    <button class="btn btn-primary" disabled="@(_busy || _report is null)" @onclick="PrintAsync"><UiIcon Name="file-text" /> @(_busy ? "Preparing..." : "Print or save as PDF")</button>
 </div>
 
 @if (_error is not null)
 {
-    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+    <div class="alert alert-error no-print">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
 }
-else if (_data is null)
+else if (_report is null || _profile is null)
 {
-    <div class="loading">Loading your readiness...</div>
+    <div class="loading">Preparing your report...</div>
 }
 else
 {
-    var now = _data.Current;
-    @if (_message is not null)
-    {
-        <div class="alert @(_ok ? "alert-success" : "alert-error")">@_message</div>
-    }
-
-    <div class="card grad-panel">
-        <div class="grad-panel-head"><h3>Where you stand</h3></div>
-        <div class="grad-meter-grid">
-            @foreach (var d in now.Dimensions)
-            {
-                <GradMeter Name="@d.Name" Value="d.Percent" Note="@d.Explanation" Route="@d.Route" />
-            }
-        </div>
-    </div>
-
-    <div class="card grad-panel">
-        <div class="grad-panel-head">
-            <h3>Career ready criteria</h3>
-            <span class="grad-badge @(now.CareerReady ? "good" : "warn")">@(now.CareerReady ? "All met" : $"{now.Criteria.Count(c => c.Met)} of {now.Criteria.Count} met")</span>
-        </div>
-        <ul class="grad-missions">
-            @foreach (var c in now.Criteria)
-            {
-                <li>
-                    <div><p class="grad-flat"><strong>@c.Name</strong></p><p class="grad-flat muted">@c.Detail</p></div>
-                    @if (c.Met)
-                    {
-                        <span class="grad-badge good">Met</span>
-                    }
-                    else
-                    {
-                        <a class="btn btn-secondary btn-small" href="@c.Route">Work on this</a>
-                    }
-                </li>
-            }
-        </ul>
-    </div>
-
-    <div class="card grad-panel">
-        <div class="grad-panel-head"><h3>Strengths so far</h3></div>
-        @if (now.Strengths.Count == 0)
-        {
-            <p class="muted grad-flat">Strengths appear as you add evidence.</p>
-        }
-        else
-        {
-            <ul class="grad-bullets">@foreach (var s in now.Strengths) { <li>@s</li> }</ul>
-        }
-    </div>
-
-    <div class="card grad-panel">
-        <div class="grad-panel-head"><h3>Saved snapshots</h3></div>
-        @if (_data.History.Count == 0)
-        {
-            <p class="muted grad-flat">Save a snapshot to track how you improve.</p>
-        }
-        else
-        {
-            <div class="table-container">
-                <table class="data-table">
-                    <thead>
-                        <tr><th>Saved</th>@foreach (var d in now.Dimensions) { <th>@d.Name</th> }</tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var h in _data.History)
-                        {
-                            <tr>
-                                <td>@h.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                                @foreach (var d in h.Dimensions) { <td>@(d.Percent is null ? "-" : $"{d.Percent}%")</td> }
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    var now = _report.Current;
+    <article class="grad-report">
+        <header class="grad-report-head">
+            <div>
+                <p class="grad-report-kicker">UniSphere 360+ Career Readiness Report</p>
+                <h1>@_profile.FullName</h1>
+                <p class="muted grad-flat">@(_profile.TargetRole ?? _profile.PreferredJobTitles ?? "No target role set") · @(_profile.UniversityName ?? _profile.GraduatedFrom) · @DateTime.Now.ToString("MMMM d, yyyy")</p>
             </div>
-        }
-    </div>
+            <div class="grad-report-ready @(now.CareerReady ? "yes" : "")">
+                <strong>@now.Criteria.Count(c => c.Met) of @now.Criteria.Count</strong>
+                <span>career-ready criteria met</span>
+            </div>
+        </header>
+
+        <section>
+            <h2>Readiness measures</h2>
+            <p class="muted grad-small">
+                @(_previous is null ? "This is your first report. Print again after you improve to see your progress."
+                    : $"Compared with your report from {_previous.CreatedAtUtc.ToLocalTime():MMMM d, yyyy}.")
+            </p>
+            <table class="data-table grad-report-table">
+                <thead><tr><th>Measure</th><th>Now</th>@if (_previous is not null) { <th>Last report</th><th>Change</th> }<th>What it means</th></tr></thead>
+                <tbody>
+                    @foreach (var d in now.Dimensions)
+                    {
+                        var before = _previous?.Dimensions.FirstOrDefault(p => p.Name == d.Name)?.Percent;
+                        int? change = d.Percent is int a && before is int b ? a - b : null;
+                        <tr>
+                            <td><strong>@d.Name</strong></td>
+                            <td>@Pct(d.Percent)</td>
+                            @if (_previous is not null)
+                            {
+                                <td>@Pct(before)</td>
+                                <td class="@(change > 0 ? "grad-up" : change < 0 ? "grad-down" : "")">@(change is int c ? (c > 0 ? $"+{c}" : c.ToString()) : "-")</td>
+                            }
+                            <td class="muted">@d.Explanation</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Career-ready criteria</h2>
+            <ul class="grad-report-list">
+                @foreach (var c in now.Criteria)
+                {
+                    <li><span class="grad-badge @(c.Met ? "good" : "warn")">@(c.Met ? "Met" : "Not yet")</span> <strong>@c.Name.</strong> <span class="muted">@c.Detail</span></li>
+                }
+            </ul>
+        </section>
+
+        <div class="grad-two-col">
+            <section>
+                <h2>Strengths</h2>
+                @if (now.Strengths.Count == 0) { <p class="muted">Strengths appear as you add evidence.</p> }
+                else { <ul class="grad-bullets">@foreach (var s in now.Strengths) { <li>@s</li> }</ul> }
+            </section>
+            <section>
+                <h2>CV analysis</h2>
+                @if (_cv is null)
+                {
+                    <p class="muted">No CV analysis yet.</p>
+                }
+                else
+                {
+                    <p class="grad-flat"><strong>@_cv.ScorePercent/100</strong>@(_cv.Field is { } f ? $" against the {f.Field} standard" : "") · @GradUi.Date(_cv.CreatedAtUtc)</p>
+                    @if (_cv.Weaknesses.Count > 0)
+                    {
+                        <p class="grad-flat grad-small"><strong>To improve:</strong></p>
+                        <ul class="grad-bullets">@foreach (var w in _cv.Weaknesses.Take(3)) { <li>@w</li> }</ul>
+                    }
+                }
+            </section>
+        </div>
+
+        <div class="grad-two-col">
+            <section>
+                <h2>Learning plan</h2>
+                @if (_plan is null || _plan.TotalItems == 0)
+                {
+                    <p class="muted">No learning plan yet.</p>
+                }
+                else
+                {
+                    <p class="grad-flat">@_plan.CompletedItems of @_plan.TotalItems skills completed.</p>
+                    <ul class="grad-bullets">
+                        @foreach (var i in _plan.Weeks.SelectMany(w => w.Items).Concat(_plan.Unscheduled).DistinctBy(i => i.Id).Take(8))
+                        {
+                            <li>@i.Skill: @(i.Status == "Completed" ? "completed" : i.WeekStart is int w ? $"planned for week {w}" : "not started")</li>
+                        }
+                    </ul>
+                }
+            </section>
+            <section>
+                <h2>Career missions</h2>
+                @if (_journey is not null)
+                {
+                    <p class="grad-flat">Level @_journey.CareerLevel of 8 · @_journey.Xp XP · @_journey.CompletedMissions of @_journey.TotalMissions missions done.</p>
+                    var badges = _journey.Levels.Where(l => l.Status == "completed").Select(l => l.Badge).ToList();
+                    <p class="muted">@(badges.Count == 0 ? "No badges yet." : "Badges: " + string.Join(", ", badges) + ".")</p>
+                }
+            </section>
+        </div>
+
+        <footer class="muted grad-small">Generated by UniSphere 360+ from your own profile, CV, challenges, portfolio and interview practice. Measures are estimates, not an employer decision.</footer>
+    </article>
 }
 
 @code {
-    private GradReportView? _data;
-    private bool _busy, _ok;
-    private string? _message;
+    [SupplyParameterFromQuery(Name = "print")] public int? Print { get; set; }
+
+    private GradReportView? _report;
+    private ReadinessSnapshot? _previous;
+    private GraduateProfileDto? _profile;
+    private CvAnalysisDto? _cv;
+    private SkillPlanDto? _plan;
+    private JourneyDto? _journey;
+    private bool _busy, _printed;
+
+    private static string Pct(int? v) => v is null ? "Not assessed" : $"{v}%";
 
     protected override async Task OnInitializedAsync()
     {
@@ -116,21 +149,40 @@ else
         await LoadAsync();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Opened from the Career Profile button: print once the report is on screen.
+        if (Print == 1 && !_printed && _report is not null)
+        {
+            _printed = true;
+            await PrintAsync();
+        }
+    }
+
     private async Task LoadAsync()
     {
         _error = null;
-        _data = await GetJsonAsync<GradReportView>("/api/graduate/report");
+        var report = GetJsonAsync<GradReportView>("/api/graduate/report");
+        var profile = GetJsonAsync<GraduateProfileDto>("/api/grad/profile");
+        var history = GetJsonAsync<List<GradCvHistoryRow>>("/api/grad/profile/cv-history");
+        var plan = GetJsonAsync<SkillPlanDto>("/api/graduate/skill-plan");
+        var journey = GetJsonAsync<JourneyDto>("/api/graduate/journey");
+        await Task.WhenAll(report, profile, history, plan, journey);
+        (_report, _profile, _plan, _journey) = (report.Result, profile.Result, plan.Result, journey.Result);
+        _cv = history.Result?.FirstOrDefault()?.Analysis;
+        _previous = _report?.History.FirstOrDefault();
     }
 
-    private async Task SaveAsync()
+    /// <summary>Printing saves this report, so the next one can show the progress made since.</summary>
+    private async Task PrintAsync()
     {
         if (_busy) return;
         _busy = true;
+        StateHasChanged();
         var (_, error) = await PostJsonAsync<ReadinessSnapshot>("/api/graduate/report", new { });
-        (_ok, _message) = error is null ? (true, "Snapshot saved.") : (false, error);
-        if (error is null) await LoadAsync();
         _busy = false;
+        if (error is not null) { _error = error; return; }
+        StateHasChanged();
+        await JS.InvokeVoidAsync("print");
     }
-
-    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
 }

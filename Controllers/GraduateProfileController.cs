@@ -17,6 +17,7 @@ public class GraduateProfileController(
     GraduateProfileService profiles,
     CvFileService cvs,
     CvAnalysisEngine cvEngine,
+    ICvModelClient cvModel,
     AppDbContext db,
     IValidator<GraduateProfileUpdateRequest> profileValidator,
     IValidator<GraduateSkillCreateRequest> skillValidator,
@@ -148,7 +149,7 @@ public class GraduateProfileController(
         try
         {
             var (data, providerName, model) = await cvEngine.AnalyzeAsync(
-                text, request?.TargetRole, HttpContext.RequestAborted, request?.JobDescription);
+                text, request?.TargetField, HttpContext.RequestAborted, request?.JobDescription);
 
             var analysis = new CvAnalysis
             {
@@ -174,12 +175,21 @@ public class GraduateProfileController(
                 [.. data.Rewrites.Select(r => new KeywordRewrite(r.Original, r.Rewritten, r.Why ?? ""))],
                 data.Keywords, providerName, model, analysis.CreatedAtUtc,
                 data.TechnicalSkills, data.SoftSkills, data.Sections, data.ParsingRisks,
-                data.IsDeterministicFallback, data.AiScore, data.ScoreBreakdown, data.JobFit));
+                data.IsDeterministicFallback, data.AiScore, data.ScoreBreakdown, data.JobFit, data.Field));
         }
-        catch (ChatProviderException ex)
+        catch (CvModelException ex)
         {
-            return Problem(title: "AI provider required", detail: ex.Message, statusCode: 503);
+            var status = ex.Status is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.UnprocessableEntity ? 422 : 503;
+            return Problem(title: "CV model", detail: ex.Message, statusCode: status);
         }
+    }
+
+    /// <summary>The fields the CV model can measure a CV against.</summary>
+    [HttpGet("cv/fields")]
+    public async Task<IActionResult> CvFields()
+    {
+        try { return Ok(await cvModel.FieldsAsync(HttpContext.RequestAborted)); }
+        catch (CvModelException ex) { return Problem(title: "CV model", detail: ex.Message, statusCode: 503); }
     }
 
     [HttpGet("cv-history")]
@@ -217,7 +227,7 @@ public class GraduateProfileController(
             [.. JsonSerializer.Deserialize<List<KeywordRewrite>>(a.RewritesJson, JsonOpts) ?? []],
             DeserializeList(a.KeywordsJson), a.ProviderName, a.Model, a.CreatedAtUtc,
             report?.TechnicalSkills, report?.SoftSkills, report?.Sections, report?.ParsingRisks,
-            report?.IsDeterministicFallback ?? false, report?.AiScore, report?.ScoreBreakdown, report?.JobFit);
+            report?.IsDeterministicFallback ?? false, report?.AiScore, report?.ScoreBreakdown, report?.JobFit, report?.Field);
     }
 
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };

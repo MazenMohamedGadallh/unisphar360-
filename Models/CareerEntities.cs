@@ -160,8 +160,12 @@ public class RoadmapItem
     public string? Notes { get; set; }
     public DateTime? TargetDate { get; set; }
     public int SortOrder { get; set; }
-    public string Origin { get; set; } = "Manual";   // Manual | AiSuggestion
+    public string Origin { get; set; } = "Manual";   // Manual | AiSuggestion | SkillPlan
     public DateTime? CompletedAtUtc { get; set; }
+    // Skill plan placement: estimated hours and the plan weeks (1-based) the item spans.
+    public int? PlanHours { get; set; }
+    public int? PlanWeekStart { get; set; }
+    public int? PlanWeekEnd { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 

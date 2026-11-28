@@ -146,19 +146,6 @@ public class GradProfileCompletionModel
     public List<string> NextActions { get; set; } = [];
 }
 
-public class GradCvModel
-{
-    public int Id { get; set; }
-    public string FileName { get; set; } = "";
-    public string ContentType { get; set; } = "";
-    public long SizeBytes { get; set; }
-    public string ParseStatus { get; set; } = "Pending";
-    public string? ParseError { get; set; }
-    public DateTime UploadedAtUtc { get; set; }
-    public bool HasAnalysis { get; set; }
-    public int? AnalysisId { get; set; }
-    public int TextChars { get; set; }
-}
 
 
 public class GradRewriteModel

@@ -655,3 +655,47 @@ a.activity-item { color: inherit; text-decoration: none; }
 .grad-gap-top { margin-top: 18px; }
 .grad-interview-date { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 0.82rem; }
 .grad-interview-date input { padding: 4px 8px; font-size: 0.82rem; }
+
+/* Dashboard CV summary */
+.grad-cv-summary { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .grad-cv-summary { grid-template-columns: 1fr; } }
+
+/* Skill gap weekly plan */
+.grad-plan-build { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.grad-plan-build .form-group { margin-bottom: 0; }
+.grad-plan-summary { margin: 16px 0 4px; font-weight: 600; }
+.grad-week { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.grad-week h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.95rem; }
+.grad-week.current { border-top: 2px solid var(--primary); }
+.grad-plan-card { margin-top: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface); }
+.grad-plan-card.done { opacity: 0.75; }
+.grad-resources { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+.grad-resources li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Career profile tabs */
+.grad-tabs { margin-bottom: 14px; }
+.grad-tabs button.admin-tab { border: 0; background: transparent; font: inherit; cursor: pointer; }
+
+/* Readiness report */
+.grad-report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+.grad-report { padding: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.grad-report section { margin-top: 22px; }
+.grad-report h1 { margin: 4px 0; font-size: 1.6rem; }
+.grad-report h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.grad-report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 2px solid var(--primary); }
+.grad-report-kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary); }
+.grad-report-ready { display: grid; justify-items: end; text-align: end; }
+.grad-report-ready strong { font-size: 1.6rem; color: var(--warning); }
+.grad-report-ready.yes strong { color: var(--success); }
+.grad-report-table td, .grad-report-table th { vertical-align: top; }
+.grad-report-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.9rem; }
+.grad-report footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.grad-up { color: var(--success); font-weight: 700; }
+.grad-down { color: var(--danger); font-weight: 700; }
+@media print {
+    body * { visibility: hidden; }
+    .grad-report, .grad-report * { visibility: visible; }
+    .grad-report { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; padding: 0; background: #fff; color: #111; }
+    .grad-report .muted { color: #555; }
+    .no-print { display: none !important; }
+}

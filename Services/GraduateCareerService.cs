@@ -86,9 +86,9 @@ public class GraduateCareerService(
             if (missing.Count > 0 && !missing.Contains("Uploaded CV"))
                 actions.Add($"Add your {missing[0]}");
             if (cv is null)
-                actions.Add("Upload your CV for AI analysis");
+                actions.Add("Upload your CV for analysis");
             else if (analysis is null && cv.ParseStatus is "Parsed" or "Manual")
-                actions.Add("Run AI analysis on your latest CV");
+                actions.Add("Run the CV analysis on your latest CV");
             if (followUps > 0) actions.Add($"Follow up on {followUps} pending application(s)");
             if (gaps.Count > 0) actions.Add($"Close the skill gap: {gaps[0].Skill}");
             if (actions.Count == 0)

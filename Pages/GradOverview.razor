@@ -54,7 +54,7 @@ else
 
     <div class="grad-dash-grid">
         <div class="card grad-panel grad-span-2">
-            <div class="grad-panel-head"><h3>Readiness</h3><a href="/graduate/reports">Full report</a></div>
+            <div class="grad-panel-head"><h3>Readiness</h3><a href="/graduate/reports">Readiness report</a></div>
             <div class="grad-meter-grid">
                 @foreach (var d in _report?.Current.Dimensions ?? [])
                 {
@@ -64,14 +64,47 @@ else
         </div>
 
         <div class="card grad-panel">
-            <div class="grad-panel-head"><h3>Latest CV analysis</h3><a href="/graduate/cv">Open</a></div>
-            @if (_overview.CvAnalysisScore is int score)
+            <div class="grad-panel-head"><h3>Next in your plan</h3><a href="/graduate/skill-gap#plan">Full plan</a></div>
+            @if (_next is null)
             {
-                <p class="grad-big">@score/100</p>
+                <p class="muted grad-flat">No open tasks. Build a weekly plan from your skill gap.</p>
+                <div class="grad-actions"><a class="btn btn-primary btn-small" href="/graduate/skill-gap#plan">Build my plan</a></div>
             }
             else
             {
-                <p class="muted grad-flat">@(_overview.CvStatus is null ? "Upload your CV to see how a screening system reads it." : "Your CV is uploaded. Open CV Analysis and select Analyze CV.")</p>
+                <p class="grad-flat"><strong>@_next.Title</strong></p>
+                <p class="muted grad-flat">@(_next.Hours is int h ? $"About {h} hours" : "No time estimate")@(_next.WeekStart is int w ? $", week {w} of your plan" : "")</p>
+                @if (_next.Resources.FirstOrDefault() is { } r)
+                {
+                    <p class="grad-small"><span class="grad-badge">@r.Kind</span> <a href="@r.Url" target="_blank" rel="noopener noreferrer">@r.Title</a></p>
+                }
+            }
+        </div>
+
+        <div class="card grad-panel grad-span-2">
+            <div class="grad-panel-head"><h3>Latest CV analysis</h3><a href="/graduate/cv">Open</a></div>
+            @if (_cv is null)
+            {
+                <p class="muted grad-flat">@(_overview.CvStatus is null ? "Upload your CV to see how it measures up to your field." : "Your CV is uploaded. Open CV Analysis and select Analyze CV.")</p>
+            }
+            else
+            {
+                <div class="grad-cv-summary">
+                    <div>
+                        <p class="grad-big">@_cv.ScorePercent/100</p>
+                        @if (_cv.Field is { } f) { <p class="muted grad-flat grad-small">Measured against the @f.Field standard</p> }
+                    </div>
+                    <div>
+                        <p class="grad-flat"><strong>Main strengths</strong></p>
+                        @if (_cv.Strengths.Count == 0) { <p class="muted grad-flat">None noted.</p> }
+                        else { <ul class="grad-bullets">@foreach (var s in _cv.Strengths.Take(3)) { <li>@s</li> }</ul> }
+                    </div>
+                    <div>
+                        <p class="grad-flat"><strong>Main weaknesses</strong></p>
+                        @if (_cv.Weaknesses.Count == 0) { <p class="muted grad-flat">None noted.</p> }
+                        else { <ul class="grad-bullets">@foreach (var s in _cv.Weaknesses.Take(3)) { <li>@s</li> }</ul> }
+                    </div>
+                </div>
             }
         </div>
 
@@ -91,80 +124,18 @@ else
                 </ul>
             }
         </div>
-
-        <div class="card grad-panel">
-            <div class="grad-panel-head"><h3>Best matching jobs</h3><a href="/graduate/jobs">All jobs</a></div>
-            @if (_matches.Count == 0)
-            {
-                <p class="muted grad-flat">No matches yet. Add skills or upload a CV.</p>
-            }
-            else
-            {
-                <ul class="grad-rows">
-                    @foreach (var m in _matches)
-                    {
-                        <li>
-                            <span><span class="grad-block">@m.Job.Title</span><span class="muted">@m.Job.CompanyName@(m.Job.Source == "Demo" ? " (sample listing)" : "")</span></span>
-                            <span class="grad-badge info">@m.ScorePercent%</span>
-                        </li>
-                    }
-                </ul>
-            }
-        </div>
-
-        <div class="card grad-panel">
-            <div class="grad-panel-head"><h3>Portfolio and practice</h3></div>
-            <p class="muted grad-flat">
-                @(_projects.Count == 0 ? "No projects yet." : $"{_projects.Count(p => p.Complete)} of {_projects.Count} projects pass the checks.")
-                @_overview.ApplicationsCount application(s) recorded@(_overview.UpcomingFollowUpsCount > 0 ? $", {_overview.UpcomingFollowUpsCount} follow-up(s) due." : ".")
-            </p>
-            <div class="grad-actions">
-                <a class="btn btn-secondary btn-small" href="/graduate/portfolio">Portfolio</a>
-                <a class="btn btn-secondary btn-small" href="/graduate/interview">Practise an interview</a>
-            </div>
-        </div>
-
-        <div class="card grad-panel">
-            <div class="grad-panel-head"><h3>Achievements</h3></div>
-            @{ var earned = _journey.Levels.Where(l => l.Status == "completed").ToList(); }
-            @if (earned.Count == 0)
-            {
-                <p class="muted grad-flat">Complete level 1 to earn your first badge.</p>
-            }
-            else
-            {
-                <div class="grad-chips">@foreach (var l in earned) { <span class="grad-badge good">@l.Badge</span> }</div>
-            }
-        </div>
-
-        <div class="card grad-panel grad-span-2">
-            <div class="grad-panel-head"><h3>Recent activity</h3></div>
-            @if (_overview.RecentActivity.Count == 0)
-            {
-                <p class="muted grad-flat">Your progress will appear here.</p>
-            }
-            else
-            {
-                <ul class="grad-bullets">
-                    @foreach (var a in _overview.RecentActivity) { <li>@a.Message (@GradUi.Date(a.CreatedAtUtc))</li> }
-                </ul>
-            }
-            @if (_overview.UpcomingEvents.Count > 0)
-            {
-                var ev = _overview.UpcomingEvents[0];
-                <p class="muted">Next campus event: @ev.Title, @GradUi.Date(ev.StartsAtUtc).</p>
-            }
-        </div>
     </div>
 }
 
 @code {
+    private sealed record NextItem(SkillPlanItemDto? Item);
+
     private GraduateOverviewDto? _overview;
     private JourneyDto? _journey;
     private GradSkillGapView? _gap;
     private GradReportView? _report;
-    private List<JobMatchDto> _matches = [];
-    private List<GradProjectView> _projects = [];
+    private CvAnalysisDto? _cv;
+    private SkillPlanItemDto? _next;
 
     private List<SkillStatus> Gaps =>
         _gap?.Skills.Where(s => s.Priority is "High" or "Medium").Take(4).ToList() ?? [];
@@ -183,13 +154,13 @@ else
         var overview = GetJsonAsync<GraduateOverviewDto>("/api/graduate/overview");
         var journey = GetJsonAsync<JourneyDto>("/api/graduate/journey");
         var report = GetJsonAsync<GradReportView>("/api/graduate/report");
-        var matches = GetJsonAsync<List<JobMatchDto>>("/api/grad/jobs/matches?limit=3&minScore=1");
-        var projects = GetJsonAsync<List<GradProjectView>>("/api/graduate/portfolio");
+        var history = GetJsonAsync<List<GradCvHistoryRow>>("/api/grad/profile/cv-history");
+        var next = GetJsonAsync<NextItem>("/api/graduate/skill-plan/next");
         var gap = PostJsonAsync<GradSkillGapView>("/api/graduate/skill-gap", new { });
-        await Task.WhenAll(overview, journey, report, matches, projects, gap);
+        await Task.WhenAll(overview, journey, report, history, next, gap);
         (_overview, _journey, _report) = (overview.Result, journey.Result, report.Result);
-        _matches = matches.Result ?? [];
-        _projects = projects.Result ?? [];
+        _cv = history.Result?.FirstOrDefault()?.Analysis;
+        _next = next.Result?.Item;
         _gap = gap.Result.Value;
         _loading = false;
         StateHasChanged();

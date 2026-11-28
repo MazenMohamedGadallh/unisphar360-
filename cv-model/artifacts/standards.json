@@ -1,0 +1,8817 @@
+{
+ "Accountant": {
+  "cvCount": 315,
+  "terms": [
+   {
+    "term": "accountant",
+    "share": 0.968,
+    "lift": 63.67
+   },
+   {
+    "term": "accounting",
+    "share": 0.968,
+    "lift": 9.22
+   },
+   {
+    "term": "reconciliations",
+    "share": 0.54,
+    "lift": 23.1
+   },
+   {
+    "term": "tax",
+    "share": 0.587,
+    "lift": 16.72
+   },
+   {
+    "term": "ledger",
+    "share": 0.546,
+    "lift": 20.7
+   },
+   {
+    "term": "statements",
+    "share": 0.673,
+    "lift": 11.04
+   },
+   {
+    "term": "financial statements",
+    "share": 0.54,
+    "lift": 20.98
+   },
+   {
+    "term": "general ledger",
+    "share": 0.502,
+    "lift": 22.22
+   },
+   {
+    "term": "reconciliation",
+    "share": 0.546,
+    "lift": 16.53
+   },
+   {
+    "term": "accounts",
+    "share": 0.832,
+    "lift": 5.41
+   },
+   {
+    "term": "payable",
+    "share": 0.524,
+    "lift": 18.1
+   },
+   {
+    "term": "financial",
+    "share": 0.933,
+    "lift": 4.22
+   },
+   {
+    "term": "entries",
+    "share": 0.511,
+    "lift": 19.17
+   },
+   {
+    "term": "accounts payable",
+    "share": 0.508,
+    "lift": 18.82
+   },
+   {
+    "term": "journal",
+    "share": 0.457,
+    "lift": 18.13
+   },
+   {
+    "term": "quickbooks",
+    "share": 0.429,
+    "lift": 18.96
+   },
+   {
+    "term": "payroll",
+    "share": 0.575,
+    "lift": 7.77
+   },
+   {
+    "term": "account",
+    "share": 0.686,
+    "lift": 5.03
+   },
+   {
+    "term": "journal entries",
+    "share": 0.387,
+    "lift": 22.22
+   },
+   {
+    "term": "monthly",
+    "share": 0.708,
+    "lift": 4.5
+   },
+   {
+    "term": "invoices",
+    "share": 0.46,
+    "lift": 9.91
+   },
+   {
+    "term": "cash",
+    "share": 0.616,
+    "lift": 4.82
+   },
+   {
+    "term": "receivable",
+    "share": 0.39,
+    "lift": 12.96
+   },
+   {
+    "term": "account reconciliation",
+    "share": 0.311,
+    "lift": 25.65
+   },
+   {
+    "term": "bank",
+    "share": 0.524,
+    "lift": 5.82
+   },
+   {
+    "term": "balance",
+    "share": 0.438,
+    "lift": 8.85
+   },
+   {
+    "term": "general",
+    "share": 0.629,
+    "lift": 3.81
+   },
+   {
+    "term": "reporting",
+    "share": 0.698,
+    "lift": 3.1
+   },
+   {
+    "term": "financial reporting",
+    "share": 0.359,
+    "lift": 13.24
+   },
+   {
+    "term": "reconciled",
+    "share": 0.365,
+    "lift": 10.66
+   },
+   {
+    "term": "reports",
+    "share": 0.778,
+    "lift": 2.15
+   },
+   {
+    "term": "audit",
+    "share": 0.438,
+    "lift": 6.61
+   },
+   {
+    "term": "gaap",
+    "share": 0.292,
+    "lift": 18.85
+   },
+   {
+    "term": "bookkeeping",
+    "share": 0.308,
+    "lift": 15.02
+   },
+   {
+    "term": "accounts receivable",
+    "share": 0.324,
+    "lift": 12.48
+   },
+   {
+    "term": "transactions",
+    "share": 0.483,
+    "lift": 4.71
+   },
+   {
+    "term": "prepared",
+    "share": 0.622,
+    "lift": 2.83
+   },
+   {
+    "term": "accuracy",
+    "share": 0.546,
+    "lift": 3.58
+   },
+   {
+    "term": "balance sheet",
+    "share": 0.27,
+    "lift": 19.03
+   },
+   {
+    "term": "preparation",
+    "share": 0.489,
+    "lift": 4.16
+   }
+  ]
+ },
+ "Advocate": {
+  "cvCount": 234,
+  "terms": [
+   {
+    "term": "advocate",
+    "share": 0.88,
+    "lift": 45.29
+   },
+   {
+    "term": "care",
+    "share": 0.483,
+    "lift": 4.32
+   },
+   {
+    "term": "advocacy",
+    "share": 0.278,
+    "lift": 16.77
+   },
+   {
+    "term": "court",
+    "share": 0.291,
+    "lift": 13.06
+   },
+   {
+    "term": "case",
+    "share": 0.397,
+    "lift": 4.88
+   },
+   {
+    "term": "legal",
+    "share": 0.368,
+    "lift": 5.79
+   },
+   {
+    "term": "services",
+    "share": 0.688,
+    "lift": 1.69
+   },
+   {
+    "term": "victims",
+    "share": 0.214,
+    "lift": 18.54
+   },
+   {
+    "term": "providers",
+    "share": 0.286,
+    "lift": 6.36
+   },
+   {
+    "term": "medical",
+    "share": 0.368,
+    "lift": 3.62
+   },
+   {
+    "term": "phone",
+    "share": 0.504,
+    "lift": 2.04
+   },
+   {
+    "term": "health",
+    "share": 0.453,
+    "lift": 2.43
+   },
+   {
+    "term": "families",
+    "share": 0.256,
+    "lift": 7.74
+   },
+   {
+    "term": "needs",
+    "share": 0.564,
+    "lift": 1.64
+   },
+   {
+    "term": "law",
+    "share": 0.269,
+    "lift": 6.17
+   },
+   {
+    "term": "clients",
+    "share": 0.556,
+    "lift": 1.59
+   },
+   {
+    "term": "client",
+    "share": 0.556,
+    "lift": 1.55
+   },
+   {
+    "term": "patient",
+    "share": 0.295,
+    "lift": 4.82
+   },
+   {
+    "term": "family",
+    "share": 0.269,
+    "lift": 5.87
+   },
+   {
+    "term": "community",
+    "share": 0.419,
+    "lift": 2.41
+   },
+   {
+    "term": "customer service",
+    "share": 0.479,
+    "lift": 1.92
+   },
+   {
+    "term": "members",
+    "share": 0.5,
+    "lift": 1.77
+   },
+   {
+    "term": "inquiries",
+    "share": 0.316,
+    "lift": 3.98
+   },
+   {
+    "term": "patients",
+    "share": 0.274,
+    "lift": 5.28
+   },
+   {
+    "term": "office",
+    "share": 0.496,
+    "lift": 1.65
+   },
+   {
+    "term": "concerns",
+    "share": 0.355,
+    "lift": 2.91
+   },
+   {
+    "term": "provide",
+    "share": 0.491,
+    "lift": 1.66
+   },
+   {
+    "term": "appropriate",
+    "share": 0.402,
+    "lift": 2.28
+   },
+   {
+    "term": "individuals",
+    "share": 0.299,
+    "lift": 3.86
+   },
+   {
+    "term": "rights",
+    "share": 0.192,
+    "lift": 10.64
+   },
+   {
+    "term": "referrals",
+    "share": 0.222,
+    "lift": 7.15
+   },
+   {
+    "term": "abuse",
+    "share": 0.184,
+    "lift": 11.58
+   },
+   {
+    "term": "assistance",
+    "share": 0.333,
+    "lift": 2.98
+   },
+   {
+    "term": "claims",
+    "share": 0.244,
+    "lift": 5.35
+   },
+   {
+    "term": "violence",
+    "share": 0.167,
+    "lift": 13.66
+   },
+   {
+    "term": "questions",
+    "share": 0.342,
+    "lift": 2.7
+   },
+   {
+    "term": "treatment",
+    "share": 0.231,
+    "lift": 5.6
+   },
+   {
+    "term": "assisted",
+    "share": 0.444,
+    "lift": 1.64
+   },
+   {
+    "term": "insurance",
+    "share": 0.286,
+    "lift": 3.46
+   },
+   {
+    "term": "records",
+    "share": 0.389,
+    "lift": 2.0
+   }
+  ]
+ },
+ "Agriculture": {
+  "cvCount": 171,
+  "terms": [
+   {
+    "term": "agricultural",
+    "share": 0.784,
+    "lift": 60.47
+   },
+   {
+    "term": "agriculture",
+    "share": 0.602,
+    "lift": 45.53
+   },
+   {
+    "term": "farm",
+    "share": 0.509,
+    "lift": 28.52
+   },
+   {
+    "term": "crop",
+    "share": 0.444,
+    "lift": 42.26
+   },
+   {
+    "term": "soil",
+    "share": 0.398,
+    "lift": 22.41
+   },
+   {
+    "term": "crops",
+    "share": 0.316,
+    "lift": 30.6
+   },
+   {
+    "term": "farming",
+    "share": 0.287,
+    "lift": 26.01
+   },
+   {
+    "term": "irrigation",
+    "share": 0.292,
+    "lift": 21.62
+   },
+   {
+    "term": "plant",
+    "share": 0.357,
+    "lift": 7.84
+   },
+   {
+    "term": "harvesting",
+    "share": 0.228,
+    "lift": 20.69
+   },
+   {
+    "term": "livestock",
+    "share": 0.228,
+    "lift": 19.94
+   },
+   {
+    "term": "farms",
+    "share": 0.222,
+    "lift": 17.69
+   },
+   {
+    "term": "equipment",
+    "share": 0.532,
+    "lift": 2.1
+   },
+   {
+    "term": "water",
+    "share": 0.31,
+    "lift": 5.92
+   },
+   {
+    "term": "machinery",
+    "share": 0.292,
+    "lift": 6.72
+   },
+   {
+    "term": "pest",
+    "share": 0.199,
+    "lift": 17.03
+   },
+   {
+    "term": "field",
+    "share": 0.38,
+    "lift": 2.78
+   },
+   {
+    "term": "environmental",
+    "share": 0.257,
+    "lift": 5.44
+   },
+   {
+    "term": "tractors",
+    "share": 0.164,
+    "lift": 14.04
+   },
+   {
+    "term": "fertilizer",
+    "share": 0.158,
+    "lift": 15.16
+   },
+   {
+    "term": "farmers",
+    "share": 0.158,
+    "lift": 13.57
+   },
+   {
+    "term": "harvest",
+    "share": 0.158,
+    "lift": 13.45
+   },
+   {
+    "term": "fertilizers",
+    "share": 0.152,
+    "lift": 14.21
+   },
+   {
+    "term": "animal",
+    "share": 0.175,
+    "lift": 9.26
+   },
+   {
+    "term": "practices",
+    "share": 0.409,
+    "lift": 1.71
+   },
+   {
+    "term": "yield",
+    "share": 0.158,
+    "lift": 12.1
+   },
+   {
+    "term": "land",
+    "share": 0.187,
+    "lift": 7.18
+   },
+   {
+    "term": "production",
+    "share": 0.386,
+    "lift": 1.5
+   },
+   {
+    "term": "worker",
+    "share": 0.216,
+    "lift": 3.79
+   },
+   {
+    "term": "food",
+    "share": 0.24,
+    "lift": 2.97
+   },
+   {
+    "term": "conditions",
+    "share": 0.24,
+    "lift": 2.93
+   },
+   {
+    "term": "techniques",
+    "share": 0.322,
+    "lift": 1.62
+   },
+   {
+    "term": "sustainable",
+    "share": 0.17,
+    "lift": 5.15
+   },
+   {
+    "term": "research",
+    "share": 0.316,
+    "lift": 1.61
+   },
+   {
+    "term": "plants",
+    "share": 0.158,
+    "lift": 5.8
+   },
+   {
+    "term": "usage",
+    "share": 0.24,
+    "lift": 1.88
+   },
+   {
+    "term": "hand",
+    "share": 0.187,
+    "lift": 2.87
+   },
+   {
+    "term": "care",
+    "share": 0.216,
+    "lift": 1.86
+   },
+   {
+    "term": "applied",
+    "share": 0.211,
+    "lift": 1.68
+   },
+   {
+    "term": "objective",
+    "share": 0.164,
+    "lift": 2.39
+   }
+  ]
+ },
+ "Apparel": {
+  "cvCount": 266,
+  "terms": [
+   {
+    "term": "apparel",
+    "share": 0.947,
+    "lift": 68.24
+   },
+   {
+    "term": "merchandising",
+    "share": 0.647,
+    "lift": 12.83
+   },
+   {
+    "term": "merchandise",
+    "share": 0.662,
+    "lift": 11.87
+   },
+   {
+    "term": "store",
+    "share": 0.692,
+    "lift": 6.81
+   },
+   {
+    "term": "clothing",
+    "share": 0.402,
+    "lift": 24.3
+   },
+   {
+    "term": "displays",
+    "share": 0.492,
+    "lift": 12.65
+   },
+   {
+    "term": "sales",
+    "share": 0.85,
+    "lift": 2.82
+   },
+   {
+    "term": "sales floor",
+    "share": 0.368,
+    "lift": 17.66
+   },
+   {
+    "term": "items",
+    "share": 0.541,
+    "lift": 5.57
+   },
+   {
+    "term": "product",
+    "share": 0.786,
+    "lift": 2.51
+   },
+   {
+    "term": "racks",
+    "share": 0.338,
+    "lift": 16.09
+   },
+   {
+    "term": "retail",
+    "share": 0.492,
+    "lift": 5.82
+   },
+   {
+    "term": "seasonal",
+    "share": 0.353,
+    "lift": 13.47
+   },
+   {
+    "term": "stock",
+    "share": 0.444,
+    "lift": 6.37
+   },
+   {
+    "term": "associate",
+    "share": 0.624,
+    "lift": 3.07
+   },
+   {
+    "term": "customers",
+    "share": 0.711,
+    "lift": 2.19
+   },
+   {
+    "term": "bass pro",
+    "share": 0.252,
+    "lift": 24.58
+   },
+   {
+    "term": "pro shops",
+    "share": 0.252,
+    "lift": 24.58
+   },
+   {
+    "term": "shelves",
+    "share": 0.327,
+    "lift": 10.64
+   },
+   {
+    "term": "bass",
+    "share": 0.252,
+    "lift": 22.72
+   },
+   {
+    "term": "customer",
+    "share": 0.805,
+    "lift": 1.67
+   },
+   {
+    "term": "pricing",
+    "share": 0.398,
+    "lift": 5.99
+   },
+   {
+    "term": "customer service",
+    "share": 0.617,
+    "lift": 2.51
+   },
+   {
+    "term": "experience apparel",
+    "share": 0.233,
+    "lift": 24.31
+   },
+   {
+    "term": "cash",
+    "share": 0.489,
+    "lift": 3.66
+   },
+   {
+    "term": "shops",
+    "share": 0.259,
+    "lift": 15.38
+   },
+   {
+    "term": "fashion",
+    "share": 0.308,
+    "lift": 9.11
+   },
+   {
+    "term": "inventory",
+    "share": 0.538,
+    "lift": 2.74
+   },
+   {
+    "term": "fitting",
+    "share": 0.244,
+    "lift": 17.07
+   },
+   {
+    "term": "products",
+    "share": 0.598,
+    "lift": 2.23
+   },
+   {
+    "term": "purchases",
+    "share": 0.335,
+    "lift": 6.76
+   },
+   {
+    "term": "floor",
+    "share": 0.579,
+    "lift": 2.25
+   },
+   {
+    "term": "rooms",
+    "share": 0.293,
+    "lift": 9.08
+   },
+   {
+    "term": "merchandised",
+    "share": 0.218,
+    "lift": 20.98
+   },
+   {
+    "term": "organized",
+    "share": 0.541,
+    "lift": 2.44
+   },
+   {
+    "term": "restocked",
+    "share": 0.271,
+    "lift": 10.2
+   },
+   {
+    "term": "stocking",
+    "share": 0.256,
+    "lift": 11.25
+   },
+   {
+    "term": "needs",
+    "share": 0.617,
+    "lift": 1.8
+   },
+   {
+    "term": "locating",
+    "share": 0.252,
+    "lift": 11.25
+   },
+   {
+    "term": "greeted",
+    "share": 0.286,
+    "lift": 8.02
+   }
+  ]
+ },
+ "Architecture": {
+  "cvCount": 195,
+  "terms": [
+   {
+    "term": "architect",
+    "share": 0.79,
+    "lift": 20.25
+   },
+   {
+    "term": "architectural",
+    "share": 0.682,
+    "lift": 18.64
+   },
+   {
+    "term": "architecture",
+    "share": 0.872,
+    "lift": 7.42
+   },
+   {
+    "term": "architects",
+    "share": 0.574,
+    "lift": 17.64
+   },
+   {
+    "term": "revit",
+    "share": 0.385,
+    "lift": 22.47
+   },
+   {
+    "term": "autocad",
+    "share": 0.487,
+    "lift": 9.5
+   },
+   {
+    "term": "construction",
+    "share": 0.615,
+    "lift": 4.95
+   },
+   {
+    "term": "sketchup",
+    "share": 0.303,
+    "lift": 24.61
+   },
+   {
+    "term": "design",
+    "share": 0.882,
+    "lift": 2.01
+   },
+   {
+    "term": "drawings",
+    "share": 0.467,
+    "lift": 6.18
+   },
+   {
+    "term": "architectural design",
+    "share": 0.272,
+    "lift": 19.83
+   },
+   {
+    "term": "project",
+    "share": 0.815,
+    "lift": 1.63
+   },
+   {
+    "term": "projects",
+    "share": 0.759,
+    "lift": 1.74
+   },
+   {
+    "term": "designs",
+    "share": 0.441,
+    "lift": 3.82
+   },
+   {
+    "term": "3d",
+    "share": 0.313,
+    "lift": 6.62
+   },
+   {
+    "term": "photoshop",
+    "share": 0.308,
+    "lift": 6.37
+   },
+   {
+    "term": "building",
+    "share": 0.559,
+    "lift": 1.9
+   },
+   {
+    "term": "engineering",
+    "share": 0.497,
+    "lift": 1.99
+   },
+   {
+    "term": "interior",
+    "share": 0.231,
+    "lift": 9.04
+   },
+   {
+    "term": "contractors",
+    "share": 0.303,
+    "lift": 4.75
+   },
+   {
+    "term": "intern",
+    "share": 0.318,
+    "lift": 4.26
+   },
+   {
+    "term": "creative",
+    "share": 0.395,
+    "lift": 2.8
+   },
+   {
+    "term": "planning",
+    "share": 0.564,
+    "lift": 1.54
+   },
+   {
+    "term": "urban",
+    "share": 0.2,
+    "lift": 11.88
+   },
+   {
+    "term": "client",
+    "share": 0.549,
+    "lift": 1.53
+   },
+   {
+    "term": "clients",
+    "share": 0.533,
+    "lift": 1.52
+   },
+   {
+    "term": "residential",
+    "share": 0.272,
+    "lift": 5.02
+   },
+   {
+    "term": "designer",
+    "share": 0.292,
+    "lift": 4.16
+   },
+   {
+    "term": "buildings",
+    "share": 0.241,
+    "lift": 6.3
+   },
+   {
+    "term": "commercial",
+    "share": 0.328,
+    "lift": 3.19
+   },
+   {
+    "term": "senior architect",
+    "share": 0.159,
+    "lift": 16.54
+   },
+   {
+    "term": "indesign",
+    "share": 0.195,
+    "lift": 8.15
+   },
+   {
+    "term": "construction drawings",
+    "share": 0.159,
+    "lift": 14.02
+   },
+   {
+    "term": "cad",
+    "share": 0.226,
+    "lift": 5.38
+   },
+   {
+    "term": "budget",
+    "share": 0.374,
+    "lift": 1.89
+   },
+   {
+    "term": "presentations",
+    "share": 0.297,
+    "lift": 2.78
+   },
+   {
+    "term": "conceptual",
+    "share": 0.19,
+    "lift": 6.86
+   },
+   {
+    "term": "led",
+    "share": 0.359,
+    "lift": 1.89
+   },
+   {
+    "term": "innovative",
+    "share": 0.292,
+    "lift": 2.62
+   },
+   {
+    "term": "sustainable",
+    "share": 0.19,
+    "lift": 5.86
+   }
+  ]
+ },
+ "Arts": {
+  "cvCount": 118,
+  "terms": [
+   {
+    "term": "art",
+    "share": 0.644,
+    "lift": 13.15
+   },
+   {
+    "term": "artist",
+    "share": 0.466,
+    "lift": 29.96
+   },
+   {
+    "term": "arts",
+    "share": 0.712,
+    "lift": 4.92
+   },
+   {
+    "term": "fine",
+    "share": 0.364,
+    "lift": 13.68
+   },
+   {
+    "term": "creative",
+    "share": 0.542,
+    "lift": 3.82
+   },
+   {
+    "term": "gallery",
+    "share": 0.263,
+    "lift": 22.86
+   },
+   {
+    "term": "exhibitions",
+    "share": 0.229,
+    "lift": 21.16
+   },
+   {
+    "term": "artistic",
+    "share": 0.246,
+    "lift": 16.2
+   },
+   {
+    "term": "fine arts",
+    "share": 0.22,
+    "lift": 14.21
+   },
+   {
+    "term": "painting",
+    "share": 0.237,
+    "lift": 10.62
+   },
+   {
+    "term": "artists",
+    "share": 0.212,
+    "lift": 13.87
+   },
+   {
+    "term": "photoshop",
+    "share": 0.297,
+    "lift": 5.87
+   },
+   {
+    "term": "teacher",
+    "share": 0.297,
+    "lift": 5.51
+   },
+   {
+    "term": "exhibition",
+    "share": 0.186,
+    "lift": 16.47
+   },
+   {
+    "term": "visual",
+    "share": 0.356,
+    "lift": 3.3
+   },
+   {
+    "term": "fine art",
+    "share": 0.178,
+    "lift": 17.14
+   },
+   {
+    "term": "museum",
+    "share": 0.178,
+    "lift": 14.83
+   },
+   {
+    "term": "solo",
+    "share": 0.169,
+    "lift": 15.32
+   },
+   {
+    "term": "students",
+    "share": 0.331,
+    "lift": 3.14
+   },
+   {
+    "term": "awards",
+    "share": 0.271,
+    "lift": 4.33
+   },
+   {
+    "term": "contemporary",
+    "share": 0.161,
+    "lift": 13.38
+   },
+   {
+    "term": "sculpture",
+    "share": 0.153,
+    "lift": 15.27
+   },
+   {
+    "term": "studio",
+    "share": 0.271,
+    "lift": 3.69
+   },
+   {
+    "term": "adobe",
+    "share": 0.263,
+    "lift": 3.62
+   },
+   {
+    "term": "illustrator",
+    "share": 0.203,
+    "lift": 5.89
+   },
+   {
+    "term": "director",
+    "share": 0.28,
+    "lift": 2.65
+   },
+   {
+    "term": "teaching",
+    "share": 0.237,
+    "lift": 3.55
+   },
+   {
+    "term": "techniques",
+    "share": 0.339,
+    "lift": 1.7
+   },
+   {
+    "term": "social",
+    "share": 0.297,
+    "lift": 2.06
+   },
+   {
+    "term": "student",
+    "share": 0.271,
+    "lift": 2.36
+   },
+   {
+    "term": "music",
+    "share": 0.161,
+    "lift": 6.33
+   },
+   {
+    "term": "photography",
+    "share": 0.161,
+    "lift": 6.3
+   },
+   {
+    "term": "game",
+    "share": 0.153,
+    "lift": 6.92
+   },
+   {
+    "term": "york",
+    "share": 0.271,
+    "lift": 1.96
+   },
+   {
+    "term": "classes",
+    "share": 0.22,
+    "lift": 2.75
+   },
+   {
+    "term": "drawing",
+    "share": 0.161,
+    "lift": 5.08
+   },
+   {
+    "term": "feedback",
+    "share": 0.254,
+    "lift": 2.1
+   },
+   {
+    "term": "passionate",
+    "share": 0.195,
+    "lift": 3.37
+   },
+   {
+    "term": "cultural",
+    "share": 0.153,
+    "lift": 5.57
+   },
+   {
+    "term": "new york",
+    "share": 0.263,
+    "lift": 1.94
+   }
+  ]
+ },
+ "Automobile": {
+  "cvCount": 190,
+  "terms": [
+   {
+    "term": "automobile",
+    "share": 0.642,
+    "lift": 44.53
+   },
+   {
+    "term": "vehicle",
+    "share": 0.668,
+    "lift": 18.5
+   },
+   {
+    "term": "vehicles",
+    "share": 0.647,
+    "lift": 15.95
+   },
+   {
+    "term": "automotive",
+    "share": 0.542,
+    "lift": 19.62
+   },
+   {
+    "term": "auto",
+    "share": 0.516,
+    "lift": 12.28
+   },
+   {
+    "term": "repair",
+    "share": 0.584,
+    "lift": 6.58
+   },
+   {
+    "term": "parts",
+    "share": 0.468,
+    "lift": 6.23
+   },
+   {
+    "term": "repairs",
+    "share": 0.447,
+    "lift": 6.8
+   },
+   {
+    "term": "service",
+    "share": 0.858,
+    "lift": 1.85
+   },
+   {
+    "term": "customers",
+    "share": 0.732,
+    "lift": 2.23
+   },
+   {
+    "term": "mechanic",
+    "share": 0.295,
+    "lift": 14.58
+   },
+   {
+    "term": "customer",
+    "share": 0.816,
+    "lift": 1.69
+   },
+   {
+    "term": "car",
+    "share": 0.295,
+    "lift": 12.62
+   },
+   {
+    "term": "brakes",
+    "share": 0.253,
+    "lift": 19.06
+   },
+   {
+    "term": "engine",
+    "share": 0.347,
+    "lift": 6.49
+   },
+   {
+    "term": "customer service",
+    "share": 0.579,
+    "lift": 2.32
+   },
+   {
+    "term": "technician",
+    "share": 0.379,
+    "lift": 5.22
+   },
+   {
+    "term": "maintenance",
+    "share": 0.595,
+    "lift": 2.07
+   },
+   {
+    "term": "cars",
+    "share": 0.237,
+    "lift": 14.69
+   },
+   {
+    "term": "brake",
+    "share": 0.205,
+    "lift": 16.67
+   },
+   {
+    "term": "electrical",
+    "share": 0.374,
+    "lift": 3.83
+   },
+   {
+    "term": "orders",
+    "share": 0.411,
+    "lift": 2.71
+   },
+   {
+    "term": "automotive technician",
+    "share": 0.179,
+    "lift": 18.69
+   },
+   {
+    "term": "damage",
+    "share": 0.263,
+    "lift": 6.41
+   },
+   {
+    "term": "high",
+    "share": 0.568,
+    "lift": 1.52
+   },
+   {
+    "term": "mechanical",
+    "share": 0.326,
+    "lift": 3.96
+   },
+   {
+    "term": "diagnostic",
+    "share": 0.253,
+    "lift": 6.88
+   },
+   {
+    "term": "equipment",
+    "share": 0.484,
+    "lift": 1.91
+   },
+   {
+    "term": "automobiles",
+    "share": 0.179,
+    "lift": 16.26
+   },
+   {
+    "term": "inventory",
+    "share": 0.437,
+    "lift": 2.18
+   },
+   {
+    "term": "shop",
+    "share": 0.258,
+    "lift": 6.03
+   },
+   {
+    "term": "completed",
+    "share": 0.463,
+    "lift": 1.95
+   },
+   {
+    "term": "ase",
+    "share": 0.168,
+    "lift": 16.93
+   },
+   {
+    "term": "customer satisfaction",
+    "share": 0.363,
+    "lift": 2.68
+   },
+   {
+    "term": "diagnostics",
+    "share": 0.205,
+    "lift": 9.0
+   },
+   {
+    "term": "satisfaction",
+    "share": 0.426,
+    "lift": 2.0
+   },
+   {
+    "term": "tire",
+    "share": 0.174,
+    "lift": 12.92
+   },
+   {
+    "term": "safety",
+    "share": 0.421,
+    "lift": 1.88
+   },
+   {
+    "term": "excellent",
+    "share": 0.474,
+    "lift": 1.56
+   },
+   {
+    "term": "school",
+    "share": 0.442,
+    "lift": 1.63
+   }
+  ]
+ },
+ "Aviation": {
+  "cvCount": 289,
+  "terms": [
+   {
+    "term": "aviation",
+    "share": 0.955,
+    "lift": 61.99
+   },
+   {
+    "term": "aircraft",
+    "share": 0.765,
+    "lift": 40.88
+   },
+   {
+    "term": "flight",
+    "share": 0.637,
+    "lift": 38.57
+   },
+   {
+    "term": "safety",
+    "share": 0.699,
+    "lift": 3.25
+   },
+   {
+    "term": "air",
+    "share": 0.426,
+    "lift": 7.91
+   },
+   {
+    "term": "faa",
+    "share": 0.28,
+    "lift": 24.48
+   },
+   {
+    "term": "equipment",
+    "share": 0.654,
+    "lift": 2.65
+   },
+   {
+    "term": "maintenance",
+    "share": 0.682,
+    "lift": 2.42
+   },
+   {
+    "term": "inspections",
+    "share": 0.415,
+    "lift": 6.24
+   },
+   {
+    "term": "flights",
+    "share": 0.242,
+    "lift": 21.47
+   },
+   {
+    "term": "navy",
+    "share": 0.263,
+    "lift": 15.19
+   },
+   {
+    "term": "aviation maintenance",
+    "share": 0.225,
+    "lift": 23.49
+   },
+   {
+    "term": "experience aviation",
+    "share": 0.225,
+    "lift": 23.49
+   },
+   {
+    "term": "personnel",
+    "share": 0.498,
+    "lift": 3.08
+   },
+   {
+    "term": "operations",
+    "share": 0.671,
+    "lift": 1.79
+   },
+   {
+    "term": "pilot",
+    "share": 0.256,
+    "lift": 12.72
+   },
+   {
+    "term": "military",
+    "share": 0.287,
+    "lift": 8.77
+   },
+   {
+    "term": "crew",
+    "share": 0.304,
+    "lift": 7.57
+   },
+   {
+    "term": "aircraft maintenance",
+    "share": 0.201,
+    "lift": 19.18
+   },
+   {
+    "term": "repair",
+    "share": 0.363,
+    "lift": 4.07
+   },
+   {
+    "term": "safe",
+    "share": 0.388,
+    "lift": 3.47
+   },
+   {
+    "term": "regulations",
+    "share": 0.405,
+    "lift": 2.84
+   },
+   {
+    "term": "passengers",
+    "share": 0.19,
+    "lift": 16.44
+   },
+   {
+    "term": "inspection",
+    "share": 0.294,
+    "lift": 5.3
+   },
+   {
+    "term": "ground",
+    "share": 0.253,
+    "lift": 7.48
+   },
+   {
+    "term": "control",
+    "share": 0.519,
+    "lift": 1.76
+   },
+   {
+    "term": "airline",
+    "share": 0.183,
+    "lift": 15.19
+   },
+   {
+    "term": "hours",
+    "share": 0.332,
+    "lift": 3.62
+   },
+   {
+    "term": "emergency",
+    "share": 0.284,
+    "lift": 4.82
+   },
+   {
+    "term": "school",
+    "share": 0.481,
+    "lift": 1.79
+   },
+   {
+    "term": "officer",
+    "share": 0.263,
+    "lift": 5.31
+   },
+   {
+    "term": "completed",
+    "share": 0.446,
+    "lift": 1.9
+   },
+   {
+    "term": "fuel",
+    "share": 0.201,
+    "lift": 9.39
+   },
+   {
+    "term": "inspected",
+    "share": 0.266,
+    "lift": 4.32
+   },
+   {
+    "term": "preflight",
+    "share": 0.156,
+    "lift": 16.05
+   },
+   {
+    "term": "states",
+    "share": 0.28,
+    "lift": 3.82
+   },
+   {
+    "term": "technician",
+    "share": 0.277,
+    "lift": 3.86
+   },
+   {
+    "term": "united states",
+    "share": 0.256,
+    "lift": 4.52
+   },
+   {
+    "term": "cargo",
+    "share": 0.173,
+    "lift": 11.51
+   },
+   {
+    "term": "command",
+    "share": 0.215,
+    "lift": 6.64
+   }
+  ]
+ },
+ "BPO": {
+  "cvCount": 113,
+  "terms": [
+   {
+    "term": "bpo",
+    "share": 0.451,
+    "lift": 44.7
+   },
+   {
+    "term": "agent",
+    "share": 0.442,
+    "lift": 11.47
+   },
+   {
+    "term": "center",
+    "share": 0.646,
+    "lift": 3.87
+   },
+   {
+    "term": "calls",
+    "share": 0.54,
+    "lift": 4.28
+   },
+   {
+    "term": "center representative",
+    "share": 0.257,
+    "lift": 24.08
+   },
+   {
+    "term": "customer",
+    "share": 0.823,
+    "lift": 1.69
+   },
+   {
+    "term": "representative",
+    "share": 0.407,
+    "lift": 5.61
+   },
+   {
+    "term": "customer service",
+    "share": 0.611,
+    "lift": 2.43
+   },
+   {
+    "term": "service",
+    "share": 0.752,
+    "lift": 1.61
+   },
+   {
+    "term": "customer satisfaction",
+    "share": 0.442,
+    "lift": 3.22
+   },
+   {
+    "term": "satisfaction",
+    "share": 0.513,
+    "lift": 2.39
+   },
+   {
+    "term": "center agent",
+    "share": 0.195,
+    "lift": 20.47
+   },
+   {
+    "term": "experience center",
+    "share": 0.177,
+    "lift": 17.75
+   },
+   {
+    "term": "agents",
+    "share": 0.23,
+    "lift": 8.32
+   },
+   {
+    "term": "average",
+    "share": 0.319,
+    "lift": 3.99
+   },
+   {
+    "term": "customers",
+    "share": 0.522,
+    "lift": 1.57
+   },
+   {
+    "term": "outbound",
+    "share": 0.23,
+    "lift": 7.37
+   },
+   {
+    "term": "sales",
+    "share": 0.496,
+    "lift": 1.59
+   },
+   {
+    "term": "bpo manager",
+    "share": 0.159,
+    "lift": 16.93
+   },
+   {
+    "term": "phone",
+    "share": 0.434,
+    "lift": 1.73
+   },
+   {
+    "term": "friendly",
+    "share": 0.283,
+    "lift": 3.32
+   },
+   {
+    "term": "inbound",
+    "share": 0.212,
+    "lift": 5.91
+   },
+   {
+    "term": "calls daily",
+    "share": 0.15,
+    "lift": 12.66
+   },
+   {
+    "term": "providing",
+    "share": 0.398,
+    "lift": 1.59
+   },
+   {
+    "term": "satisfaction rating",
+    "share": 0.15,
+    "lift": 10.75
+   },
+   {
+    "term": "inquiries",
+    "share": 0.257,
+    "lift": 3.11
+   },
+   {
+    "term": "english",
+    "share": 0.327,
+    "lift": 2.02
+   },
+   {
+    "term": "complaints",
+    "share": 0.248,
+    "lift": 2.97
+   },
+   {
+    "term": "skills customer",
+    "share": 0.168,
+    "lift": 5.91
+   },
+   {
+    "term": "rating",
+    "share": 0.168,
+    "lift": 5.77
+   },
+   {
+    "term": "rate",
+    "share": 0.23,
+    "lift": 3.02
+   },
+   {
+    "term": "retention",
+    "share": 0.239,
+    "lift": 2.66
+   },
+   {
+    "term": "customer questions",
+    "share": 0.159,
+    "lift": 5.8
+   },
+   {
+    "term": "scores",
+    "share": 0.168,
+    "lift": 5.07
+   },
+   {
+    "term": "spanish",
+    "share": 0.23,
+    "lift": 2.56
+   },
+   {
+    "term": "10",
+    "share": 0.31,
+    "lift": 1.55
+   },
+   {
+    "term": "service representative",
+    "share": 0.15,
+    "lift": 5.71
+   },
+   {
+    "term": "customer support",
+    "share": 0.159,
+    "lift": 4.98
+   },
+   {
+    "term": "metrics",
+    "share": 0.23,
+    "lift": 2.42
+   },
+   {
+    "term": "global",
+    "share": 0.248,
+    "lift": 2.13
+   }
+  ]
+ },
+ "Banking": {
+  "cvCount": 268,
+  "terms": [
+   {
+    "term": "banking",
+    "share": 0.944,
+    "lift": 18.53
+   },
+   {
+    "term": "bank",
+    "share": 0.854,
+    "lift": 10.24
+   },
+   {
+    "term": "loan",
+    "share": 0.507,
+    "lift": 18.15
+   },
+   {
+    "term": "financial",
+    "share": 0.881,
+    "lift": 3.9
+   },
+   {
+    "term": "branch",
+    "share": 0.481,
+    "lift": 13.93
+   },
+   {
+    "term": "credit",
+    "share": 0.623,
+    "lift": 6.43
+   },
+   {
+    "term": "teller",
+    "share": 0.343,
+    "lift": 27.53
+   },
+   {
+    "term": "deposit",
+    "share": 0.354,
+    "lift": 20.06
+   },
+   {
+    "term": "transactions",
+    "share": 0.519,
+    "lift": 5.02
+   },
+   {
+    "term": "accounts",
+    "share": 0.601,
+    "lift": 3.68
+   },
+   {
+    "term": "investment",
+    "share": 0.373,
+    "lift": 8.56
+   },
+   {
+    "term": "banker",
+    "share": 0.261,
+    "lift": 23.76
+   },
+   {
+    "term": "deposits",
+    "share": 0.336,
+    "lift": 9.34
+   },
+   {
+    "term": "loans",
+    "share": 0.287,
+    "lift": 13.87
+   },
+   {
+    "term": "business",
+    "share": 0.821,
+    "lift": 1.51
+   },
+   {
+    "term": "customer",
+    "share": 0.78,
+    "lift": 1.62
+   },
+   {
+    "term": "products",
+    "share": 0.619,
+    "lift": 2.32
+   },
+   {
+    "term": "cash",
+    "share": 0.481,
+    "lift": 3.6
+   },
+   {
+    "term": "vault",
+    "share": 0.246,
+    "lift": 17.32
+   },
+   {
+    "term": "tellers",
+    "share": 0.22,
+    "lift": 22.05
+   },
+   {
+    "term": "services",
+    "share": 0.69,
+    "lift": 1.7
+   },
+   {
+    "term": "service",
+    "share": 0.716,
+    "lift": 1.55
+   },
+   {
+    "term": "sales",
+    "share": 0.608,
+    "lift": 1.99
+   },
+   {
+    "term": "customer service",
+    "share": 0.56,
+    "lift": 2.27
+   },
+   {
+    "term": "relationships",
+    "share": 0.549,
+    "lift": 2.28
+   },
+   {
+    "term": "client",
+    "share": 0.634,
+    "lift": 1.78
+   },
+   {
+    "term": "account",
+    "share": 0.444,
+    "lift": 3.06
+   },
+   {
+    "term": "clients",
+    "share": 0.612,
+    "lift": 1.76
+   },
+   {
+    "term": "financial services",
+    "share": 0.261,
+    "lift": 9.3
+   },
+   {
+    "term": "finance",
+    "share": 0.392,
+    "lift": 3.6
+   },
+   {
+    "term": "customers",
+    "share": 0.582,
+    "lift": 1.78
+   },
+   {
+    "term": "atm",
+    "share": 0.209,
+    "lift": 15.73
+   },
+   {
+    "term": "lending",
+    "share": 0.22,
+    "lift": 13.48
+   },
+   {
+    "term": "risk",
+    "share": 0.403,
+    "lift": 3.13
+   },
+   {
+    "term": "goals",
+    "share": 0.526,
+    "lift": 1.87
+   },
+   {
+    "term": "products services",
+    "share": 0.306,
+    "lift": 4.75
+   },
+   {
+    "term": "transfers",
+    "share": 0.239,
+    "lift": 8.28
+   },
+   {
+    "term": "operations",
+    "share": 0.571,
+    "lift": 1.51
+   },
+   {
+    "term": "exceeded",
+    "share": 0.276,
+    "lift": 5.63
+   },
+   {
+    "term": "manager",
+    "share": 0.56,
+    "lift": 1.53
+   }
+  ]
+ },
+ "Blockchain": {
+  "cvCount": 31,
+  "terms": [
+   {
+    "term": "blockchain",
+    "share": 1.0,
+    "lift": 90.44
+   },
+   {
+    "term": "blockchain developer",
+    "share": 0.677,
+    "lift": 68.02
+   },
+   {
+    "term": "ethereum",
+    "share": 0.645,
+    "lift": 63.49
+   },
+   {
+    "term": "smart contracts",
+    "share": 0.613,
+    "lift": 61.64
+   },
+   {
+    "term": "smart",
+    "share": 0.774,
+    "lift": 23.07
+   },
+   {
+    "term": "smart contract",
+    "share": 0.516,
+    "lift": 52.61
+   },
+   {
+    "term": "solidity",
+    "share": 0.516,
+    "lift": 52.06
+   },
+   {
+    "term": "decentralized",
+    "share": 0.516,
+    "lift": 48.49
+   },
+   {
+    "term": "blockchain technology",
+    "share": 0.484,
+    "lift": 47.86
+   },
+   {
+    "term": "cryptography",
+    "share": 0.419,
+    "lift": 35.11
+   },
+   {
+    "term": "algorithms",
+    "share": 0.516,
+    "lift": 17.08
+   },
+   {
+    "term": "data structures",
+    "share": 0.452,
+    "lift": 18.97
+   },
+   {
+    "term": "consensus algorithms",
+    "share": 0.355,
+    "lift": 36.48
+   },
+   {
+    "term": "contracts",
+    "share": 0.613,
+    "lift": 6.88
+   },
+   {
+    "term": "developer",
+    "share": 0.742,
+    "lift": 4.25
+   },
+   {
+    "term": "senior blockchain",
+    "share": 0.323,
+    "lift": 33.26
+   },
+   {
+    "term": "experience blockchain",
+    "share": 0.323,
+    "lift": 33.26
+   },
+   {
+    "term": "hyperledger",
+    "share": 0.323,
+    "lift": 33.26
+   },
+   {
+    "term": "consensus",
+    "share": 0.355,
+    "lift": 23.03
+   },
+   {
+    "term": "contract",
+    "share": 0.581,
+    "lift": 5.73
+   },
+   {
+    "term": "javascript",
+    "share": 0.548,
+    "lift": 5.85
+   },
+   {
+    "term": "distributed systems",
+    "share": 0.323,
+    "lift": 25.22
+   },
+   {
+    "term": "team developers",
+    "share": 0.355,
+    "lift": 17.88
+   },
+   {
+    "term": "web3",
+    "share": 0.29,
+    "lift": 30.03
+   },
+   {
+    "term": "golang",
+    "share": 0.29,
+    "lift": 27.95
+   },
+   {
+    "term": "structures",
+    "share": 0.484,
+    "lift": 5.72
+   },
+   {
+    "term": "distributed",
+    "share": 0.452,
+    "lift": 6.5
+   },
+   {
+    "term": "token",
+    "share": 0.29,
+    "lift": 21.56
+   },
+   {
+    "term": "blockchain technologies",
+    "share": 0.258,
+    "lift": 26.81
+   },
+   {
+    "term": "defi",
+    "share": 0.258,
+    "lift": 26.81
+   },
+   {
+    "term": "cryptocurrency",
+    "share": 0.258,
+    "lift": 25.46
+   },
+   {
+    "term": "python",
+    "share": 0.419,
+    "lift": 4.7
+   },
+   {
+    "term": "contracts distributed",
+    "share": 0.226,
+    "lift": 23.58
+   },
+   {
+    "term": "skills blockchain",
+    "share": 0.226,
+    "lift": 23.58
+   },
+   {
+    "term": "hyperledger fabric",
+    "share": 0.226,
+    "lift": 23.58
+   },
+   {
+    "term": "decentralized applications",
+    "share": 0.226,
+    "lift": 23.58
+   },
+   {
+    "term": "golang python",
+    "share": 0.226,
+    "lift": 23.33
+   },
+   {
+    "term": "python golang",
+    "share": 0.226,
+    "lift": 23.09
+   },
+   {
+    "term": "systems data",
+    "share": 0.258,
+    "lift": 15.1
+   },
+   {
+    "term": "certified blockchain",
+    "share": 0.226,
+    "lift": 22.85
+   }
+  ]
+ },
+ "Building and Construction": {
+  "cvCount": 296,
+  "terms": [
+   {
+    "term": "construction",
+    "share": 0.976,
+    "lift": 9.03
+   },
+   {
+    "term": "carpentry",
+    "share": 0.382,
+    "lift": 29.03
+   },
+   {
+    "term": "safety",
+    "share": 0.818,
+    "lift": 3.87
+   },
+   {
+    "term": "building",
+    "share": 0.899,
+    "lift": 3.18
+   },
+   {
+    "term": "site",
+    "share": 0.696,
+    "lift": 5.23
+   },
+   {
+    "term": "residential",
+    "share": 0.456,
+    "lift": 9.77
+   },
+   {
+    "term": "plumbing",
+    "share": 0.358,
+    "lift": 17.41
+   },
+   {
+    "term": "osha",
+    "share": 0.416,
+    "lift": 11.21
+   },
+   {
+    "term": "construction projects",
+    "share": 0.351,
+    "lift": 16.41
+   },
+   {
+    "term": "materials",
+    "share": 0.666,
+    "lift": 3.24
+   },
+   {
+    "term": "concrete",
+    "share": 0.341,
+    "lift": 14.19
+   },
+   {
+    "term": "equipment",
+    "share": 0.693,
+    "lift": 2.82
+   },
+   {
+    "term": "job site",
+    "share": 0.307,
+    "lift": 19.05
+   },
+   {
+    "term": "projects",
+    "share": 0.834,
+    "lift": 1.94
+   },
+   {
+    "term": "subcontractors",
+    "share": 0.324,
+    "lift": 14.68
+   },
+   {
+    "term": "sites",
+    "share": 0.473,
+    "lift": 5.44
+   },
+   {
+    "term": "job",
+    "share": 0.601,
+    "lift": 3.21
+   },
+   {
+    "term": "commercial",
+    "share": 0.48,
+    "lift": 4.97
+   },
+   {
+    "term": "completion",
+    "share": 0.5,
+    "lift": 4.23
+   },
+   {
+    "term": "project",
+    "share": 0.828,
+    "lift": 1.67
+   },
+   {
+    "term": "regulations",
+    "share": 0.517,
+    "lift": 3.7
+   },
+   {
+    "term": "safe",
+    "share": 0.443,
+    "lift": 4.02
+   },
+   {
+    "term": "buildings",
+    "share": 0.307,
+    "lift": 8.98
+   },
+   {
+    "term": "hand",
+    "share": 0.361,
+    "lift": 6.07
+   },
+   {
+    "term": "construction management",
+    "share": 0.25,
+    "lift": 15.3
+   },
+   {
+    "term": "blueprints",
+    "share": 0.311,
+    "lift": 8.15
+   },
+   {
+    "term": "contractors",
+    "share": 0.355,
+    "lift": 5.94
+   },
+   {
+    "term": "workers",
+    "share": 0.338,
+    "lift": 6.61
+   },
+   {
+    "term": "worker",
+    "share": 0.331,
+    "lift": 6.34
+   },
+   {
+    "term": "codes",
+    "share": 0.355,
+    "lift": 5.15
+   },
+   {
+    "term": "heavy",
+    "share": 0.287,
+    "lift": 8.28
+   },
+   {
+    "term": "construction worker",
+    "share": 0.203,
+    "lift": 20.6
+   },
+   {
+    "term": "schedule",
+    "share": 0.449,
+    "lift": 2.98
+   },
+   {
+    "term": "labor",
+    "share": 0.348,
+    "lift": 4.84
+   },
+   {
+    "term": "building codes",
+    "share": 0.24,
+    "lift": 11.88
+   },
+   {
+    "term": "machinery",
+    "share": 0.291,
+    "lift": 7.23
+   },
+   {
+    "term": "general",
+    "share": 0.459,
+    "lift": 2.7
+   },
+   {
+    "term": "inspections",
+    "share": 0.334,
+    "lift": 4.88
+   },
+   {
+    "term": "contractor",
+    "share": 0.28,
+    "lift": 7.25
+   },
+   {
+    "term": "superintendent",
+    "share": 0.206,
+    "lift": 16.55
+   }
+  ]
+ },
+ "Business Analyst": {
+  "cvCount": 277,
+  "terms": [
+   {
+    "term": "business analyst",
+    "share": 0.978,
+    "lift": 45.85
+   },
+   {
+    "term": "analyst",
+    "share": 0.996,
+    "lift": 10.22
+   },
+   {
+    "term": "business process",
+    "share": 0.513,
+    "lift": 13.18
+   },
+   {
+    "term": "analysis",
+    "share": 0.924,
+    "lift": 2.35
+   },
+   {
+    "term": "business requirements",
+    "share": 0.513,
+    "lift": 7.59
+   },
+   {
+    "term": "acceptance",
+    "share": 0.444,
+    "lift": 9.83
+   },
+   {
+    "term": "business",
+    "share": 0.996,
+    "lift": 1.84
+   },
+   {
+    "term": "business analysis",
+    "share": 0.361,
+    "lift": 15.21
+   },
+   {
+    "term": "user acceptance",
+    "share": 0.379,
+    "lift": 12.62
+   },
+   {
+    "term": "experience business",
+    "share": 0.329,
+    "lift": 17.37
+   },
+   {
+    "term": "user",
+    "share": 0.646,
+    "lift": 3.29
+   },
+   {
+    "term": "requirements",
+    "share": 0.805,
+    "lift": 2.22
+   },
+   {
+    "term": "acceptance testing",
+    "share": 0.357,
+    "lift": 12.49
+   },
+   {
+    "term": "gap analysis",
+    "share": 0.318,
+    "lift": 17.61
+   },
+   {
+    "term": "business processes",
+    "share": 0.397,
+    "lift": 9.3
+   },
+   {
+    "term": "process",
+    "share": 0.834,
+    "lift": 2.02
+   },
+   {
+    "term": "gathering",
+    "share": 0.466,
+    "lift": 6.21
+   },
+   {
+    "term": "gap",
+    "share": 0.343,
+    "lift": 13.28
+   },
+   {
+    "term": "data",
+    "share": 0.859,
+    "lift": 1.71
+   },
+   {
+    "term": "project",
+    "share": 0.845,
+    "lift": 1.7
+   },
+   {
+    "term": "stakeholders",
+    "share": 0.498,
+    "lift": 4.26
+   },
+   {
+    "term": "processes",
+    "share": 0.711,
+    "lift": 2.09
+   },
+   {
+    "term": "use cases",
+    "share": 0.307,
+    "lift": 12.12
+   },
+   {
+    "term": "visio",
+    "share": 0.336,
+    "lift": 9.04
+   },
+   {
+    "term": "functional",
+    "share": 0.509,
+    "lift": 3.57
+   },
+   {
+    "term": "cases",
+    "share": 0.444,
+    "lift": 4.67
+   },
+   {
+    "term": "analyzed",
+    "share": 0.523,
+    "lift": 3.05
+   },
+   {
+    "term": "agile",
+    "share": 0.455,
+    "lift": 3.74
+   },
+   {
+    "term": "testing",
+    "share": 0.621,
+    "lift": 2.09
+   },
+   {
+    "term": "requirement",
+    "share": 0.39,
+    "lift": 4.82
+   },
+   {
+    "term": "users",
+    "share": 0.462,
+    "lift": 3.33
+   },
+   {
+    "term": "sql",
+    "share": 0.495,
+    "lift": 2.88
+   },
+   {
+    "term": "user stories",
+    "share": 0.256,
+    "lift": 12.68
+   },
+   {
+    "term": "reporting",
+    "share": 0.534,
+    "lift": 2.31
+   },
+   {
+    "term": "sessions",
+    "share": 0.365,
+    "lift": 4.77
+   },
+   {
+    "term": "workflow",
+    "share": 0.39,
+    "lift": 3.99
+   },
+   {
+    "term": "jad",
+    "share": 0.209,
+    "lift": 18.68
+   },
+   {
+    "term": "requirements gathering",
+    "share": 0.267,
+    "lift": 8.71
+   },
+   {
+    "term": "stories",
+    "share": 0.274,
+    "lift": 8.13
+   },
+   {
+    "term": "reports",
+    "share": 0.614,
+    "lift": 1.67
+   }
+  ]
+ },
+ "Civil Engineer": {
+  "cvCount": 265,
+  "terms": [
+   {
+    "term": "civil",
+    "share": 1.0,
+    "lift": 38.04
+   },
+   {
+    "term": "civil engineer",
+    "share": 0.751,
+    "lift": 73.69
+   },
+   {
+    "term": "civil engineering",
+    "share": 0.736,
+    "lift": 50.43
+   },
+   {
+    "term": "construction",
+    "share": 0.823,
+    "lift": 7.14
+   },
+   {
+    "term": "engineer",
+    "share": 0.853,
+    "lift": 4.71
+   },
+   {
+    "term": "autocad",
+    "share": 0.551,
+    "lift": 11.9
+   },
+   {
+    "term": "engineering",
+    "share": 0.879,
+    "lift": 3.67
+   },
+   {
+    "term": "structural",
+    "share": 0.449,
+    "lift": 12.52
+   },
+   {
+    "term": "science civil",
+    "share": 0.332,
+    "lift": 29.68
+   },
+   {
+    "term": "engineers",
+    "share": 0.547,
+    "lift": 5.99
+   },
+   {
+    "term": "water",
+    "share": 0.411,
+    "lift": 8.7
+   },
+   {
+    "term": "projects",
+    "share": 0.819,
+    "lift": 1.9
+   },
+   {
+    "term": "environmental",
+    "share": 0.377,
+    "lift": 8.92
+   },
+   {
+    "term": "project",
+    "share": 0.86,
+    "lift": 1.73
+   },
+   {
+    "term": "site",
+    "share": 0.54,
+    "lift": 3.88
+   },
+   {
+    "term": "design",
+    "share": 0.785,
+    "lift": 1.79
+   },
+   {
+    "term": "civil 3d",
+    "share": 0.238,
+    "lift": 23.49
+   },
+   {
+    "term": "drawings",
+    "share": 0.392,
+    "lift": 5.28
+   },
+   {
+    "term": "experience civil",
+    "share": 0.219,
+    "lift": 22.64
+   },
+   {
+    "term": "3d",
+    "share": 0.325,
+    "lift": 7.22
+   },
+   {
+    "term": "concrete",
+    "share": 0.279,
+    "lift": 10.47
+   },
+   {
+    "term": "survey",
+    "share": 0.279,
+    "lift": 9.46
+   },
+   {
+    "term": "contractors",
+    "share": 0.332,
+    "lift": 5.42
+   },
+   {
+    "term": "cost",
+    "share": 0.472,
+    "lift": 2.65
+   },
+   {
+    "term": "bridge",
+    "share": 0.238,
+    "lift": 11.86
+   },
+   {
+    "term": "specifications",
+    "share": 0.475,
+    "lift": 2.55
+   },
+   {
+    "term": "drainage",
+    "share": 0.204,
+    "lift": 17.71
+   },
+   {
+    "term": "designs",
+    "share": 0.37,
+    "lift": 3.23
+   },
+   {
+    "term": "plans",
+    "share": 0.532,
+    "lift": 1.7
+   },
+   {
+    "term": "infrastructure",
+    "share": 0.362,
+    "lift": 3.18
+   },
+   {
+    "term": "materials",
+    "share": 0.445,
+    "lift": 2.1
+   },
+   {
+    "term": "land",
+    "share": 0.215,
+    "lift": 9.03
+   },
+   {
+    "term": "autocad civil",
+    "share": 0.17,
+    "lift": 17.23
+   },
+   {
+    "term": "sites",
+    "share": 0.325,
+    "lift": 3.54
+   },
+   {
+    "term": "geotechnical",
+    "share": 0.17,
+    "lift": 16.88
+   },
+   {
+    "term": "steel",
+    "share": 0.196,
+    "lift": 9.34
+   },
+   {
+    "term": "bachelor science",
+    "share": 0.419,
+    "lift": 1.91
+   },
+   {
+    "term": "buildings",
+    "share": 0.226,
+    "lift": 6.12
+   },
+   {
+    "term": "field",
+    "share": 0.347,
+    "lift": 2.57
+   },
+   {
+    "term": "maps",
+    "share": 0.204,
+    "lift": 7.53
+   }
+  ]
+ },
+ "Consultant": {
+  "cvCount": 196,
+  "terms": [
+   {
+    "term": "consultant",
+    "share": 1.0,
+    "lift": 12.62
+   },
+   {
+    "term": "consulting",
+    "share": 0.449,
+    "lift": 7.62
+   },
+   {
+    "term": "business",
+    "share": 0.903,
+    "lift": 1.66
+   },
+   {
+    "term": "clients",
+    "share": 0.73,
+    "lift": 2.1
+   },
+   {
+    "term": "client",
+    "share": 0.648,
+    "lift": 1.81
+   },
+   {
+    "term": "analysis",
+    "share": 0.612,
+    "lift": 1.52
+   },
+   {
+    "term": "strategic",
+    "share": 0.449,
+    "lift": 2.42
+   },
+   {
+    "term": "market",
+    "share": 0.378,
+    "lift": 2.68
+   },
+   {
+    "term": "management consultant",
+    "share": 0.179,
+    "lift": 14.6
+   },
+   {
+    "term": "financial",
+    "share": 0.454,
+    "lift": 1.91
+   },
+   {
+    "term": "revenue",
+    "share": 0.388,
+    "lift": 2.48
+   },
+   {
+    "term": "sales",
+    "share": 0.49,
+    "lift": 1.58
+   },
+   {
+    "term": "marketing",
+    "share": 0.408,
+    "lift": 2.01
+   },
+   {
+    "term": "key",
+    "share": 0.444,
+    "lift": 1.67
+   },
+   {
+    "term": "consultant years",
+    "share": 0.168,
+    "lift": 12.0
+   },
+   {
+    "term": "implementation",
+    "share": 0.444,
+    "lift": 1.63
+   },
+   {
+    "term": "teams",
+    "share": 0.464,
+    "lift": 1.5
+   },
+   {
+    "term": "project management",
+    "share": 0.383,
+    "lift": 1.97
+   },
+   {
+    "term": "improvement",
+    "share": 0.398,
+    "lift": 1.8
+   },
+   {
+    "term": "presentations",
+    "share": 0.301,
+    "lift": 2.82
+   },
+   {
+    "term": "organizational",
+    "share": 0.378,
+    "lift": 1.89
+   },
+   {
+    "term": "strategy",
+    "share": 0.332,
+    "lift": 2.29
+   },
+   {
+    "term": "strategies",
+    "share": 0.413,
+    "lift": 1.55
+   },
+   {
+    "term": "administration",
+    "share": 0.393,
+    "lift": 1.67
+   },
+   {
+    "term": "relationships",
+    "share": 0.393,
+    "lift": 1.61
+   },
+   {
+    "term": "business administration",
+    "share": 0.265,
+    "lift": 3.11
+   },
+   {
+    "term": "roadmaps",
+    "share": 0.158,
+    "lift": 8.53
+   },
+   {
+    "term": "opportunities",
+    "share": 0.327,
+    "lift": 1.95
+   },
+   {
+    "term": "successful",
+    "share": 0.342,
+    "lift": 1.76
+   },
+   {
+    "term": "initiatives",
+    "share": 0.291,
+    "lift": 2.25
+   },
+   {
+    "term": "research",
+    "share": 0.332,
+    "lift": 1.69
+   },
+   {
+    "term": "cost",
+    "share": 0.316,
+    "lift": 1.74
+   },
+   {
+    "term": "organization",
+    "share": 0.337,
+    "lift": 1.52
+   },
+   {
+    "term": "increase",
+    "share": 0.337,
+    "lift": 1.52
+   },
+   {
+    "term": "satisfaction",
+    "share": 0.327,
+    "lift": 1.53
+   },
+   {
+    "term": "new business",
+    "share": 0.184,
+    "lift": 4.11
+   },
+   {
+    "term": "relationship",
+    "share": 0.26,
+    "lift": 2.1
+   },
+   {
+    "term": "identified",
+    "share": 0.286,
+    "lift": 1.69
+   },
+   {
+    "term": "strategic planning",
+    "share": 0.194,
+    "lift": 3.16
+   },
+   {
+    "term": "business development",
+    "share": 0.189,
+    "lift": 3.28
+   }
+  ]
+ },
+ "Data Science": {
+  "cvCount": 162,
+  "terms": [
+   {
+    "term": "data science",
+    "share": 0.654,
+    "lift": 39.33
+   },
+   {
+    "term": "scientist",
+    "share": 0.543,
+    "lift": 44.34
+   },
+   {
+    "term": "machine learning",
+    "share": 0.58,
+    "lift": 27.16
+   },
+   {
+    "term": "data scientist",
+    "share": 0.494,
+    "lift": 45.05
+   },
+   {
+    "term": "learning",
+    "share": 0.753,
+    "lift": 5.94
+   },
+   {
+    "term": "python",
+    "share": 0.636,
+    "lift": 7.8
+   },
+   {
+    "term": "machine",
+    "share": 0.593,
+    "lift": 8.29
+   },
+   {
+    "term": "models",
+    "share": 0.599,
+    "lift": 6.08
+   },
+   {
+    "term": "visualization",
+    "share": 0.426,
+    "lift": 14.41
+   },
+   {
+    "term": "statistical",
+    "share": 0.444,
+    "lift": 10.83
+   },
+   {
+    "term": "science",
+    "share": 0.914,
+    "lift": 2.21
+   },
+   {
+    "term": "data",
+    "share": 0.926,
+    "lift": 1.83
+   },
+   {
+    "term": "analytics",
+    "share": 0.488,
+    "lift": 5.64
+   },
+   {
+    "term": "statistics",
+    "share": 0.377,
+    "lift": 8.91
+   },
+   {
+    "term": "data visualization",
+    "share": 0.296,
+    "lift": 14.52
+   },
+   {
+    "term": "predict",
+    "share": 0.259,
+    "lift": 18.14
+   },
+   {
+    "term": "regression",
+    "share": 0.321,
+    "lift": 8.69
+   },
+   {
+    "term": "predictive",
+    "share": 0.265,
+    "lift": 14.38
+   },
+   {
+    "term": "mining",
+    "share": 0.272,
+    "lift": 12.23
+   },
+   {
+    "term": "tableau",
+    "share": 0.29,
+    "lift": 9.96
+   },
+   {
+    "term": "algorithms",
+    "share": 0.278,
+    "lift": 10.29
+   },
+   {
+    "term": "analysis",
+    "share": 0.679,
+    "lift": 1.69
+   },
+   {
+    "term": "model",
+    "share": 0.414,
+    "lift": 4.05
+   },
+   {
+    "term": "insights",
+    "share": 0.302,
+    "lift": 7.5
+   },
+   {
+    "term": "using",
+    "share": 0.673,
+    "lift": 1.55
+   },
+   {
+    "term": "sql",
+    "share": 0.475,
+    "lift": 2.71
+   },
+   {
+    "term": "data mining",
+    "share": 0.228,
+    "lift": 13.59
+   },
+   {
+    "term": "research",
+    "share": 0.488,
+    "lift": 2.5
+   },
+   {
+    "term": "modeling",
+    "share": 0.383,
+    "lift": 3.86
+   },
+   {
+    "term": "experience data",
+    "share": 0.235,
+    "lift": 11.03
+   },
+   {
+    "term": "hadoop",
+    "share": 0.222,
+    "lift": 10.68
+   },
+   {
+    "term": "decision",
+    "share": 0.321,
+    "lift": 4.21
+   },
+   {
+    "term": "learning data",
+    "share": 0.179,
+    "lift": 17.58
+   },
+   {
+    "term": "data analysis",
+    "share": 0.315,
+    "lift": 4.26
+   },
+   {
+    "term": "advanced",
+    "share": 0.414,
+    "lift": 2.49
+   },
+   {
+    "term": "scientists",
+    "share": 0.185,
+    "lift": 13.85
+   },
+   {
+    "term": "techniques",
+    "share": 0.42,
+    "lift": 2.11
+   },
+   {
+    "term": "spark",
+    "share": 0.191,
+    "lift": 10.28
+   },
+   {
+    "term": "big data",
+    "share": 0.204,
+    "lift": 8.38
+   },
+   {
+    "term": "scientist years",
+    "share": 0.154,
+    "lift": 16.26
+   }
+  ]
+ },
+ "Database": {
+  "cvCount": 160,
+  "terms": [
+   {
+    "term": "database administrator",
+    "share": 0.662,
+    "lift": 45.3
+   },
+   {
+    "term": "database",
+    "share": 1.0,
+    "lift": 4.61
+   },
+   {
+    "term": "administrator",
+    "share": 0.712,
+    "lift": 10.16
+   },
+   {
+    "term": "databases",
+    "share": 0.825,
+    "lift": 6.4
+   },
+   {
+    "term": "backup",
+    "share": 0.569,
+    "lift": 11.35
+   },
+   {
+    "term": "tuning",
+    "share": 0.544,
+    "lift": 9.93
+   },
+   {
+    "term": "sql",
+    "share": 0.756,
+    "lift": 4.39
+   },
+   {
+    "term": "recovery",
+    "share": 0.556,
+    "lift": 8.02
+   },
+   {
+    "term": "dba",
+    "share": 0.387,
+    "lift": 20.76
+   },
+   {
+    "term": "backup recovery",
+    "share": 0.381,
+    "lift": 20.2
+   },
+   {
+    "term": "performance tuning",
+    "share": 0.437,
+    "lift": 11.18
+   },
+   {
+    "term": "database administration",
+    "share": 0.356,
+    "lift": 20.39
+   },
+   {
+    "term": "sql server",
+    "share": 0.525,
+    "lift": 5.91
+   },
+   {
+    "term": "oracle",
+    "share": 0.569,
+    "lift": 4.88
+   },
+   {
+    "term": "server",
+    "share": 0.631,
+    "lift": 3.77
+   },
+   {
+    "term": "database performance",
+    "share": 0.325,
+    "lift": 18.54
+   },
+   {
+    "term": "replication",
+    "share": 0.331,
+    "lift": 16.61
+   },
+   {
+    "term": "data",
+    "share": 0.906,
+    "lift": 1.79
+   },
+   {
+    "term": "backups",
+    "share": 0.35,
+    "lift": 12.92
+   },
+   {
+    "term": "security",
+    "share": 0.644,
+    "lift": 2.95
+   },
+   {
+    "term": "experience database",
+    "share": 0.3,
+    "lift": 17.9
+   },
+   {
+    "term": "disaster",
+    "share": 0.35,
+    "lift": 8.87
+   },
+   {
+    "term": "disaster recovery",
+    "share": 0.337,
+    "lift": 9.67
+   },
+   {
+    "term": "oracle database",
+    "share": 0.312,
+    "lift": 11.44
+   },
+   {
+    "term": "migration",
+    "share": 0.412,
+    "lift": 5.47
+   },
+   {
+    "term": "capacity",
+    "share": 0.375,
+    "lift": 6.65
+   },
+   {
+    "term": "administration",
+    "share": 0.594,
+    "lift": 2.53
+   },
+   {
+    "term": "rac",
+    "share": 0.238,
+    "lift": 21.92
+   },
+   {
+    "term": "performance",
+    "share": 0.731,
+    "lift": 1.64
+   },
+   {
+    "term": "systems",
+    "share": 0.744,
+    "lift": 1.57
+   },
+   {
+    "term": "monitoring",
+    "share": 0.531,
+    "lift": 2.69
+   },
+   {
+    "term": "capacity planning",
+    "share": 0.25,
+    "lift": 14.39
+   },
+   {
+    "term": "query",
+    "share": 0.325,
+    "lift": 6.77
+   },
+   {
+    "term": "access",
+    "share": 0.475,
+    "lift": 3.05
+   },
+   {
+    "term": "environments",
+    "share": 0.487,
+    "lift": 2.85
+   },
+   {
+    "term": "availability",
+    "share": 0.381,
+    "lift": 4.59
+   },
+   {
+    "term": "high availability",
+    "share": 0.263,
+    "lift": 10.78
+   },
+   {
+    "term": "science",
+    "share": 0.662,
+    "lift": 1.59
+   },
+   {
+    "term": "computer",
+    "share": 0.569,
+    "lift": 2.0
+   },
+   {
+    "term": "issues",
+    "share": 0.65,
+    "lift": 1.55
+   }
+  ]
+ },
+ "Designing": {
+  "cvCount": 162,
+  "terms": [
+   {
+    "term": "designer",
+    "share": 0.981,
+    "lift": 16.13
+   },
+   {
+    "term": "graphic designer",
+    "share": 0.463,
+    "lift": 36.04
+   },
+   {
+    "term": "graphic",
+    "share": 0.58,
+    "lift": 14.06
+   },
+   {
+    "term": "adobe",
+    "share": 0.506,
+    "lift": 7.35
+   },
+   {
+    "term": "design",
+    "share": 0.932,
+    "lift": 2.12
+   },
+   {
+    "term": "photoshop",
+    "share": 0.444,
+    "lift": 9.38
+   },
+   {
+    "term": "creative",
+    "share": 0.599,
+    "lift": 4.29
+   },
+   {
+    "term": "illustrator",
+    "share": 0.364,
+    "lift": 11.47
+   },
+   {
+    "term": "graphics",
+    "share": 0.346,
+    "lift": 10.8
+   },
+   {
+    "term": "graphic design",
+    "share": 0.321,
+    "lift": 12.16
+   },
+   {
+    "term": "designs",
+    "share": 0.494,
+    "lift": 4.25
+   },
+   {
+    "term": "indesign",
+    "share": 0.284,
+    "lift": 12.14
+   },
+   {
+    "term": "logos",
+    "share": 0.228,
+    "lift": 15.94
+   },
+   {
+    "term": "arts",
+    "share": 0.438,
+    "lift": 3.01
+   },
+   {
+    "term": "illustration",
+    "share": 0.216,
+    "lift": 14.8
+   },
+   {
+    "term": "visual",
+    "share": 0.383,
+    "lift": 3.6
+   },
+   {
+    "term": "logo",
+    "share": 0.21,
+    "lift": 15.03
+   },
+   {
+    "term": "designed",
+    "share": 0.506,
+    "lift": 2.0
+   },
+   {
+    "term": "digital",
+    "share": 0.377,
+    "lift": 3.3
+   },
+   {
+    "term": "photography",
+    "share": 0.228,
+    "lift": 9.43
+   },
+   {
+    "term": "marketing",
+    "share": 0.451,
+    "lift": 2.22
+   },
+   {
+    "term": "materials",
+    "share": 0.457,
+    "lift": 2.13
+   },
+   {
+    "term": "layouts",
+    "share": 0.259,
+    "lift": 6.4
+   },
+   {
+    "term": "art",
+    "share": 0.278,
+    "lift": 5.4
+   },
+   {
+    "term": "clients",
+    "share": 0.537,
+    "lift": 1.53
+   },
+   {
+    "term": "ideas",
+    "share": 0.284,
+    "lift": 4.61
+   },
+   {
+    "term": "media",
+    "share": 0.346,
+    "lift": 2.79
+   },
+   {
+    "term": "color",
+    "share": 0.216,
+    "lift": 7.29
+   },
+   {
+    "term": "print",
+    "share": 0.247,
+    "lift": 5.17
+   },
+   {
+    "term": "brand",
+    "share": 0.302,
+    "lift": 3.34
+   },
+   {
+    "term": "illustrations",
+    "share": 0.16,
+    "lift": 14.54
+   },
+   {
+    "term": "concept",
+    "share": 0.247,
+    "lift": 4.82
+   },
+   {
+    "term": "mockups",
+    "share": 0.179,
+    "lift": 10.15
+   },
+   {
+    "term": "unique",
+    "share": 0.247,
+    "lift": 4.7
+   },
+   {
+    "term": "designers",
+    "share": 0.222,
+    "lift": 5.8
+   },
+   {
+    "term": "adobe photoshop",
+    "share": 0.191,
+    "lift": 7.58
+   },
+   {
+    "term": "images",
+    "share": 0.21,
+    "lift": 5.97
+   },
+   {
+    "term": "interior",
+    "share": 0.191,
+    "lift": 7.17
+   },
+   {
+    "term": "typography",
+    "share": 0.154,
+    "lift": 12.32
+   },
+   {
+    "term": "adobe creative",
+    "share": 0.185,
+    "lift": 7.56
+   }
+  ]
+ },
+ "DevOps": {
+  "cvCount": 243,
+  "terms": [
+   {
+    "term": "devops engineer",
+    "share": 0.947,
+    "lift": 90.72
+   },
+   {
+    "term": "devops",
+    "share": 1.0,
+    "lift": 38.9
+   },
+   {
+    "term": "jenkins",
+    "share": 0.815,
+    "lift": 21.94
+   },
+   {
+    "term": "aws",
+    "share": 0.848,
+    "lift": 15.79
+   },
+   {
+    "term": "docker",
+    "share": 0.716,
+    "lift": 27.17
+   },
+   {
+    "term": "ansible",
+    "share": 0.572,
+    "lift": 38.53
+   },
+   {
+    "term": "deployment",
+    "share": 0.844,
+    "lift": 8.36
+   },
+   {
+    "term": "cicd",
+    "share": 0.588,
+    "lift": 23.44
+   },
+   {
+    "term": "git",
+    "share": 0.7,
+    "lift": 13.2
+   },
+   {
+    "term": "cloud",
+    "share": 0.798,
+    "lift": 8.94
+   },
+   {
+    "term": "kubernetes",
+    "share": 0.527,
+    "lift": 30.68
+   },
+   {
+    "term": "engineer",
+    "share": 0.971,
+    "lift": 5.4
+   },
+   {
+    "term": "linux",
+    "share": 0.704,
+    "lift": 9.63
+   },
+   {
+    "term": "puppet",
+    "share": 0.444,
+    "lift": 37.33
+   },
+   {
+    "term": "terraform",
+    "share": 0.444,
+    "lift": 36.05
+   },
+   {
+    "term": "automation",
+    "share": 0.741,
+    "lift": 7.73
+   },
+   {
+    "term": "infrastructure",
+    "share": 0.761,
+    "lift": 7.19
+   },
+   {
+    "term": "servers",
+    "share": 0.72,
+    "lift": 7.78
+   },
+   {
+    "term": "configuration management",
+    "share": 0.486,
+    "lift": 21.62
+   },
+   {
+    "term": "continuous integration",
+    "share": 0.498,
+    "lift": 19.4
+   },
+   {
+    "term": "continuous",
+    "share": 0.716,
+    "lift": 6.32
+   },
+   {
+    "term": "automated",
+    "share": 0.679,
+    "lift": 7.09
+   },
+   {
+    "term": "automate",
+    "share": 0.535,
+    "lift": 12.27
+   },
+   {
+    "term": "scripting",
+    "share": 0.56,
+    "lift": 9.42
+   },
+   {
+    "term": "pipelines",
+    "share": 0.44,
+    "lift": 17.79
+   },
+   {
+    "term": "release",
+    "share": 0.551,
+    "lift": 8.85
+   },
+   {
+    "term": "ec2",
+    "share": 0.444,
+    "lift": 16.03
+   },
+   {
+    "term": "configuration",
+    "share": 0.621,
+    "lift": 6.42
+   },
+   {
+    "term": "chef",
+    "share": 0.383,
+    "lift": 24.09
+   },
+   {
+    "term": "deployments",
+    "share": 0.453,
+    "lift": 13.83
+   },
+   {
+    "term": "code",
+    "share": 0.704,
+    "lift": 4.35
+   },
+   {
+    "term": "bash",
+    "share": 0.374,
+    "lift": 21.32
+   },
+   {
+    "term": "tools",
+    "share": 0.872,
+    "lift": 2.79
+   },
+   {
+    "term": "python",
+    "share": 0.551,
+    "lift": 7.01
+   },
+   {
+    "term": "application",
+    "share": 0.794,
+    "lift": 3.24
+   },
+   {
+    "term": "pipeline",
+    "share": 0.444,
+    "lift": 11.72
+   },
+   {
+    "term": "using jenkins",
+    "share": 0.342,
+    "lift": 23.96
+   },
+   {
+    "term": "github",
+    "share": 0.416,
+    "lift": 11.77
+   },
+   {
+    "term": "cicd pipelines",
+    "share": 0.309,
+    "lift": 27.66
+   },
+   {
+    "term": "build",
+    "share": 0.667,
+    "lift": 3.62
+   }
+  ]
+ },
+ "Digital Media": {
+  "cvCount": 276,
+  "terms": [
+   {
+    "term": "digital",
+    "share": 0.975,
+    "lift": 10.28
+   },
+   {
+    "term": "media",
+    "share": 0.949,
+    "lift": 8.99
+   },
+   {
+    "term": "digital marketing",
+    "share": 0.551,
+    "lift": 29.61
+   },
+   {
+    "term": "digital media",
+    "share": 0.504,
+    "lift": 35.5
+   },
+   {
+    "term": "social media",
+    "share": 0.739,
+    "lift": 10.54
+   },
+   {
+    "term": "campaigns",
+    "share": 0.652,
+    "lift": 12.82
+   },
+   {
+    "term": "content",
+    "share": 0.772,
+    "lift": 7.43
+   },
+   {
+    "term": "social",
+    "share": 0.786,
+    "lift": 6.05
+   },
+   {
+    "term": "marketing",
+    "share": 0.873,
+    "lift": 4.6
+   },
+   {
+    "term": "campaign",
+    "share": 0.438,
+    "lift": 12.04
+   },
+   {
+    "term": "brand",
+    "share": 0.54,
+    "lift": 6.56
+   },
+   {
+    "term": "google",
+    "share": 0.478,
+    "lift": 8.7
+   },
+   {
+    "term": "analytics",
+    "share": 0.533,
+    "lift": 6.63
+   },
+   {
+    "term": "seo",
+    "share": 0.348,
+    "lift": 18.57
+   },
+   {
+    "term": "facebook",
+    "share": 0.38,
+    "lift": 13.18
+   },
+   {
+    "term": "google analytics",
+    "share": 0.33,
+    "lift": 19.51
+   },
+   {
+    "term": "advertising",
+    "share": 0.409,
+    "lift": 8.44
+   },
+   {
+    "term": "marketing campaigns",
+    "share": 0.326,
+    "lift": 13.48
+   },
+   {
+    "term": "online",
+    "share": 0.507,
+    "lift": 4.37
+   },
+   {
+    "term": "video",
+    "share": 0.37,
+    "lift": 8.38
+   },
+   {
+    "term": "website",
+    "share": 0.514,
+    "lift": 3.8
+   },
+   {
+    "term": "strategy",
+    "share": 0.518,
+    "lift": 3.72
+   },
+   {
+    "term": "experience digital",
+    "share": 0.25,
+    "lift": 22.77
+   },
+   {
+    "term": "creative",
+    "share": 0.507,
+    "lift": 3.73
+   },
+   {
+    "term": "platforms",
+    "share": 0.413,
+    "lift": 4.65
+   },
+   {
+    "term": "strategies",
+    "share": 0.591,
+    "lift": 2.26
+   },
+   {
+    "term": "search",
+    "share": 0.315,
+    "lift": 7.64
+   },
+   {
+    "term": "engagement",
+    "share": 0.395,
+    "lift": 4.18
+   },
+   {
+    "term": "email marketing",
+    "share": 0.232,
+    "lift": 15.44
+   },
+   {
+    "term": "channels",
+    "share": 0.279,
+    "lift": 8.14
+   },
+   {
+    "term": "traffic",
+    "share": 0.326,
+    "lift": 5.33
+   },
+   {
+    "term": "media marketing",
+    "share": 0.225,
+    "lift": 11.34
+   },
+   {
+    "term": "manager",
+    "share": 0.576,
+    "lift": 1.58
+   },
+   {
+    "term": "email",
+    "share": 0.457,
+    "lift": 2.17
+   },
+   {
+    "term": "ads",
+    "share": 0.207,
+    "lift": 11.7
+   },
+   {
+    "term": "marketing specialist",
+    "share": 0.178,
+    "lift": 16.91
+   },
+   {
+    "term": "marketing manager",
+    "share": 0.188,
+    "lift": 13.71
+   },
+   {
+    "term": "instagram",
+    "share": 0.207,
+    "lift": 10.58
+   },
+   {
+    "term": "sales",
+    "share": 0.514,
+    "lift": 1.67
+   },
+   {
+    "term": "audience",
+    "share": 0.21,
+    "lift": 10.06
+   }
+  ]
+ },
+ "DotNet Developer": {
+  "cvCount": 255,
+  "terms": [
+   {
+    "term": "aspnet",
+    "share": 0.871,
+    "lift": 51.92
+   },
+   {
+    "term": "net developer",
+    "share": 0.769,
+    "lift": 74.62
+   },
+   {
+    "term": "net",
+    "share": 0.996,
+    "lift": 21.32
+   },
+   {
+    "term": "mvc",
+    "share": 0.769,
+    "lift": 20.88
+   },
+   {
+    "term": "aspnet mvc",
+    "share": 0.553,
+    "lift": 53.39
+   },
+   {
+    "term": "using aspnet",
+    "share": 0.545,
+    "lift": 52.11
+   },
+   {
+    "term": "developer",
+    "share": 0.98,
+    "lift": 6.33
+   },
+   {
+    "term": "jquery",
+    "share": 0.686,
+    "lift": 15.17
+   },
+   {
+    "term": "css",
+    "share": 0.722,
+    "lift": 11.46
+   },
+   {
+    "term": "net framework",
+    "share": 0.478,
+    "lift": 40.85
+   },
+   {
+    "term": "html",
+    "share": 0.757,
+    "lift": 9.36
+   },
+   {
+    "term": "wcf",
+    "share": 0.463,
+    "lift": 42.64
+   },
+   {
+    "term": "javascript",
+    "share": 0.733,
+    "lift": 9.4
+   },
+   {
+    "term": "entity framework",
+    "share": 0.451,
+    "lift": 43.72
+   },
+   {
+    "term": "entity",
+    "share": 0.49,
+    "lift": 28.75
+   },
+   {
+    "term": "sql server",
+    "share": 0.718,
+    "lift": 9.03
+   },
+   {
+    "term": "web",
+    "share": 0.918,
+    "lift": 4.88
+   },
+   {
+    "term": "adonet",
+    "share": 0.427,
+    "lift": 40.24
+   },
+   {
+    "term": "visual studio",
+    "share": 0.529,
+    "lift": 19.08
+   },
+   {
+    "term": "framework",
+    "share": 0.714,
+    "lift": 8.2
+   },
+   {
+    "term": "sql",
+    "share": 0.855,
+    "lift": 5.22
+   },
+   {
+    "term": "web api",
+    "share": 0.408,
+    "lift": 37.32
+   },
+   {
+    "term": "ajax",
+    "share": 0.533,
+    "lift": 15.23
+   },
+   {
+    "term": "linq",
+    "share": 0.388,
+    "lift": 38.98
+   },
+   {
+    "term": "xml",
+    "share": 0.569,
+    "lift": 9.95
+   },
+   {
+    "term": "server",
+    "share": 0.753,
+    "lift": 4.71
+   },
+   {
+    "term": "software development",
+    "share": 0.624,
+    "lift": 7.02
+   },
+   {
+    "term": "tfs",
+    "share": 0.416,
+    "lift": 20.5
+   },
+   {
+    "term": "application",
+    "share": 0.847,
+    "lift": 3.48
+   },
+   {
+    "term": "visual",
+    "share": 0.624,
+    "lift": 6.37
+   },
+   {
+    "term": "studio",
+    "share": 0.549,
+    "lift": 8.55
+   },
+   {
+    "term": "applications",
+    "share": 0.839,
+    "lift": 3.35
+   },
+   {
+    "term": "api",
+    "share": 0.514,
+    "lift": 9.69
+   },
+   {
+    "term": "using net",
+    "share": 0.329,
+    "lift": 32.87
+   },
+   {
+    "term": "html css",
+    "share": 0.459,
+    "lift": 10.44
+   },
+   {
+    "term": "vbnet",
+    "share": 0.337,
+    "lift": 26.4
+   },
+   {
+    "term": "web services",
+    "share": 0.49,
+    "lift": 8.68
+   },
+   {
+    "term": "technologies",
+    "share": 0.694,
+    "lift": 3.95
+   },
+   {
+    "term": "applications using",
+    "share": 0.447,
+    "lift": 10.67
+   },
+   {
+    "term": "programming",
+    "share": 0.631,
+    "lift": 4.53
+   }
+  ]
+ },
+ "ETL Developer": {
+  "cvCount": 218,
+  "terms": [
+   {
+    "term": "etl",
+    "share": 0.991,
+    "lift": 27.15
+   },
+   {
+    "term": "etl developer",
+    "share": 0.679,
+    "lift": 66.72
+   },
+   {
+    "term": "informatica",
+    "share": 0.702,
+    "lift": 47.86
+   },
+   {
+    "term": "data warehouse",
+    "share": 0.743,
+    "lift": 27.23
+   },
+   {
+    "term": "warehouse",
+    "share": 0.78,
+    "lift": 12.65
+   },
+   {
+    "term": "mappings",
+    "share": 0.56,
+    "lift": 35.7
+   },
+   {
+    "term": "developer",
+    "share": 0.959,
+    "lift": 6.04
+   },
+   {
+    "term": "sql",
+    "share": 0.931,
+    "lift": 5.64
+   },
+   {
+    "term": "data warehousing",
+    "share": 0.5,
+    "lift": 23.86
+   },
+   {
+    "term": "transformations",
+    "share": 0.491,
+    "lift": 24.55
+   },
+   {
+    "term": "warehousing",
+    "share": 0.514,
+    "lift": 19.79
+   },
+   {
+    "term": "oracle",
+    "share": 0.72,
+    "lift": 6.52
+   },
+   {
+    "term": "load",
+    "share": 0.656,
+    "lift": 8.02
+   },
+   {
+    "term": "source",
+    "share": 0.647,
+    "lift": 7.84
+   },
+   {
+    "term": "unix",
+    "share": 0.55,
+    "lift": 10.86
+   },
+   {
+    "term": "sql server",
+    "share": 0.633,
+    "lift": 7.55
+   },
+   {
+    "term": "mapping",
+    "share": 0.546,
+    "lift": 10.75
+   },
+   {
+    "term": "power center",
+    "share": 0.372,
+    "lift": 35.11
+   },
+   {
+    "term": "using informatica",
+    "share": 0.367,
+    "lift": 36.51
+   },
+   {
+    "term": "informatica power",
+    "share": 0.367,
+    "lift": 34.35
+   },
+   {
+    "term": "flat",
+    "share": 0.417,
+    "lift": 19.41
+   },
+   {
+    "term": "flat files",
+    "share": 0.39,
+    "lift": 23.92
+   },
+   {
+    "term": "sources",
+    "share": 0.55,
+    "lift": 8.63
+   },
+   {
+    "term": "plsql",
+    "share": 0.5,
+    "lift": 11.07
+   },
+   {
+    "term": "data quality",
+    "share": 0.399,
+    "lift": 21.42
+   },
+   {
+    "term": "teradata",
+    "share": 0.376,
+    "lift": 25.96
+   },
+   {
+    "term": "server",
+    "share": 0.706,
+    "lift": 4.33
+   },
+   {
+    "term": "integration",
+    "share": 0.706,
+    "lift": 4.32
+   },
+   {
+    "term": "database",
+    "share": 0.775,
+    "lift": 3.58
+   },
+   {
+    "term": "tuning",
+    "share": 0.495,
+    "lift": 9.4
+   },
+   {
+    "term": "loading",
+    "share": 0.472,
+    "lift": 10.65
+   },
+   {
+    "term": "shell",
+    "share": 0.468,
+    "lift": 10.78
+   },
+   {
+    "term": "like",
+    "share": 0.651,
+    "lift": 4.85
+   },
+   {
+    "term": "load data",
+    "share": 0.367,
+    "lift": 20.92
+   },
+   {
+    "term": "etl process",
+    "share": 0.326,
+    "lift": 26.87
+   },
+   {
+    "term": "data",
+    "share": 0.991,
+    "lift": 1.97
+   },
+   {
+    "term": "bi",
+    "share": 0.422,
+    "lift": 11.65
+   },
+   {
+    "term": "queries",
+    "share": 0.532,
+    "lift": 6.26
+   },
+   {
+    "term": "transformation",
+    "share": 0.422,
+    "lift": 10.92
+   },
+   {
+    "term": "extract",
+    "share": 0.381,
+    "lift": 14.35
+   }
+  ]
+ },
+ "Education": {
+  "cvCount": 315,
+  "terms": [
+   {
+    "term": "teacher",
+    "share": 0.902,
+    "lift": 31.03
+   },
+   {
+    "term": "classroom",
+    "share": 0.787,
+    "lift": 25.17
+   },
+   {
+    "term": "students",
+    "share": 0.962,
+    "lift": 11.91
+   },
+   {
+    "term": "teaching",
+    "share": 0.81,
+    "lift": 17.77
+   },
+   {
+    "term": "lesson",
+    "share": 0.648,
+    "lift": 27.39
+   },
+   {
+    "term": "teachers",
+    "share": 0.622,
+    "lift": 27.07
+   },
+   {
+    "term": "curriculum",
+    "share": 0.657,
+    "lift": 20.09
+   },
+   {
+    "term": "student",
+    "share": 0.832,
+    "lift": 8.75
+   },
+   {
+    "term": "special education",
+    "share": 0.483,
+    "lift": 40.41
+   },
+   {
+    "term": "learning",
+    "share": 0.829,
+    "lift": 7.28
+   },
+   {
+    "term": "parents",
+    "share": 0.559,
+    "lift": 20.11
+   },
+   {
+    "term": "classroom management",
+    "share": 0.46,
+    "lift": 35.12
+   },
+   {
+    "term": "lesson plans",
+    "share": 0.492,
+    "lift": 25.29
+   },
+   {
+    "term": "instruction",
+    "share": 0.565,
+    "lift": 14.0
+   },
+   {
+    "term": "educational",
+    "share": 0.622,
+    "lift": 10.13
+   },
+   {
+    "term": "instructional",
+    "share": 0.473,
+    "lift": 19.41
+   },
+   {
+    "term": "elementary",
+    "share": 0.416,
+    "lift": 24.88
+   },
+   {
+    "term": "school",
+    "share": 0.895,
+    "lift": 3.5
+   },
+   {
+    "term": "lessons",
+    "share": 0.429,
+    "lift": 17.7
+   },
+   {
+    "term": "academic",
+    "share": 0.511,
+    "lift": 8.68
+   },
+   {
+    "term": "behavior",
+    "share": 0.483,
+    "lift": 9.61
+   },
+   {
+    "term": "children",
+    "share": 0.413,
+    "lift": 11.51
+   },
+   {
+    "term": "special",
+    "share": 0.594,
+    "lift": 4.67
+   },
+   {
+    "term": "education teacher",
+    "share": 0.302,
+    "lift": 29.24
+   },
+   {
+    "term": "differentiated",
+    "share": 0.311,
+    "lift": 23.98
+   },
+   {
+    "term": "progress",
+    "share": 0.578,
+    "lift": 4.14
+   },
+   {
+    "term": "grade",
+    "share": 0.362,
+    "lift": 12.34
+   },
+   {
+    "term": "student progress",
+    "share": 0.298,
+    "lift": 21.45
+   },
+   {
+    "term": "emotional",
+    "share": 0.352,
+    "lift": 11.89
+   },
+   {
+    "term": "taught",
+    "share": 0.368,
+    "lift": 10.52
+   },
+   {
+    "term": "student learning",
+    "share": 0.283,
+    "lift": 22.2
+   },
+   {
+    "term": "schools",
+    "share": 0.365,
+    "lift": 9.95
+   },
+   {
+    "term": "iep",
+    "share": 0.257,
+    "lift": 24.56
+   },
+   {
+    "term": "plans",
+    "share": 0.695,
+    "lift": 2.26
+   },
+   {
+    "term": "activities",
+    "share": 0.695,
+    "lift": 2.21
+   },
+   {
+    "term": "individualized",
+    "share": 0.305,
+    "lift": 12.38
+   },
+   {
+    "term": "lesson planning",
+    "share": 0.251,
+    "lift": 21.99
+   },
+   {
+    "term": "social",
+    "share": 0.502,
+    "lift": 3.69
+   },
+   {
+    "term": "positive",
+    "share": 0.568,
+    "lift": 2.91
+   },
+   {
+    "term": "classrooms",
+    "share": 0.257,
+    "lift": 19.31
+   }
+  ]
+ },
+ "Electrical Engineering": {
+  "cvCount": 330,
+  "terms": [
+   {
+    "term": "electrical",
+    "share": 1.0,
+    "lift": 13.79
+   },
+   {
+    "term": "electrical engineer",
+    "share": 0.482,
+    "lift": 44.76
+   },
+   {
+    "term": "electrical engineering",
+    "share": 0.545,
+    "lift": 27.35
+   },
+   {
+    "term": "electrical systems",
+    "share": 0.521,
+    "lift": 26.02
+   },
+   {
+    "term": "power",
+    "share": 0.761,
+    "lift": 6.84
+   },
+   {
+    "term": "circuit",
+    "share": 0.467,
+    "lift": 22.27
+   },
+   {
+    "term": "wiring",
+    "share": 0.442,
+    "lift": 18.49
+   },
+   {
+    "term": "electrical equipment",
+    "share": 0.345,
+    "lift": 29.96
+   },
+   {
+    "term": "installation",
+    "share": 0.618,
+    "lift": 5.59
+   },
+   {
+    "term": "equipment",
+    "share": 0.785,
+    "lift": 3.25
+   },
+   {
+    "term": "schematics",
+    "share": 0.391,
+    "lift": 16.02
+   },
+   {
+    "term": "circuits",
+    "share": 0.358,
+    "lift": 19.58
+   },
+   {
+    "term": "electric",
+    "share": 0.388,
+    "lift": 14.16
+   },
+   {
+    "term": "engineering",
+    "share": 0.709,
+    "lift": 2.95
+   },
+   {
+    "term": "repair",
+    "share": 0.497,
+    "lift": 5.92
+   },
+   {
+    "term": "systems",
+    "share": 0.891,
+    "lift": 1.92
+   },
+   {
+    "term": "voltage",
+    "share": 0.294,
+    "lift": 22.14
+   },
+   {
+    "term": "drawings",
+    "share": 0.445,
+    "lift": 6.33
+   },
+   {
+    "term": "electrician",
+    "share": 0.273,
+    "lift": 24.28
+   },
+   {
+    "term": "specifications",
+    "share": 0.582,
+    "lift": 3.21
+   },
+   {
+    "term": "engineer",
+    "share": 0.579,
+    "lift": 3.13
+   },
+   {
+    "term": "safety",
+    "share": 0.597,
+    "lift": 2.76
+   },
+   {
+    "term": "components",
+    "share": 0.5,
+    "lift": 3.84
+   },
+   {
+    "term": "lighting",
+    "share": 0.291,
+    "lift": 13.71
+   },
+   {
+    "term": "panels",
+    "share": 0.264,
+    "lift": 18.06
+   },
+   {
+    "term": "maintenance",
+    "share": 0.648,
+    "lift": 2.31
+   },
+   {
+    "term": "electronics",
+    "share": 0.345,
+    "lift": 7.4
+   },
+   {
+    "term": "conduit",
+    "share": 0.236,
+    "lift": 20.96
+   },
+   {
+    "term": "experience electrical",
+    "share": 0.227,
+    "lift": 23.47
+   },
+   {
+    "term": "electrical components",
+    "share": 0.236,
+    "lift": 18.85
+   },
+   {
+    "term": "testing",
+    "share": 0.621,
+    "lift": 2.11
+   },
+   {
+    "term": "electrical wiring",
+    "share": 0.23,
+    "lift": 19.89
+   },
+   {
+    "term": "troubleshooting",
+    "share": 0.491,
+    "lift": 3.09
+   },
+   {
+    "term": "motors",
+    "share": 0.258,
+    "lift": 12.76
+   },
+   {
+    "term": "control",
+    "share": 0.576,
+    "lift": 1.96
+   },
+   {
+    "term": "projects",
+    "share": 0.661,
+    "lift": 1.52
+   },
+   {
+    "term": "engineers",
+    "share": 0.37,
+    "lift": 3.95
+   },
+   {
+    "term": "installations",
+    "share": 0.303,
+    "lift": 5.93
+   },
+   {
+    "term": "blueprints",
+    "share": 0.273,
+    "lift": 7.12
+   },
+   {
+    "term": "fixtures",
+    "share": 0.239,
+    "lift": 9.8
+   }
+  ]
+ },
+ "Finance": {
+  "cvCount": 215,
+  "terms": [
+   {
+    "term": "finance",
+    "share": 0.967,
+    "lift": 9.78
+   },
+   {
+    "term": "financial",
+    "share": 0.916,
+    "lift": 4.0
+   },
+   {
+    "term": "accounting",
+    "share": 0.716,
+    "lift": 5.98
+   },
+   {
+    "term": "reporting",
+    "share": 0.702,
+    "lift": 3.05
+   },
+   {
+    "term": "forecasting",
+    "share": 0.423,
+    "lift": 8.03
+   },
+   {
+    "term": "finance manager",
+    "share": 0.274,
+    "lift": 24.93
+   },
+   {
+    "term": "financial reporting",
+    "share": 0.353,
+    "lift": 11.48
+   },
+   {
+    "term": "financial analysis",
+    "share": 0.34,
+    "lift": 12.21
+   },
+   {
+    "term": "cash",
+    "share": 0.535,
+    "lift": 3.97
+   },
+   {
+    "term": "monthly",
+    "share": 0.572,
+    "lift": 3.45
+   },
+   {
+    "term": "business",
+    "share": 0.879,
+    "lift": 1.61
+   },
+   {
+    "term": "analysis",
+    "share": 0.763,
+    "lift": 1.91
+   },
+   {
+    "term": "financial analyst",
+    "share": 0.27,
+    "lift": 18.67
+   },
+   {
+    "term": "cash flow",
+    "share": 0.307,
+    "lift": 12.18
+   },
+   {
+    "term": "accounts",
+    "share": 0.526,
+    "lift": 3.15
+   },
+   {
+    "term": "revenue",
+    "share": 0.502,
+    "lift": 3.26
+   },
+   {
+    "term": "annual",
+    "share": 0.465,
+    "lift": 3.7
+   },
+   {
+    "term": "reports",
+    "share": 0.66,
+    "lift": 1.79
+   },
+   {
+    "term": "processes",
+    "share": 0.614,
+    "lift": 1.78
+   },
+   {
+    "term": "analyst",
+    "share": 0.409,
+    "lift": 3.54
+   },
+   {
+    "term": "budget",
+    "share": 0.493,
+    "lift": 2.51
+   },
+   {
+    "term": "statements",
+    "share": 0.349,
+    "lift": 4.71
+   },
+   {
+    "term": "cost",
+    "share": 0.47,
+    "lift": 2.61
+   },
+   {
+    "term": "strategic",
+    "share": 0.465,
+    "lift": 2.52
+   },
+   {
+    "term": "financial statements",
+    "share": 0.27,
+    "lift": 7.33
+   },
+   {
+    "term": "financial planning",
+    "share": 0.223,
+    "lift": 11.94
+   },
+   {
+    "term": "variance",
+    "share": 0.223,
+    "lift": 11.62
+   },
+   {
+    "term": "planning",
+    "share": 0.586,
+    "lift": 1.6
+   },
+   {
+    "term": "investment",
+    "share": 0.284,
+    "lift": 6.02
+   },
+   {
+    "term": "budgeting",
+    "share": 0.316,
+    "lift": 4.48
+   },
+   {
+    "term": "corporate",
+    "share": 0.395,
+    "lift": 2.86
+   },
+   {
+    "term": "forecasts",
+    "share": 0.242,
+    "lift": 8.07
+   },
+   {
+    "term": "budgets",
+    "share": 0.344,
+    "lift": 3.6
+   },
+   {
+    "term": "expenses",
+    "share": 0.302,
+    "lift": 4.63
+   },
+   {
+    "term": "financial reports",
+    "share": 0.242,
+    "lift": 7.49
+   },
+   {
+    "term": "financial data",
+    "share": 0.223,
+    "lift": 8.78
+   },
+   {
+    "term": "excel",
+    "share": 0.419,
+    "lift": 2.24
+   },
+   {
+    "term": "executive",
+    "share": 0.34,
+    "lift": 3.24
+   },
+   {
+    "term": "flow",
+    "share": 0.353,
+    "lift": 3.0
+   },
+   {
+    "term": "key",
+    "share": 0.474,
+    "lift": 1.78
+   }
+  ]
+ },
+ "Food and Beverages": {
+  "cvCount": 126,
+  "terms": [
+   {
+    "term": "beverage",
+    "share": 0.944,
+    "lift": 39.16
+   },
+   {
+    "term": "food beverage",
+    "share": 0.889,
+    "lift": 46.24
+   },
+   {
+    "term": "food",
+    "share": 0.984,
+    "lift": 13.28
+   },
+   {
+    "term": "restaurant",
+    "share": 0.603,
+    "lift": 17.31
+   },
+   {
+    "term": "menu",
+    "share": 0.563,
+    "lift": 18.88
+   },
+   {
+    "term": "hospitality",
+    "share": 0.437,
+    "lift": 17.47
+   },
+   {
+    "term": "beverage manager",
+    "share": 0.349,
+    "lift": 35.54
+   },
+   {
+    "term": "food service",
+    "share": 0.389,
+    "lift": 22.65
+   },
+   {
+    "term": "experience food",
+    "share": 0.325,
+    "lift": 33.54
+   },
+   {
+    "term": "guests",
+    "share": 0.46,
+    "lift": 11.12
+   },
+   {
+    "term": "hotel",
+    "share": 0.413,
+    "lift": 13.87
+   },
+   {
+    "term": "dining",
+    "share": 0.357,
+    "lift": 16.93
+   },
+   {
+    "term": "menus",
+    "share": 0.333,
+    "lift": 19.98
+   },
+   {
+    "term": "kitchen",
+    "share": 0.381,
+    "lift": 12.18
+   },
+   {
+    "term": "service",
+    "share": 0.889,
+    "lift": 1.91
+   },
+   {
+    "term": "beverages",
+    "share": 0.31,
+    "lift": 16.62
+   },
+   {
+    "term": "guest",
+    "share": 0.413,
+    "lift": 7.07
+   },
+   {
+    "term": "staff",
+    "share": 0.722,
+    "lift": 2.24
+   },
+   {
+    "term": "restaurants",
+    "share": 0.294,
+    "lift": 16.06
+   },
+   {
+    "term": "wine",
+    "share": 0.254,
+    "lift": 17.93
+   },
+   {
+    "term": "inventory",
+    "share": 0.548,
+    "lift": 2.72
+   },
+   {
+    "term": "manager",
+    "share": 0.683,
+    "lift": 1.86
+   },
+   {
+    "term": "sales",
+    "share": 0.627,
+    "lift": 2.02
+   },
+   {
+    "term": "bar",
+    "share": 0.27,
+    "lift": 9.84
+   },
+   {
+    "term": "fb",
+    "share": 0.198,
+    "lift": 19.19
+   },
+   {
+    "term": "menu items",
+    "share": 0.222,
+    "lift": 13.51
+   },
+   {
+    "term": "catering",
+    "share": 0.222,
+    "lift": 11.38
+   },
+   {
+    "term": "standards",
+    "share": 0.532,
+    "lift": 1.75
+   },
+   {
+    "term": "food beverages",
+    "share": 0.19,
+    "lift": 15.68
+   },
+   {
+    "term": "kitchen staff",
+    "share": 0.198,
+    "lift": 13.57
+   },
+   {
+    "term": "customer service",
+    "share": 0.452,
+    "lift": 1.8
+   },
+   {
+    "term": "guest satisfaction",
+    "share": 0.175,
+    "lift": 12.73
+   },
+   {
+    "term": "satisfaction",
+    "share": 0.421,
+    "lift": 1.96
+   },
+   {
+    "term": "service worker",
+    "share": 0.159,
+    "lift": 16.18
+   },
+   {
+    "term": "dishes",
+    "share": 0.19,
+    "lift": 9.48
+   },
+   {
+    "term": "english",
+    "share": 0.373,
+    "lift": 2.31
+   },
+   {
+    "term": "banquet",
+    "share": 0.159,
+    "lift": 15.39
+   },
+   {
+    "term": "food preparation",
+    "share": 0.175,
+    "lift": 11.09
+   },
+   {
+    "term": "daily",
+    "share": 0.468,
+    "lift": 1.51
+   },
+   {
+    "term": "chef",
+    "share": 0.19,
+    "lift": 8.49
+   }
+  ]
+ },
+ "Health and Fitness": {
+  "cvCount": 240,
+  "terms": [
+   {
+    "term": "fitness",
+    "share": 0.975,
+    "lift": 44.89
+   },
+   {
+    "term": "exercise",
+    "share": 0.775,
+    "lift": 35.6
+   },
+   {
+    "term": "wellness",
+    "share": 0.537,
+    "lift": 25.07
+   },
+   {
+    "term": "nutrition",
+    "share": 0.521,
+    "lift": 27.15
+   },
+   {
+    "term": "health fitness",
+    "share": 0.45,
+    "lift": 43.19
+   },
+   {
+    "term": "health",
+    "share": 0.925,
+    "lift": 5.26
+   },
+   {
+    "term": "personal training",
+    "share": 0.442,
+    "lift": 42.4
+   },
+   {
+    "term": "trainer",
+    "share": 0.546,
+    "lift": 19.91
+   },
+   {
+    "term": "personal trainer",
+    "share": 0.396,
+    "lift": 38.49
+   },
+   {
+    "term": "personal",
+    "share": 0.817,
+    "lift": 4.67
+   },
+   {
+    "term": "participants",
+    "share": 0.421,
+    "lift": 15.62
+   },
+   {
+    "term": "group fitness",
+    "share": 0.333,
+    "lift": 33.6
+   },
+   {
+    "term": "programs",
+    "share": 0.792,
+    "lift": 3.26
+   },
+   {
+    "term": "fitness programs",
+    "share": 0.325,
+    "lift": 32.79
+   },
+   {
+    "term": "classes",
+    "share": 0.521,
+    "lift": 7.18
+   },
+   {
+    "term": "health wellness",
+    "share": 0.325,
+    "lift": 27.04
+   },
+   {
+    "term": "fitness goals",
+    "share": 0.308,
+    "lift": 31.16
+   },
+   {
+    "term": "gym",
+    "share": 0.321,
+    "lift": 26.7
+   },
+   {
+    "term": "group",
+    "share": 0.708,
+    "lift": 3.19
+   },
+   {
+    "term": "assessments",
+    "share": 0.487,
+    "lift": 6.13
+   },
+   {
+    "term": "instructor",
+    "share": 0.358,
+    "lift": 11.69
+   },
+   {
+    "term": "weight",
+    "share": 0.329,
+    "lift": 14.73
+   },
+   {
+    "term": "training",
+    "share": 0.858,
+    "lift": 1.87
+   },
+   {
+    "term": "group exercise",
+    "share": 0.267,
+    "lift": 27.37
+   },
+   {
+    "term": "healthy",
+    "share": 0.342,
+    "lift": 12.26
+   },
+   {
+    "term": "lifestyle",
+    "share": 0.304,
+    "lift": 17.21
+   },
+   {
+    "term": "strength",
+    "share": 0.338,
+    "lift": 11.55
+   },
+   {
+    "term": "coach",
+    "share": 0.358,
+    "lift": 9.72
+   },
+   {
+    "term": "goals",
+    "share": 0.683,
+    "lift": 2.45
+   },
+   {
+    "term": "members",
+    "share": 0.683,
+    "lift": 2.44
+   },
+   {
+    "term": "clients",
+    "share": 0.737,
+    "lift": 2.13
+   },
+   {
+    "term": "physical",
+    "share": 0.483,
+    "lift": 4.62
+   },
+   {
+    "term": "exercises",
+    "share": 0.321,
+    "lift": 11.54
+   },
+   {
+    "term": "program",
+    "share": 0.642,
+    "lift": 2.44
+   },
+   {
+    "term": "individual",
+    "share": 0.533,
+    "lift": 3.35
+   },
+   {
+    "term": "workout",
+    "share": 0.242,
+    "lift": 24.37
+   },
+   {
+    "term": "fitness classes",
+    "share": 0.238,
+    "lift": 24.48
+   },
+   {
+    "term": "certified personal",
+    "share": 0.229,
+    "lift": 21.36
+   },
+   {
+    "term": "equipment",
+    "share": 0.579,
+    "lift": 2.31
+   },
+   {
+    "term": "sports",
+    "share": 0.288,
+    "lift": 9.51
+   }
+  ]
+ },
+ "Human Resources": {
+  "cvCount": 286,
+  "terms": [
+   {
+    "term": "human resources",
+    "share": 0.916,
+    "lift": 20.67
+   },
+   {
+    "term": "hr",
+    "share": 0.906,
+    "lift": 19.08
+   },
+   {
+    "term": "human",
+    "share": 0.962,
+    "lift": 12.24
+   },
+   {
+    "term": "employee relations",
+    "share": 0.58,
+    "lift": 32.47
+   },
+   {
+    "term": "recruitment",
+    "share": 0.713,
+    "lift": 16.18
+   },
+   {
+    "term": "compensation",
+    "share": 0.612,
+    "lift": 25.26
+   },
+   {
+    "term": "employee",
+    "share": 0.962,
+    "lift": 5.17
+   },
+   {
+    "term": "resources",
+    "share": 0.92,
+    "lift": 5.08
+   },
+   {
+    "term": "benefits",
+    "share": 0.678,
+    "lift": 10.5
+   },
+   {
+    "term": "human resource",
+    "share": 0.462,
+    "lift": 18.82
+   },
+   {
+    "term": "employees",
+    "share": 0.846,
+    "lift": 3.93
+   },
+   {
+    "term": "onboarding",
+    "share": 0.524,
+    "lift": 11.56
+   },
+   {
+    "term": "hiring",
+    "share": 0.545,
+    "lift": 9.65
+   },
+   {
+    "term": "employment",
+    "share": 0.629,
+    "lift": 6.75
+   },
+   {
+    "term": "orientation",
+    "share": 0.451,
+    "lift": 14.01
+   },
+   {
+    "term": "relations",
+    "share": 0.671,
+    "lift": 5.13
+   },
+   {
+    "term": "hris",
+    "share": 0.346,
+    "lift": 30.61
+   },
+   {
+    "term": "recruiting",
+    "share": 0.441,
+    "lift": 13.33
+   },
+   {
+    "term": "candidates",
+    "share": 0.399,
+    "lift": 15.89
+   },
+   {
+    "term": "payroll",
+    "share": 0.535,
+    "lift": 6.98
+   },
+   {
+    "term": "policies",
+    "share": 0.748,
+    "lift": 3.28
+   },
+   {
+    "term": "talent",
+    "share": 0.458,
+    "lift": 9.52
+   },
+   {
+    "term": "hr policies",
+    "share": 0.308,
+    "lift": 27.3
+   },
+   {
+    "term": "performance management",
+    "share": 0.343,
+    "lift": 13.26
+   },
+   {
+    "term": "compensation benefits",
+    "share": 0.273,
+    "lift": 23.85
+   },
+   {
+    "term": "training",
+    "share": 0.832,
+    "lift": 1.82
+   },
+   {
+    "term": "job",
+    "share": 0.598,
+    "lift": 3.18
+   },
+   {
+    "term": "resource",
+    "share": 0.514,
+    "lift": 4.22
+   },
+   {
+    "term": "generalist",
+    "share": 0.266,
+    "lift": 22.84
+   },
+   {
+    "term": "organizational",
+    "share": 0.598,
+    "lift": 3.09
+   },
+   {
+    "term": "programs",
+    "share": 0.647,
+    "lift": 2.65
+   },
+   {
+    "term": "hire",
+    "share": 0.336,
+    "lift": 10.97
+   },
+   {
+    "term": "resources manager",
+    "share": 0.255,
+    "lift": 24.39
+   },
+   {
+    "term": "new hire",
+    "share": 0.29,
+    "lift": 15.4
+   },
+   {
+    "term": "staff",
+    "share": 0.696,
+    "lift": 2.2
+   },
+   {
+    "term": "hires",
+    "share": 0.336,
+    "lift": 10.0
+   },
+   {
+    "term": "administration",
+    "share": 0.615,
+    "lift": 2.68
+   },
+   {
+    "term": "interviews",
+    "share": 0.381,
+    "lift": 7.19
+   },
+   {
+    "term": "compliance",
+    "share": 0.608,
+    "lift": 2.61
+   },
+   {
+    "term": "personnel",
+    "share": 0.528,
+    "lift": 3.28
+   }
+  ]
+ },
+ "Information Technology": {
+  "cvCount": 209,
+  "terms": [
+   {
+    "term": "information technology",
+    "share": 0.919,
+    "lift": 15.88
+   },
+   {
+    "term": "hardware",
+    "share": 0.699,
+    "lift": 8.57
+   },
+   {
+    "term": "network",
+    "share": 0.809,
+    "lift": 5.98
+   },
+   {
+    "term": "technology",
+    "share": 0.957,
+    "lift": 3.33
+   },
+   {
+    "term": "hardware software",
+    "share": 0.474,
+    "lift": 12.51
+   },
+   {
+    "term": "security",
+    "share": 0.756,
+    "lift": 3.53
+   },
+   {
+    "term": "information",
+    "share": 0.933,
+    "lift": 2.23
+   },
+   {
+    "term": "software",
+    "share": 0.885,
+    "lift": 2.33
+   },
+   {
+    "term": "technical",
+    "share": 0.861,
+    "lift": 2.25
+   },
+   {
+    "term": "computer",
+    "share": 0.732,
+    "lift": 2.61
+   },
+   {
+    "term": "infrastructure",
+    "share": 0.536,
+    "lift": 4.75
+   },
+   {
+    "term": "support",
+    "share": 0.852,
+    "lift": 1.81
+   },
+   {
+    "term": "desk",
+    "share": 0.373,
+    "lift": 8.61
+   },
+   {
+    "term": "technology specialist",
+    "share": 0.263,
+    "lift": 22.66
+   },
+   {
+    "term": "systems",
+    "share": 0.813,
+    "lift": 1.73
+   },
+   {
+    "term": "troubleshooting",
+    "share": 0.541,
+    "lift": 3.33
+   },
+   {
+    "term": "users",
+    "share": 0.493,
+    "lift": 3.51
+   },
+   {
+    "term": "technical support",
+    "share": 0.364,
+    "lift": 6.56
+   },
+   {
+    "term": "experience information",
+    "share": 0.244,
+    "lift": 19.18
+   },
+   {
+    "term": "windows",
+    "share": 0.469,
+    "lift": 3.73
+   },
+   {
+    "term": "help desk",
+    "share": 0.268,
+    "lift": 13.85
+   },
+   {
+    "term": "desktop",
+    "share": 0.321,
+    "lift": 8.07
+   },
+   {
+    "term": "software hardware",
+    "share": 0.258,
+    "lift": 12.44
+   },
+   {
+    "term": "servers",
+    "share": 0.407,
+    "lift": 4.03
+   },
+   {
+    "term": "server",
+    "share": 0.483,
+    "lift": 2.88
+   },
+   {
+    "term": "microsoft",
+    "share": 0.565,
+    "lift": 2.14
+   },
+   {
+    "term": "information systems",
+    "share": 0.311,
+    "lift": 6.92
+   },
+   {
+    "term": "issues",
+    "share": 0.67,
+    "lift": 1.6
+   },
+   {
+    "term": "specialist",
+    "share": 0.455,
+    "lift": 3.06
+   },
+   {
+    "term": "upgrades",
+    "share": 0.316,
+    "lift": 5.43
+   },
+   {
+    "term": "maintenance",
+    "share": 0.531,
+    "lift": 1.85
+   },
+   {
+    "term": "active directory",
+    "share": 0.225,
+    "lift": 9.63
+   },
+   {
+    "term": "networking",
+    "share": 0.316,
+    "lift": 4.29
+   },
+   {
+    "term": "problems",
+    "share": 0.488,
+    "lift": 1.94
+   },
+   {
+    "term": "technology manager",
+    "share": 0.177,
+    "lift": 18.12
+   },
+   {
+    "term": "staff",
+    "share": 0.531,
+    "lift": 1.65
+   },
+   {
+    "term": "comptia",
+    "share": 0.196,
+    "lift": 12.03
+   },
+   {
+    "term": "help",
+    "share": 0.416,
+    "lift": 2.3
+   },
+   {
+    "term": "directory",
+    "share": 0.23,
+    "lift": 7.68
+   },
+   {
+    "term": "computers",
+    "share": 0.244,
+    "lift": 6.62
+   }
+  ]
+ },
+ "Java Developer": {
+  "cvCount": 291,
+  "terms": [
+   {
+    "term": "java developer",
+    "share": 0.866,
+    "lift": 73.88
+   },
+   {
+    "term": "java",
+    "share": 0.979,
+    "lift": 12.02
+   },
+   {
+    "term": "spring",
+    "share": 0.749,
+    "lift": 21.29
+   },
+   {
+    "term": "hibernate",
+    "share": 0.595,
+    "lift": 44.44
+   },
+   {
+    "term": "jsp",
+    "share": 0.581,
+    "lift": 35.69
+   },
+   {
+    "term": "developer",
+    "share": 0.986,
+    "lift": 6.51
+   },
+   {
+    "term": "j2ee",
+    "share": 0.529,
+    "lift": 30.95
+   },
+   {
+    "term": "junit",
+    "share": 0.515,
+    "lift": 33.29
+   },
+   {
+    "term": "jdbc",
+    "share": 0.464,
+    "lift": 32.25
+   },
+   {
+    "term": "spring mvc",
+    "share": 0.443,
+    "lift": 35.92
+   },
+   {
+    "term": "using spring",
+    "share": 0.43,
+    "lift": 37.77
+   },
+   {
+    "term": "restful",
+    "share": 0.515,
+    "lift": 17.99
+   },
+   {
+    "term": "eclipse",
+    "share": 0.471,
+    "lift": 23.47
+   },
+   {
+    "term": "code",
+    "share": 0.811,
+    "lift": 5.21
+   },
+   {
+    "term": "maven",
+    "share": 0.491,
+    "lift": 18.78
+   },
+   {
+    "term": "web",
+    "share": 0.852,
+    "lift": 4.56
+   },
+   {
+    "term": "mvc",
+    "share": 0.546,
+    "lift": 13.42
+   },
+   {
+    "term": "javascript",
+    "share": 0.649,
+    "lift": 8.34
+   },
+   {
+    "term": "web services",
+    "share": 0.581,
+    "lift": 11.14
+   },
+   {
+    "term": "struts",
+    "share": 0.409,
+    "lift": 32.08
+   },
+   {
+    "term": "application",
+    "share": 0.893,
+    "lift": 3.73
+   },
+   {
+    "term": "xml",
+    "share": 0.57,
+    "lift": 10.35
+   },
+   {
+    "term": "tomcat",
+    "share": 0.457,
+    "lift": 19.48
+   },
+   {
+    "term": "servlets",
+    "share": 0.399,
+    "lift": 30.78
+   },
+   {
+    "term": "spring boot",
+    "share": 0.381,
+    "lift": 34.28
+   },
+   {
+    "term": "framework",
+    "share": 0.639,
+    "lift": 7.36
+   },
+   {
+    "term": "javaj2ee",
+    "share": 0.392,
+    "lift": 29.77
+   },
+   {
+    "term": "boot",
+    "share": 0.402,
+    "lift": 24.73
+   },
+   {
+    "term": "html",
+    "share": 0.608,
+    "lift": 7.37
+   },
+   {
+    "term": "oracle",
+    "share": 0.653,
+    "lift": 6.07
+   },
+   {
+    "term": "rest",
+    "share": 0.485,
+    "lift": 12.81
+   },
+   {
+    "term": "soap",
+    "share": 0.45,
+    "lift": 15.75
+   },
+   {
+    "term": "apache",
+    "share": 0.457,
+    "lift": 14.67
+   },
+   {
+    "term": "applications",
+    "share": 0.838,
+    "lift": 3.37
+   },
+   {
+    "term": "spring framework",
+    "share": 0.351,
+    "lift": 30.98
+   },
+   {
+    "term": "css",
+    "share": 0.54,
+    "lift": 8.2
+   },
+   {
+    "term": "design patterns",
+    "share": 0.405,
+    "lift": 17.99
+   },
+   {
+    "term": "jms",
+    "share": 0.357,
+    "lift": 27.01
+   },
+   {
+    "term": "agile",
+    "share": 0.629,
+    "lift": 5.4
+   },
+   {
+    "term": "ajax",
+    "share": 0.447,
+    "lift": 12.54
+   }
+  ]
+ },
+ "Management": {
+  "cvCount": 59,
+  "terms": [
+   {
+    "term": "manager",
+    "share": 0.797,
+    "lift": 2.15
+   },
+   {
+    "term": "employees",
+    "share": 0.542,
+    "lift": 2.35
+   },
+   {
+    "term": "planning",
+    "share": 0.627,
+    "lift": 1.7
+   },
+   {
+    "term": "compliance",
+    "share": 0.525,
+    "lift": 2.17
+   },
+   {
+    "term": "managed",
+    "share": 0.627,
+    "lift": 1.59
+   },
+   {
+    "term": "staff",
+    "share": 0.576,
+    "lift": 1.77
+   },
+   {
+    "term": "operations",
+    "share": 0.61,
+    "lift": 1.59
+   },
+   {
+    "term": "policies",
+    "share": 0.508,
+    "lift": 2.11
+   },
+   {
+    "term": "time",
+    "share": 0.61,
+    "lift": 1.56
+   },
+   {
+    "term": "monthly",
+    "share": 0.441,
+    "lift": 2.55
+   },
+   {
+    "term": "organizational",
+    "share": 0.458,
+    "lift": 2.25
+   },
+   {
+    "term": "costs",
+    "share": 0.407,
+    "lift": 2.76
+   },
+   {
+    "term": "relationships",
+    "share": 0.475,
+    "lift": 1.92
+   },
+   {
+    "term": "office",
+    "share": 0.508,
+    "lift": 1.68
+   },
+   {
+    "term": "monitored",
+    "share": 0.441,
+    "lift": 2.07
+   },
+   {
+    "term": "property management",
+    "share": 0.186,
+    "lift": 13.0
+   },
+   {
+    "term": "maintain",
+    "share": 0.508,
+    "lift": 1.63
+   },
+   {
+    "term": "managers",
+    "share": 0.39,
+    "lift": 2.42
+   },
+   {
+    "term": "property",
+    "share": 0.271,
+    "lift": 4.83
+   },
+   {
+    "term": "units",
+    "share": 0.271,
+    "lift": 4.61
+   },
+   {
+    "term": "regulations",
+    "share": 0.373,
+    "lift": 2.5
+   },
+   {
+    "term": "vendors",
+    "share": 0.356,
+    "lift": 2.66
+   },
+   {
+    "term": "develop",
+    "share": 0.492,
+    "lift": 1.53
+   },
+   {
+    "term": "improvement",
+    "share": 0.424,
+    "lift": 1.89
+   },
+   {
+    "term": "documentation",
+    "share": 0.441,
+    "lift": 1.77
+   },
+   {
+    "term": "time management",
+    "share": 0.339,
+    "lift": 2.75
+   },
+   {
+    "term": "internal",
+    "share": 0.424,
+    "lift": 1.85
+   },
+   {
+    "term": "excel",
+    "share": 0.39,
+    "lift": 2.05
+   },
+   {
+    "term": "effective",
+    "share": 0.441,
+    "lift": 1.65
+   },
+   {
+    "term": "leadership",
+    "share": 0.458,
+    "lift": 1.55
+   },
+   {
+    "term": "resources",
+    "share": 0.39,
+    "lift": 1.96
+   },
+   {
+    "term": "supplies",
+    "share": 0.305,
+    "lift": 2.99
+   },
+   {
+    "term": "administrative",
+    "share": 0.322,
+    "lift": 2.71
+   },
+   {
+    "term": "increase",
+    "share": 0.407,
+    "lift": 1.81
+   },
+   {
+    "term": "budget",
+    "share": 0.39,
+    "lift": 1.94
+   },
+   {
+    "term": "accordance",
+    "share": 0.271,
+    "lift": 3.54
+   },
+   {
+    "term": "document",
+    "share": 0.322,
+    "lift": 2.55
+   },
+   {
+    "term": "ensuring",
+    "share": 0.339,
+    "lift": 2.3
+   },
+   {
+    "term": "practices",
+    "share": 0.407,
+    "lift": 1.68
+   },
+   {
+    "term": "plan",
+    "share": 0.39,
+    "lift": 1.77
+   }
+  ]
+ },
+ "Mechanical Engineer": {
+  "cvCount": 316,
+  "terms": [
+   {
+    "term": "mechanical engineer",
+    "share": 0.816,
+    "lift": 80.02
+   },
+   {
+    "term": "mechanical",
+    "share": 1.0,
+    "lift": 17.4
+   },
+   {
+    "term": "mechanical engineering",
+    "share": 0.734,
+    "lift": 50.6
+   },
+   {
+    "term": "engineer",
+    "share": 0.946,
+    "lift": 5.43
+   },
+   {
+    "term": "engineering",
+    "share": 0.972,
+    "lift": 4.16
+   },
+   {
+    "term": "solidworks",
+    "share": 0.443,
+    "lift": 34.1
+   },
+   {
+    "term": "manufacturing",
+    "share": 0.579,
+    "lift": 8.92
+   },
+   {
+    "term": "cad",
+    "share": 0.44,
+    "lift": 13.28
+   },
+   {
+    "term": "3d",
+    "share": 0.459,
+    "lift": 11.69
+   },
+   {
+    "term": "science mechanical",
+    "share": 0.332,
+    "lift": 28.59
+   },
+   {
+    "term": "mechanical design",
+    "share": 0.31,
+    "lift": 30.99
+   },
+   {
+    "term": "drawings",
+    "share": 0.506,
+    "lift": 7.33
+   },
+   {
+    "term": "design",
+    "share": 0.911,
+    "lift": 2.11
+   },
+   {
+    "term": "assembly",
+    "share": 0.37,
+    "lift": 11.49
+   },
+   {
+    "term": "autocad",
+    "share": 0.405,
+    "lift": 8.42
+   },
+   {
+    "term": "engineers",
+    "share": 0.481,
+    "lift": 5.29
+   },
+   {
+    "term": "equipment",
+    "share": 0.633,
+    "lift": 2.57
+   },
+   {
+    "term": "project",
+    "share": 0.782,
+    "lift": 1.58
+   },
+   {
+    "term": "product",
+    "share": 0.646,
+    "lift": 2.05
+   },
+   {
+    "term": "components",
+    "share": 0.472,
+    "lift": 3.58
+   },
+   {
+    "term": "experience mechanical",
+    "share": 0.225,
+    "lift": 22.25
+   },
+   {
+    "term": "technical",
+    "share": 0.668,
+    "lift": 1.74
+   },
+   {
+    "term": "design engineer",
+    "share": 0.225,
+    "lift": 17.81
+   },
+   {
+    "term": "systems",
+    "share": 0.709,
+    "lift": 1.51
+   },
+   {
+    "term": "fabrication",
+    "share": 0.241,
+    "lift": 13.76
+   },
+   {
+    "term": "projects",
+    "share": 0.655,
+    "lift": 1.51
+   },
+   {
+    "term": "product development",
+    "share": 0.288,
+    "lift": 6.47
+   },
+   {
+    "term": "analysis",
+    "share": 0.617,
+    "lift": 1.55
+   },
+   {
+    "term": "specifications",
+    "share": 0.449,
+    "lift": 2.42
+   },
+   {
+    "term": "metal",
+    "share": 0.228,
+    "lift": 10.33
+   },
+   {
+    "term": "machine",
+    "share": 0.32,
+    "lift": 4.5
+   },
+   {
+    "term": "designed",
+    "share": 0.497,
+    "lift": 1.99
+   },
+   {
+    "term": "engineering design",
+    "share": 0.209,
+    "lift": 12.39
+   },
+   {
+    "term": "production",
+    "share": 0.497,
+    "lift": 1.96
+   },
+   {
+    "term": "matlab",
+    "share": 0.222,
+    "lift": 10.35
+   },
+   {
+    "term": "testing",
+    "share": 0.525,
+    "lift": 1.76
+   },
+   {
+    "term": "designs",
+    "share": 0.367,
+    "lift": 3.24
+   },
+   {
+    "term": "mechanical systems",
+    "share": 0.19,
+    "lift": 14.8
+   },
+   {
+    "term": "fea",
+    "share": 0.177,
+    "lift": 17.75
+   },
+   {
+    "term": "parts",
+    "share": 0.307,
+    "lift": 4.12
+   }
+  ]
+ },
+ "Network Security Engineer": {
+  "cvCount": 291,
+  "terms": [
+   {
+    "term": "network security",
+    "share": 0.66,
+    "lift": 32.02
+   },
+   {
+    "term": "firewalls",
+    "share": 0.629,
+    "lift": 36.9
+   },
+   {
+    "term": "network engineer",
+    "share": 0.57,
+    "lift": 52.33
+   },
+   {
+    "term": "cisco",
+    "share": 0.66,
+    "lift": 27.68
+   },
+   {
+    "term": "network",
+    "share": 0.979,
+    "lift": 7.89
+   },
+   {
+    "term": "routers",
+    "share": 0.584,
+    "lift": 32.47
+   },
+   {
+    "term": "switches",
+    "share": 0.557,
+    "lift": 25.0
+   },
+   {
+    "term": "networks",
+    "share": 0.66,
+    "lift": 13.47
+   },
+   {
+    "term": "engineer",
+    "share": 0.938,
+    "lift": 5.31
+   },
+   {
+    "term": "firewall",
+    "share": 0.488,
+    "lift": 28.94
+   },
+   {
+    "term": "security engineer",
+    "share": 0.416,
+    "lift": 41.67
+   },
+   {
+    "term": "security",
+    "share": 0.9,
+    "lift": 4.39
+   },
+   {
+    "term": "lan",
+    "share": 0.433,
+    "lift": 24.95
+   },
+   {
+    "term": "vpn",
+    "share": 0.419,
+    "lift": 27.38
+   },
+   {
+    "term": "infrastructure",
+    "share": 0.687,
+    "lift": 6.57
+   },
+   {
+    "term": "wan",
+    "share": 0.402,
+    "lift": 26.47
+   },
+   {
+    "term": "networking",
+    "share": 0.577,
+    "lift": 8.97
+   },
+   {
+    "term": "wireless",
+    "share": 0.436,
+    "lift": 17.07
+   },
+   {
+    "term": "ip",
+    "share": 0.388,
+    "lift": 22.17
+   },
+   {
+    "term": "hardware",
+    "share": 0.56,
+    "lift": 6.99
+   },
+   {
+    "term": "access",
+    "share": 0.67,
+    "lift": 4.6
+   },
+   {
+    "term": "devices",
+    "share": 0.526,
+    "lift": 7.88
+   },
+   {
+    "term": "switching",
+    "share": 0.351,
+    "lift": 24.35
+   },
+   {
+    "term": "routers switches",
+    "share": 0.323,
+    "lift": 29.44
+   },
+   {
+    "term": "troubleshooting",
+    "share": 0.663,
+    "lift": 4.25
+   },
+   {
+    "term": "ospf",
+    "share": 0.313,
+    "lift": 30.6
+   },
+   {
+    "term": "routing",
+    "share": 0.412,
+    "lift": 11.07
+   },
+   {
+    "term": "network infrastructure",
+    "share": 0.33,
+    "lift": 20.81
+   },
+   {
+    "term": "tcpip",
+    "share": 0.337,
+    "lift": 19.07
+   },
+   {
+    "term": "configured",
+    "share": 0.485,
+    "lift": 6.74
+   },
+   {
+    "term": "servers",
+    "share": 0.519,
+    "lift": 5.46
+   },
+   {
+    "term": "configuration",
+    "share": 0.515,
+    "lift": 5.31
+   },
+   {
+    "term": "dns",
+    "share": 0.326,
+    "lift": 17.26
+   },
+   {
+    "term": "asa",
+    "share": 0.282,
+    "lift": 25.31
+   },
+   {
+    "term": "ccna",
+    "share": 0.285,
+    "lift": 22.24
+   },
+   {
+    "term": "systems",
+    "share": 0.856,
+    "lift": 1.84
+   },
+   {
+    "term": "connectivity",
+    "share": 0.337,
+    "lift": 12.73
+   },
+   {
+    "term": "juniper",
+    "share": 0.268,
+    "lift": 24.58
+   },
+   {
+    "term": "bgp",
+    "share": 0.261,
+    "lift": 25.98
+   },
+   {
+    "term": "installation",
+    "share": 0.509,
+    "lift": 4.4
+   }
+  ]
+ },
+ "Operations Manager": {
+  "cvCount": 270,
+  "terms": [
+   {
+    "term": "operations manager",
+    "share": 0.981,
+    "lift": 52.07
+   },
+   {
+    "term": "manager",
+    "share": 1.0,
+    "lift": 2.81
+   },
+   {
+    "term": "operations",
+    "share": 0.996,
+    "lift": 2.7
+   },
+   {
+    "term": "staff",
+    "share": 0.781,
+    "lift": 2.48
+   },
+   {
+    "term": "operations management",
+    "share": 0.374,
+    "lift": 11.84
+   },
+   {
+    "term": "employees",
+    "share": 0.678,
+    "lift": 3.07
+   },
+   {
+    "term": "inventory",
+    "share": 0.641,
+    "lift": 3.31
+   },
+   {
+    "term": "employee",
+    "share": 0.641,
+    "lift": 3.28
+   },
+   {
+    "term": "operational",
+    "share": 0.648,
+    "lift": 3.15
+   },
+   {
+    "term": "logistics",
+    "share": 0.426,
+    "lift": 7.55
+   },
+   {
+    "term": "productivity",
+    "share": 0.556,
+    "lift": 3.41
+   },
+   {
+    "term": "training",
+    "share": 0.807,
+    "lift": 1.76
+   },
+   {
+    "term": "business",
+    "share": 0.856,
+    "lift": 1.57
+   },
+   {
+    "term": "company",
+    "share": 0.785,
+    "lift": 1.76
+   },
+   {
+    "term": "experience operations",
+    "share": 0.248,
+    "lift": 21.98
+   },
+   {
+    "term": "customer",
+    "share": 0.793,
+    "lift": 1.65
+   },
+   {
+    "term": "leadership",
+    "share": 0.652,
+    "lift": 2.26
+   },
+   {
+    "term": "performance",
+    "share": 0.741,
+    "lift": 1.68
+   },
+   {
+    "term": "profit",
+    "share": 0.363,
+    "lift": 6.38
+   },
+   {
+    "term": "profitability",
+    "share": 0.359,
+    "lift": 6.33
+   },
+   {
+    "term": "customer service",
+    "share": 0.585,
+    "lift": 2.38
+   },
+   {
+    "term": "effective",
+    "share": 0.593,
+    "lift": 2.27
+   },
+   {
+    "term": "strategies",
+    "share": 0.589,
+    "lift": 2.25
+   },
+   {
+    "term": "safety",
+    "share": 0.552,
+    "lift": 2.52
+   },
+   {
+    "term": "service",
+    "share": 0.726,
+    "lift": 1.57
+   },
+   {
+    "term": "quality",
+    "share": 0.67,
+    "lift": 1.75
+   },
+   {
+    "term": "managed",
+    "share": 0.67,
+    "lift": 1.73
+   },
+   {
+    "term": "policies",
+    "share": 0.544,
+    "lift": 2.33
+   },
+   {
+    "term": "daytoday",
+    "share": 0.352,
+    "lift": 5.39
+   },
+   {
+    "term": "trained",
+    "share": 0.5,
+    "lift": 2.66
+   },
+   {
+    "term": "sales",
+    "share": 0.585,
+    "lift": 1.91
+   },
+   {
+    "term": "procedures",
+    "share": 0.656,
+    "lift": 1.59
+   },
+   {
+    "term": "daily",
+    "share": 0.581,
+    "lift": 1.9
+   },
+   {
+    "term": "planning",
+    "share": 0.615,
+    "lift": 1.69
+   },
+   {
+    "term": "procedures implementation",
+    "share": 0.2,
+    "lift": 18.75
+   },
+   {
+    "term": "daytoday operations",
+    "share": 0.237,
+    "lift": 11.29
+   },
+   {
+    "term": "improve",
+    "share": 0.526,
+    "lift": 2.09
+   },
+   {
+    "term": "cost",
+    "share": 0.459,
+    "lift": 2.58
+   },
+   {
+    "term": "costs",
+    "share": 0.422,
+    "lift": 2.99
+   },
+   {
+    "term": "processes",
+    "share": 0.585,
+    "lift": 1.7
+   }
+  ]
+ },
+ "PMO": {
+  "cvCount": 207,
+  "terms": [
+   {
+    "term": "pmo",
+    "share": 0.976,
+    "lift": 79.63
+   },
+   {
+    "term": "project management",
+    "share": 0.913,
+    "lift": 4.92
+   },
+   {
+    "term": "project",
+    "share": 0.99,
+    "lift": 2.0
+   },
+   {
+    "term": "project manager",
+    "share": 0.498,
+    "lift": 7.8
+   },
+   {
+    "term": "pmp",
+    "share": 0.357,
+    "lift": 18.22
+   },
+   {
+    "term": "change",
+    "share": 0.614,
+    "lift": 4.17
+   },
+   {
+    "term": "projects",
+    "share": 0.894,
+    "lift": 2.06
+   },
+   {
+    "term": "program",
+    "share": 0.744,
+    "lift": 2.83
+   },
+   {
+    "term": "management office",
+    "share": 0.309,
+    "lift": 23.52
+   },
+   {
+    "term": "project managers",
+    "share": 0.382,
+    "lift": 11.12
+   },
+   {
+    "term": "governance",
+    "share": 0.357,
+    "lift": 13.14
+   },
+   {
+    "term": "manager",
+    "share": 0.807,
+    "lift": 2.22
+   },
+   {
+    "term": "resource",
+    "share": 0.556,
+    "lift": 4.47
+   },
+   {
+    "term": "teams",
+    "share": 0.744,
+    "lift": 2.44
+   },
+   {
+    "term": "budget",
+    "share": 0.628,
+    "lift": 3.23
+   },
+   {
+    "term": "change management",
+    "share": 0.406,
+    "lift": 8.24
+   },
+   {
+    "term": "program management",
+    "share": 0.329,
+    "lift": 14.52
+   },
+   {
+    "term": "stakeholders",
+    "share": 0.527,
+    "lift": 4.41
+   },
+   {
+    "term": "process",
+    "share": 0.816,
+    "lift": 1.96
+   },
+   {
+    "term": "manager pmo",
+    "share": 0.261,
+    "lift": 27.09
+   },
+   {
+    "term": "risk",
+    "share": 0.531,
+    "lift": 4.13
+   },
+   {
+    "term": "risks",
+    "share": 0.435,
+    "lift": 6.36
+   },
+   {
+    "term": "methodologies",
+    "share": 0.469,
+    "lift": 5.09
+   },
+   {
+    "term": "business",
+    "share": 0.879,
+    "lift": 1.61
+   },
+   {
+    "term": "delivery",
+    "share": 0.599,
+    "lift": 3.04
+   },
+   {
+    "term": "scope",
+    "share": 0.435,
+    "lift": 5.73
+   },
+   {
+    "term": "strategic",
+    "share": 0.58,
+    "lift": 3.17
+   },
+   {
+    "term": "status",
+    "share": 0.502,
+    "lift": 4.12
+   },
+   {
+    "term": "portfolio",
+    "share": 0.401,
+    "lift": 6.53
+   },
+   {
+    "term": "deliverables",
+    "share": 0.411,
+    "lift": 6.09
+   },
+   {
+    "term": "managers",
+    "share": 0.531,
+    "lift": 3.43
+   },
+   {
+    "term": "stakeholder",
+    "share": 0.324,
+    "lift": 10.2
+   },
+   {
+    "term": "project plans",
+    "share": 0.319,
+    "lift": 9.85
+   },
+   {
+    "term": "planning",
+    "share": 0.705,
+    "lift": 1.94
+   },
+   {
+    "term": "resources",
+    "share": 0.551,
+    "lift": 2.84
+   },
+   {
+    "term": "processes",
+    "share": 0.676,
+    "lift": 1.96
+   },
+   {
+    "term": "execution",
+    "share": 0.464,
+    "lift": 3.86
+   },
+   {
+    "term": "executive",
+    "share": 0.44,
+    "lift": 4.25
+   },
+   {
+    "term": "reporting",
+    "share": 0.57,
+    "lift": 2.45
+   },
+   {
+    "term": "implementation",
+    "share": 0.594,
+    "lift": 2.2
+   }
+  ]
+ },
+ "Public Relations": {
+  "cvCount": 268,
+  "terms": [
+   {
+    "term": "public relations",
+    "share": 0.937,
+    "lift": 37.33
+   },
+   {
+    "term": "press",
+    "share": 0.698,
+    "lift": 34.24
+   },
+   {
+    "term": "relations",
+    "share": 0.985,
+    "lift": 7.98
+   },
+   {
+    "term": "public",
+    "share": 0.981,
+    "lift": 7.19
+   },
+   {
+    "term": "media",
+    "share": 0.896,
+    "lift": 8.31
+   },
+   {
+    "term": "press releases",
+    "share": 0.519,
+    "lift": 43.03
+   },
+   {
+    "term": "social media",
+    "share": 0.713,
+    "lift": 9.98
+   },
+   {
+    "term": "media relations",
+    "share": 0.463,
+    "lift": 38.47
+   },
+   {
+    "term": "communications",
+    "share": 0.806,
+    "lift": 6.12
+   },
+   {
+    "term": "pr",
+    "share": 0.481,
+    "lift": 25.37
+   },
+   {
+    "term": "releases",
+    "share": 0.59,
+    "lift": 12.93
+   },
+   {
+    "term": "social",
+    "share": 0.769,
+    "lift": 5.87
+   },
+   {
+    "term": "events",
+    "share": 0.731,
+    "lift": 5.45
+   },
+   {
+    "term": "marketing",
+    "share": 0.772,
+    "lift": 4.0
+   },
+   {
+    "term": "event",
+    "share": 0.53,
+    "lift": 7.78
+   },
+   {
+    "term": "campaigns",
+    "share": 0.478,
+    "lift": 8.51
+   },
+   {
+    "term": "brand",
+    "share": 0.534,
+    "lift": 6.44
+   },
+   {
+    "term": "news",
+    "share": 0.377,
+    "lift": 14.94
+   },
+   {
+    "term": "content",
+    "share": 0.507,
+    "lift": 4.56
+   },
+   {
+    "term": "crisis",
+    "share": 0.325,
+    "lift": 10.79
+   },
+   {
+    "term": "relationships",
+    "share": 0.623,
+    "lift": 2.61
+   },
+   {
+    "term": "community",
+    "share": 0.552,
+    "lift": 3.25
+   },
+   {
+    "term": "advertising",
+    "share": 0.366,
+    "lift": 7.33
+   },
+   {
+    "term": "experience public",
+    "share": 0.243,
+    "lift": 22.77
+   },
+   {
+    "term": "strategic",
+    "share": 0.511,
+    "lift": 2.81
+   },
+   {
+    "term": "coverage",
+    "share": 0.362,
+    "lift": 5.59
+   },
+   {
+    "term": "communication",
+    "share": 0.713,
+    "lift": 1.52
+   },
+   {
+    "term": "awareness",
+    "share": 0.351,
+    "lift": 4.6
+   },
+   {
+    "term": "campaign",
+    "share": 0.287,
+    "lift": 7.08
+   },
+   {
+    "term": "strategy",
+    "share": 0.429,
+    "lift": 3.03
+   },
+   {
+    "term": "creative",
+    "share": 0.425,
+    "lift": 3.08
+   },
+   {
+    "term": "outlets",
+    "share": 0.22,
+    "lift": 13.92
+   },
+   {
+    "term": "media outlets",
+    "share": 0.201,
+    "lift": 18.01
+   },
+   {
+    "term": "print",
+    "share": 0.291,
+    "lift": 6.54
+   },
+   {
+    "term": "writing",
+    "share": 0.429,
+    "lift": 2.91
+   },
+   {
+    "term": "promotional",
+    "share": 0.302,
+    "lift": 5.82
+   },
+   {
+    "term": "event planning",
+    "share": 0.22,
+    "lift": 12.52
+   },
+   {
+    "term": "strategies",
+    "share": 0.522,
+    "lift": 1.98
+   },
+   {
+    "term": "managed",
+    "share": 0.604,
+    "lift": 1.56
+   },
+   {
+    "term": "materials",
+    "share": 0.478,
+    "lift": 2.26
+   }
+  ]
+ },
+ "Python Developer": {
+  "cvCount": 141,
+  "terms": [
+   {
+    "term": "python developer",
+    "share": 0.879,
+    "lift": 86.17
+   },
+   {
+    "term": "django",
+    "share": 0.667,
+    "lift": 55.21
+   },
+   {
+    "term": "python",
+    "share": 0.993,
+    "lift": 12.75
+   },
+   {
+    "term": "developer",
+    "share": 1.0,
+    "lift": 6.07
+   },
+   {
+    "term": "using python",
+    "share": 0.504,
+    "lift": 27.15
+   },
+   {
+    "term": "flask",
+    "share": 0.397,
+    "lift": 35.39
+   },
+   {
+    "term": "web",
+    "share": 0.851,
+    "lift": 4.3
+   },
+   {
+    "term": "javascript",
+    "share": 0.638,
+    "lift": 7.31
+   },
+   {
+    "term": "mysql",
+    "share": 0.567,
+    "lift": 8.97
+   },
+   {
+    "term": "python django",
+    "share": 0.362,
+    "lift": 34.23
+   },
+   {
+    "term": "database",
+    "share": 0.801,
+    "lift": 3.62
+   },
+   {
+    "term": "code",
+    "share": 0.709,
+    "lift": 4.23
+   },
+   {
+    "term": "pandas",
+    "share": 0.355,
+    "lift": 25.7
+   },
+   {
+    "term": "apis",
+    "share": 0.454,
+    "lift": 11.27
+   },
+   {
+    "term": "sql",
+    "share": 0.681,
+    "lift": 3.9
+   },
+   {
+    "term": "python scripts",
+    "share": 0.319,
+    "lift": 25.73
+   },
+   {
+    "term": "api",
+    "share": 0.468,
+    "lift": 7.9
+   },
+   {
+    "term": "programming",
+    "share": 0.617,
+    "lift": 4.24
+   },
+   {
+    "term": "git",
+    "share": 0.475,
+    "lift": 7.54
+   },
+   {
+    "term": "applications",
+    "share": 0.738,
+    "lift": 2.85
+   },
+   {
+    "term": "css",
+    "share": 0.475,
+    "lift": 6.41
+   },
+   {
+    "term": "html",
+    "share": 0.504,
+    "lift": 5.46
+   },
+   {
+    "term": "experience python",
+    "share": 0.291,
+    "lift": 24.12
+   },
+   {
+    "term": "framework",
+    "share": 0.511,
+    "lift": 5.25
+   },
+   {
+    "term": "using",
+    "share": 0.851,
+    "lift": 1.96
+   },
+   {
+    "term": "numpy",
+    "share": 0.291,
+    "lift": 22.38
+   },
+   {
+    "term": "used python",
+    "share": 0.277,
+    "lift": 25.63
+   },
+   {
+    "term": "data",
+    "share": 0.894,
+    "lift": 1.76
+   },
+   {
+    "term": "postgresql",
+    "share": 0.326,
+    "lift": 14.62
+   },
+   {
+    "term": "aws",
+    "share": 0.44,
+    "lift": 6.49
+   },
+   {
+    "term": "application",
+    "share": 0.674,
+    "lift": 2.67
+   },
+   {
+    "term": "libraries",
+    "share": 0.348,
+    "lift": 11.02
+   },
+   {
+    "term": "frameworks",
+    "share": 0.397,
+    "lift": 7.27
+   },
+   {
+    "term": "pycharm",
+    "share": 0.248,
+    "lift": 24.02
+   },
+   {
+    "term": "backend",
+    "share": 0.39,
+    "lift": 6.75
+   },
+   {
+    "term": "technologies",
+    "share": 0.56,
+    "lift": 3.05
+   },
+   {
+    "term": "scripts",
+    "share": 0.475,
+    "lift": 4.2
+   },
+   {
+    "term": "developed",
+    "share": 0.78,
+    "lift": 1.67
+   },
+   {
+    "term": "rest",
+    "share": 0.355,
+    "lift": 7.61
+   },
+   {
+    "term": "html css",
+    "share": 0.362,
+    "lift": 7.21
+   }
+  ]
+ },
+ "React Developer": {
+  "cvCount": 52,
+  "terms": [
+   {
+    "term": "react",
+    "share": 0.904,
+    "lift": 41.29
+   },
+   {
+    "term": "redux",
+    "share": 0.712,
+    "lift": 57.97
+   },
+   {
+    "term": "ui",
+    "share": 0.769,
+    "lift": 15.26
+   },
+   {
+    "term": "nodejs",
+    "share": 0.635,
+    "lift": 27.17
+   },
+   {
+    "term": "javascript",
+    "share": 0.885,
+    "lift": 9.66
+   },
+   {
+    "term": "js",
+    "share": 0.673,
+    "lift": 20.38
+   },
+   {
+    "term": "react js",
+    "share": 0.519,
+    "lift": 38.56
+   },
+   {
+    "term": "reactjs",
+    "share": 0.519,
+    "lift": 33.39
+   },
+   {
+    "term": "developer",
+    "share": 0.962,
+    "lift": 5.56
+   },
+   {
+    "term": "css",
+    "share": 0.731,
+    "lift": 9.47
+   },
+   {
+    "term": "jquery",
+    "share": 0.673,
+    "lift": 11.38
+   },
+   {
+    "term": "responsive",
+    "share": 0.577,
+    "lift": 17.18
+   },
+   {
+    "term": "frontend",
+    "share": 0.654,
+    "lift": 11.88
+   },
+   {
+    "term": "restful",
+    "share": 0.596,
+    "lift": 14.65
+   },
+   {
+    "term": "using react",
+    "share": 0.442,
+    "lift": 37.96
+   },
+   {
+    "term": "sass",
+    "share": 0.442,
+    "lift": 36.65
+   },
+   {
+    "term": "api",
+    "share": 0.654,
+    "lift": 10.47
+   },
+   {
+    "term": "user interface",
+    "share": 0.558,
+    "lift": 16.07
+   },
+   {
+    "term": "ajax",
+    "share": 0.596,
+    "lift": 13.1
+   },
+   {
+    "term": "interface",
+    "share": 0.692,
+    "lift": 8.65
+   },
+   {
+    "term": "backend",
+    "share": 0.635,
+    "lift": 10.54
+   },
+   {
+    "term": "web",
+    "share": 0.904,
+    "lift": 4.44
+   },
+   {
+    "term": "html",
+    "share": 0.712,
+    "lift": 7.44
+   },
+   {
+    "term": "html5",
+    "share": 0.577,
+    "lift": 12.62
+   },
+   {
+    "term": "code",
+    "share": 0.846,
+    "lift": 4.91
+   },
+   {
+    "term": "bootstrap",
+    "share": 0.538,
+    "lift": 15.16
+   },
+   {
+    "term": "angular",
+    "share": 0.538,
+    "lift": 15.03
+   },
+   {
+    "term": "reusable",
+    "share": 0.519,
+    "lift": 16.31
+   },
+   {
+    "term": "css3",
+    "share": 0.538,
+    "lift": 14.01
+   },
+   {
+    "term": "typescript",
+    "share": 0.442,
+    "lift": 25.77
+   },
+   {
+    "term": "json",
+    "share": 0.558,
+    "lift": 12.52
+   },
+   {
+    "term": "agile",
+    "share": 0.75,
+    "lift": 5.81
+   },
+   {
+    "term": "git",
+    "share": 0.615,
+    "lift": 9.26
+   },
+   {
+    "term": "application using",
+    "share": 0.519,
+    "lift": 14.25
+   },
+   {
+    "term": "mongodb",
+    "share": 0.481,
+    "lift": 15.74
+   },
+   {
+    "term": "html5 css3",
+    "share": 0.481,
+    "lift": 15.74
+   },
+   {
+    "term": "app",
+    "share": 0.519,
+    "lift": 12.47
+   },
+   {
+    "term": "using html5",
+    "share": 0.423,
+    "lift": 23.0
+   },
+   {
+    "term": "components",
+    "share": 0.731,
+    "lift": 5.19
+   },
+   {
+    "term": "using javascript",
+    "share": 0.423,
+    "lift": 22.12
+   }
+  ]
+ },
+ "SAP Developer": {
+  "cvCount": 257,
+  "terms": [
+   {
+    "term": "sap",
+    "share": 1.0,
+    "lift": 20.68
+   },
+   {
+    "term": "abap",
+    "share": 0.467,
+    "lift": 44.77
+   },
+   {
+    "term": "ecc",
+    "share": 0.451,
+    "lift": 43.31
+   },
+   {
+    "term": "experience sap",
+    "share": 0.428,
+    "lift": 41.98
+   },
+   {
+    "term": "mm",
+    "share": 0.428,
+    "lift": 36.63
+   },
+   {
+    "term": "sd",
+    "share": 0.455,
+    "lift": 28.53
+   },
+   {
+    "term": "consultant",
+    "share": 0.591,
+    "lift": 7.05
+   },
+   {
+    "term": "modules",
+    "share": 0.518,
+    "lift": 8.52
+   },
+   {
+    "term": "functional",
+    "share": 0.654,
+    "lift": 4.67
+   },
+   {
+    "term": "hana",
+    "share": 0.331,
+    "lift": 29.02
+   },
+   {
+    "term": "r3",
+    "share": 0.319,
+    "lift": 29.11
+   },
+   {
+    "term": "sap abap",
+    "share": 0.304,
+    "lift": 31.01
+   },
+   {
+    "term": "master data",
+    "share": 0.319,
+    "lift": 22.25
+   },
+   {
+    "term": "module",
+    "share": 0.405,
+    "lift": 10.56
+   },
+   {
+    "term": "user",
+    "share": 0.658,
+    "lift": 3.34
+   },
+   {
+    "term": "erp",
+    "share": 0.377,
+    "lift": 11.72
+   },
+   {
+    "term": "fico",
+    "share": 0.272,
+    "lift": 24.98
+   },
+   {
+    "term": "implementation",
+    "share": 0.693,
+    "lift": 2.6
+   },
+   {
+    "term": "sap r3",
+    "share": 0.261,
+    "lift": 25.41
+   },
+   {
+    "term": "business",
+    "share": 0.875,
+    "lift": 1.61
+   },
+   {
+    "term": "business process",
+    "share": 0.366,
+    "lift": 8.39
+   },
+   {
+    "term": "integration",
+    "share": 0.553,
+    "lift": 3.36
+   },
+   {
+    "term": "configuration",
+    "share": 0.463,
+    "lift": 4.64
+   },
+   {
+    "term": "data",
+    "share": 0.817,
+    "lift": 1.62
+   },
+   {
+    "term": "process",
+    "share": 0.751,
+    "lift": 1.8
+   },
+   {
+    "term": "ecc 60",
+    "share": 0.237,
+    "lift": 24.74
+   },
+   {
+    "term": "fi",
+    "share": 0.245,
+    "lift": 21.53
+   },
+   {
+    "term": "technical",
+    "share": 0.708,
+    "lift": 1.84
+   },
+   {
+    "term": "support",
+    "share": 0.759,
+    "lift": 1.61
+   },
+   {
+    "term": "solution",
+    "share": 0.428,
+    "lift": 4.36
+   },
+   {
+    "term": "enhancements",
+    "share": 0.37,
+    "lift": 5.87
+   },
+   {
+    "term": "objects",
+    "share": 0.362,
+    "lift": 6.06
+   },
+   {
+    "term": "sap ecc",
+    "share": 0.222,
+    "lift": 22.21
+   },
+   {
+    "term": "pp",
+    "share": 0.222,
+    "lift": 21.54
+   },
+   {
+    "term": "project",
+    "share": 0.751,
+    "lift": 1.51
+   },
+   {
+    "term": "users",
+    "share": 0.455,
+    "lift": 3.27
+   },
+   {
+    "term": "bw",
+    "share": 0.218,
+    "lift": 19.41
+   },
+   {
+    "term": "solutions",
+    "share": 0.63,
+    "lift": 1.77
+   },
+   {
+    "term": "skills sap",
+    "share": 0.21,
+    "lift": 19.66
+   },
+   {
+    "term": "requirements",
+    "share": 0.634,
+    "lift": 1.73
+   }
+  ]
+ },
+ "SQL Developer": {
+  "cvCount": 177,
+  "terms": [
+   {
+    "term": "ssis",
+    "share": 0.672,
+    "lift": 22.78
+   },
+   {
+    "term": "sql developer",
+    "share": 0.599,
+    "lift": 25.46
+   },
+   {
+    "term": "sql",
+    "share": 1.0,
+    "lift": 5.98
+   },
+   {
+    "term": "tsql",
+    "share": 0.565,
+    "lift": 19.41
+   },
+   {
+    "term": "stored procedures",
+    "share": 0.65,
+    "lift": 12.59
+   },
+   {
+    "term": "developer",
+    "share": 0.893,
+    "lift": 5.46
+   },
+   {
+    "term": "sql server",
+    "share": 0.729,
+    "lift": 8.61
+   },
+   {
+    "term": "database",
+    "share": 0.966,
+    "lift": 4.47
+   },
+   {
+    "term": "stored",
+    "share": 0.655,
+    "lift": 9.31
+   },
+   {
+    "term": "ssrs",
+    "share": 0.486,
+    "lift": 19.26
+   },
+   {
+    "term": "indexes",
+    "share": 0.492,
+    "lift": 18.55
+   },
+   {
+    "term": "queries",
+    "share": 0.644,
+    "lift": 7.57
+   },
+   {
+    "term": "tuning",
+    "share": 0.559,
+    "lift": 10.44
+   },
+   {
+    "term": "triggers",
+    "share": 0.514,
+    "lift": 12.8
+   },
+   {
+    "term": "server",
+    "share": 0.763,
+    "lift": 4.63
+   },
+   {
+    "term": "databases",
+    "share": 0.706,
+    "lift": 5.45
+   },
+   {
+    "term": "oracle",
+    "share": 0.644,
+    "lift": 5.63
+   },
+   {
+    "term": "ssis packages",
+    "share": 0.373,
+    "lift": 24.2
+   },
+   {
+    "term": "using sql",
+    "share": 0.441,
+    "lift": 12.75
+   },
+   {
+    "term": "etl",
+    "share": 0.486,
+    "lift": 9.77
+   },
+   {
+    "term": "views",
+    "share": 0.503,
+    "lift": 8.56
+   },
+   {
+    "term": "packages",
+    "share": 0.565,
+    "lift": 6.42
+   },
+   {
+    "term": "tables",
+    "share": 0.537,
+    "lift": 6.8
+   },
+   {
+    "term": "query",
+    "share": 0.446,
+    "lift": 9.78
+   },
+   {
+    "term": "data",
+    "share": 0.972,
+    "lift": 1.93
+   },
+   {
+    "term": "plsql",
+    "share": 0.441,
+    "lift": 9.15
+   },
+   {
+    "term": "ms sql",
+    "share": 0.407,
+    "lift": 10.83
+   },
+   {
+    "term": "profiler",
+    "share": 0.316,
+    "lift": 22.14
+   },
+   {
+    "term": "ssas",
+    "share": 0.311,
+    "lift": 21.75
+   },
+   {
+    "term": "table",
+    "share": 0.407,
+    "lift": 9.36
+   },
+   {
+    "term": "experience sql",
+    "share": 0.305,
+    "lift": 19.64
+   },
+   {
+    "term": "scripts",
+    "share": 0.52,
+    "lift": 4.68
+   },
+   {
+    "term": "database objects",
+    "share": 0.316,
+    "lift": 15.23
+   },
+   {
+    "term": "reporting services",
+    "share": 0.311,
+    "lift": 15.76
+   },
+   {
+    "term": "procedures",
+    "share": 0.802,
+    "lift": 1.94
+   },
+   {
+    "term": "performance tuning",
+    "share": 0.367,
+    "lift": 9.29
+   },
+   {
+    "term": "functions",
+    "share": 0.559,
+    "lift": 3.54
+   },
+   {
+    "term": "oracle plsql",
+    "share": 0.288,
+    "lift": 17.53
+   },
+   {
+    "term": "microsoft sql",
+    "share": 0.311,
+    "lift": 12.56
+   },
+   {
+    "term": "data modeling",
+    "share": 0.322,
+    "lift": 10.89
+   }
+  ]
+ },
+ "Sales": {
+  "cvCount": 254,
+  "terms": [
+   {
+    "term": "sales",
+    "share": 1.0,
+    "lift": 3.36
+   },
+   {
+    "term": "selling",
+    "share": 0.362,
+    "lift": 10.13
+   },
+   {
+    "term": "sales goals",
+    "share": 0.358,
+    "lift": 9.99
+   },
+   {
+    "term": "customers",
+    "share": 0.724,
+    "lift": 2.23
+   },
+   {
+    "term": "products",
+    "share": 0.673,
+    "lift": 2.53
+   },
+   {
+    "term": "customer",
+    "share": 0.839,
+    "lift": 1.74
+   },
+   {
+    "term": "relationships",
+    "share": 0.622,
+    "lift": 2.6
+   },
+   {
+    "term": "sales representative",
+    "share": 0.272,
+    "lift": 16.5
+   },
+   {
+    "term": "product",
+    "share": 0.673,
+    "lift": 2.13
+   },
+   {
+    "term": "experience sales",
+    "share": 0.248,
+    "lift": 20.46
+   },
+   {
+    "term": "customer service",
+    "share": 0.571,
+    "lift": 2.31
+   },
+   {
+    "term": "service",
+    "share": 0.724,
+    "lift": 1.57
+   },
+   {
+    "term": "revenue",
+    "share": 0.48,
+    "lift": 3.14
+   },
+   {
+    "term": "territory",
+    "share": 0.248,
+    "lift": 13.96
+   },
+   {
+    "term": "targets",
+    "share": 0.366,
+    "lift": 4.46
+   },
+   {
+    "term": "company",
+    "share": 0.673,
+    "lift": 1.5
+   },
+   {
+    "term": "sales team",
+    "share": 0.268,
+    "lift": 8.96
+   },
+   {
+    "term": "store",
+    "share": 0.398,
+    "lift": 3.64
+   },
+   {
+    "term": "retail",
+    "share": 0.366,
+    "lift": 4.16
+   },
+   {
+    "term": "market",
+    "share": 0.417,
+    "lift": 3.01
+   },
+   {
+    "term": "merchandise",
+    "share": 0.323,
+    "lift": 4.99
+   },
+   {
+    "term": "sales professional",
+    "share": 0.252,
+    "lift": 8.67
+   },
+   {
+    "term": "marketing",
+    "share": 0.469,
+    "lift": 2.34
+   },
+   {
+    "term": "sold",
+    "share": 0.24,
+    "lift": 8.78
+   },
+   {
+    "term": "consistently",
+    "share": 0.374,
+    "lift": 3.28
+   },
+   {
+    "term": "goals",
+    "share": 0.52,
+    "lift": 1.85
+   },
+   {
+    "term": "exceeded",
+    "share": 0.283,
+    "lift": 5.75
+   },
+   {
+    "term": "representative",
+    "share": 0.311,
+    "lift": 4.47
+   },
+   {
+    "term": "needs",
+    "share": 0.543,
+    "lift": 1.58
+   },
+   {
+    "term": "closing",
+    "share": 0.291,
+    "lift": 4.41
+   },
+   {
+    "term": "relationship",
+    "share": 0.354,
+    "lift": 2.9
+   },
+   {
+    "term": "exceeding",
+    "share": 0.26,
+    "lift": 5.39
+   },
+   {
+    "term": "sales manager",
+    "share": 0.189,
+    "lift": 11.66
+   },
+   {
+    "term": "sales targets",
+    "share": 0.189,
+    "lift": 11.51
+   },
+   {
+    "term": "promotions",
+    "share": 0.295,
+    "lift": 3.68
+   },
+   {
+    "term": "upselling",
+    "share": 0.189,
+    "lift": 9.29
+   },
+   {
+    "term": "customer needs",
+    "share": 0.264,
+    "lift": 4.22
+   },
+   {
+    "term": "products services",
+    "share": 0.268,
+    "lift": 4.09
+   },
+   {
+    "term": "product knowledge",
+    "share": 0.201,
+    "lift": 7.63
+   },
+   {
+    "term": "account",
+    "share": 0.35,
+    "lift": 2.38
+   }
+  ]
+ },
+ "Testing": {
+  "cvCount": 253,
+  "terms": [
+   {
+    "term": "testing",
+    "share": 0.996,
+    "lift": 3.44
+   },
+   {
+    "term": "test",
+    "share": 0.842,
+    "lift": 4.31
+   },
+   {
+    "term": "tester",
+    "share": 0.407,
+    "lift": 25.08
+   },
+   {
+    "term": "test cases",
+    "share": 0.431,
+    "lift": 9.34
+   },
+   {
+    "term": "tests",
+    "share": 0.486,
+    "lift": 5.59
+   },
+   {
+    "term": "cases",
+    "share": 0.478,
+    "lift": 5.02
+   },
+   {
+    "term": "test plans",
+    "share": 0.328,
+    "lift": 10.33
+   },
+   {
+    "term": "manual",
+    "share": 0.403,
+    "lift": 5.2
+   },
+   {
+    "term": "software",
+    "share": 0.696,
+    "lift": 1.82
+   },
+   {
+    "term": "quality",
+    "share": 0.684,
+    "lift": 1.78
+   },
+   {
+    "term": "regression",
+    "share": 0.3,
+    "lift": 8.68
+   },
+   {
+    "term": "qa",
+    "share": 0.336,
+    "lift": 5.6
+   },
+   {
+    "term": "software testing",
+    "share": 0.237,
+    "lift": 13.45
+   },
+   {
+    "term": "automation",
+    "share": 0.395,
+    "lift": 3.83
+   },
+   {
+    "term": "defect",
+    "share": 0.273,
+    "lift": 8.61
+   },
+   {
+    "term": "defects",
+    "share": 0.316,
+    "lift": 5.78
+   },
+   {
+    "term": "manual testing",
+    "share": 0.202,
+    "lift": 15.82
+   },
+   {
+    "term": "selenium",
+    "share": 0.221,
+    "lift": 10.43
+   },
+   {
+    "term": "results",
+    "share": 0.443,
+    "lift": 2.35
+   },
+   {
+    "term": "quality assurance",
+    "share": 0.332,
+    "lift": 3.57
+   },
+   {
+    "term": "assurance",
+    "share": 0.34,
+    "lift": 3.3
+   },
+   {
+    "term": "tools",
+    "share": 0.514,
+    "lift": 1.61
+   },
+   {
+    "term": "functional",
+    "share": 0.379,
+    "lift": 2.6
+   },
+   {
+    "term": "regression testing",
+    "share": 0.19,
+    "lift": 10.15
+   },
+   {
+    "term": "plans",
+    "share": 0.482,
+    "lift": 1.53
+   },
+   {
+    "term": "test results",
+    "share": 0.194,
+    "lift": 8.88
+   },
+   {
+    "term": "computer",
+    "share": 0.435,
+    "lift": 1.53
+   },
+   {
+    "term": "documentation",
+    "share": 0.403,
+    "lift": 1.64
+   },
+   {
+    "term": "automated",
+    "share": 0.289,
+    "lift": 2.78
+   },
+   {
+    "term": "test case",
+    "share": 0.166,
+    "lift": 8.8
+   },
+   {
+    "term": "reported",
+    "share": 0.269,
+    "lift": 2.86
+   },
+   {
+    "term": "test scripts",
+    "share": 0.178,
+    "lift": 6.42
+   },
+   {
+    "term": "patient",
+    "share": 0.229,
+    "lift": 3.7
+   },
+   {
+    "term": "test plan",
+    "share": 0.154,
+    "lift": 8.48
+   },
+   {
+    "term": "scripts",
+    "share": 0.273,
+    "lift": 2.43
+   },
+   {
+    "term": "computer science",
+    "share": 0.277,
+    "lift": 2.29
+   },
+   {
+    "term": "scenarios",
+    "share": 0.182,
+    "lift": 5.13
+   },
+   {
+    "term": "patients",
+    "share": 0.198,
+    "lift": 3.75
+   },
+   {
+    "term": "bug",
+    "share": 0.174,
+    "lift": 4.85
+   },
+   {
+    "term": "medical",
+    "share": 0.245,
+    "lift": 2.38
+   }
+  ]
+ },
+ "Web Designing": {
+  "cvCount": 193,
+  "terms": [
+   {
+    "term": "websites",
+    "share": 0.751,
+    "lift": 12.57
+   },
+   {
+    "term": "web designer",
+    "share": 0.497,
+    "lift": 45.35
+   },
+   {
+    "term": "web",
+    "share": 0.995,
+    "lift": 5.2
+   },
+   {
+    "term": "web developer",
+    "share": 0.461,
+    "lift": 28.77
+   },
+   {
+    "term": "web design",
+    "share": 0.446,
+    "lift": 21.03
+   },
+   {
+    "term": "website",
+    "share": 0.736,
+    "lift": 5.44
+   },
+   {
+    "term": "designer",
+    "share": 0.591,
+    "lift": 9.03
+   },
+   {
+    "term": "php",
+    "share": 0.43,
+    "lift": 16.39
+   },
+   {
+    "term": "javascript",
+    "share": 0.585,
+    "lift": 6.88
+   },
+   {
+    "term": "wordpress",
+    "share": 0.394,
+    "lift": 19.61
+   },
+   {
+    "term": "css",
+    "share": 0.513,
+    "lift": 7.2
+   },
+   {
+    "term": "adobe",
+    "share": 0.503,
+    "lift": 7.45
+   },
+   {
+    "term": "html5",
+    "share": 0.42,
+    "lift": 10.34
+   },
+   {
+    "term": "design",
+    "share": 0.891,
+    "lift": 2.03
+   },
+   {
+    "term": "site",
+    "share": 0.554,
+    "lift": 3.91
+   },
+   {
+    "term": "website design",
+    "share": 0.28,
+    "lift": 21.19
+   },
+   {
+    "term": "html",
+    "share": 0.466,
+    "lift": 5.15
+   },
+   {
+    "term": "jquery",
+    "share": 0.399,
+    "lift": 7.27
+   },
+   {
+    "term": "web development",
+    "share": 0.332,
+    "lift": 10.7
+   },
+   {
+    "term": "content",
+    "share": 0.487,
+    "lift": 4.24
+   },
+   {
+    "term": "css3",
+    "share": 0.332,
+    "lift": 9.57
+   },
+   {
+    "term": "ux",
+    "share": 0.301,
+    "lift": 12.31
+   },
+   {
+    "term": "developer",
+    "share": 0.539,
+    "lift": 3.2
+   },
+   {
+    "term": "creative",
+    "share": 0.503,
+    "lift": 3.6
+   },
+   {
+    "term": "graphics",
+    "share": 0.316,
+    "lift": 10.04
+   },
+   {
+    "term": "mobile",
+    "share": 0.404,
+    "lift": 5.25
+   },
+   {
+    "term": "ecommerce",
+    "share": 0.321,
+    "lift": 8.85
+   },
+   {
+    "term": "responsive",
+    "share": 0.306,
+    "lift": 10.06
+   },
+   {
+    "term": "photoshop",
+    "share": 0.347,
+    "lift": 7.27
+   },
+   {
+    "term": "graphic",
+    "share": 0.326,
+    "lift": 7.4
+   },
+   {
+    "term": "designer years",
+    "share": 0.228,
+    "lift": 19.92
+   },
+   {
+    "term": "adobe creative",
+    "share": 0.269,
+    "lift": 11.89
+   },
+   {
+    "term": "designed",
+    "share": 0.554,
+    "lift": 2.2
+   },
+   {
+    "term": "pages",
+    "share": 0.316,
+    "lift": 6.64
+   },
+   {
+    "term": "coding",
+    "share": 0.363,
+    "lift": 4.78
+   },
+   {
+    "term": "html css",
+    "share": 0.316,
+    "lift": 6.43
+   },
+   {
+    "term": "creation",
+    "share": 0.404,
+    "lift": 3.66
+   },
+   {
+    "term": "php mysql",
+    "share": 0.207,
+    "lift": 18.52
+   },
+   {
+    "term": "projects",
+    "share": 0.663,
+    "lift": 1.52
+   },
+   {
+    "term": "html5 css3",
+    "share": 0.259,
+    "lift": 9.34
+   }
+  ]
+ }
+}

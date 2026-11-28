@@ -3,7 +3,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using UniSphere.Api.Data;
 
 namespace UniSphere.Api.Tests;
@@ -66,6 +68,12 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
                 ["RagApi:BaseUrl"] = null,
                 ["RagApi:ApiKey"] = null,
             });
+        });
+        // Tests never reach the Python CV model; FakeCvModel stands in for it.
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<UniSphere.Api.Services.ICvModelClient>();
+            services.AddSingleton<UniSphere.Api.Services.ICvModelClient, FakeCvModel>();
         });
     }
 

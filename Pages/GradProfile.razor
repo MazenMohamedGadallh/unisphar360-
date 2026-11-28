@@ -46,161 +46,139 @@ else if (_profile is not null)
     </div>
 
     <div class="grad-actions grad-profile-setup">
+        <a class="btn btn-primary btn-small" href="/graduate/reports?print=1"><UiIcon Name="file-text" /> Print my readiness report</a>
         <a class="btn btn-secondary btn-small" href="/graduate/onboarding">Review setup steps</a>
     </div>
-    <GradDnaPanel />
 
-    <div class="grad-two-col">
-        <div class="card">
-            <div class="card-header"><h3><Icon Name="user-round" Size="16" /> Profile fields</h3></div>
-            <form @onsubmit="SaveAsync" class="profile-form">
-                <div class="form-group">
-                    <label for="grHeadline">Professional headline</label>
-                    <input id="grHeadline" @bind="_editHeadline" placeholder="Backend Developer | .NET & APIs" />
-                </div>
-                <div class="form-group">
-                    <label for="grSummary">Career summary</label>
-                    <textarea id="grSummary" rows="3" @bind="_editSummary"></textarea>
-                </div>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <label for="grLinkedIn">LinkedIn URL</label>
-                        <input id="grLinkedIn" @bind="_editLinkedIn" placeholder="https://linkedin.com/in/..." />
-                    </div>
-                    <div class="form-group">
-                        <label for="grGitHub">GitHub URL</label>
-                        <input id="grGitHub" @bind="_editGitHub" placeholder="https://github.com/..." />
-                    </div>
-                </div>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <label for="grPortfolio">Portfolio URL</label>
-                        <input id="grPortfolio" @bind="_editPortfolio" placeholder="https://..." />
-                    </div>
-                    <div class="form-group">
-                        <label for="grTitles">Target job titles</label>
-                        <input id="grTitles" @bind="_editTitles" placeholder="Backend Developer, Data Analyst" />
-                    </div>
-                </div>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <label for="grIndustries">Preferred industries</label>
-                        <input id="grIndustries" @bind="_editIndustries" placeholder="Tech, Fintech" />
-                    </div>
-                    <div class="form-group">
-                        <label for="grLocations">Preferred locations</label>
-                        <input id="grLocations" @bind="_editLocations" placeholder="Cairo, Egypt, Remote" />
-                    </div>
-                </div>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <label for="grWorkModes">Work modes</label>
-                        <input id="grWorkModes" @bind="_editWorkModes" placeholder="Remote, Hybrid, Onsite" />
-                    </div>
-                    <div class="form-group">
-                        <label for="grEmployment">Employment type</label>
-                        <input id="grEmployment" @bind="_editEmployment" placeholder="Full-time" />
-                    </div>
-                </div>
-                <div class="form-inline">
-                    <div class="form-group">
-                        <label for="grLevel">Experience level</label>
-                        <input id="grLevel" @bind="_editExperience" placeholder="Entry-level" />
-                    </div>
-                    <div class="form-group">
-                        <label for="grLanguages">Languages</label>
-                        <input id="grLanguages" @bind="_editLanguages" placeholder="Arabic (Native), English (Fluent)" />
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="grGoal">Career goal</label>
-                    <textarea id="grGoal" rows="2" @bind="_editGoal"></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Saving..." : "Save profile")</button>
-                @if (_savedMessage is not null)
-                {
-                    <em class="muted"> @_savedMessage</em>
-                }
-            </form>
-        </div>
+    <nav class="admin-tabs grad-tabs" role="tablist" aria-label="Career profile">
+        @foreach (var (key, label) in Tabs)
+        {
+            var k = key;
+            <button type="button" role="tab" class="admin-tab @(_tab == k ? "selected" : "")" aria-selected="@(_tab == k)" @onclick="() => _tab = k">@label</button>
+        }
+    </nav>
 
-        <div>
-            <div class="card" style="margin-bottom:14px;">
-                <div class="card-header">
-                    <h3><Icon Name="graduation-cap" Size="16" /> Education &amp; account</h3>
-                </div>
-                <div class="grad-list">
-                    <div class="prof-row"><span class="prof-label">Field of study</span><span>@(Show(_profile.Major))</span></div>
-                    <div class="prof-row"><span class="prof-label">Department</span><span>@(Show(_profile.Department))</span></div>
-                    <div class="prof-row"><span class="prof-label">University</span><span>@(Show(_profile.UniversityName))</span></div>
-                    <div class="prof-row"><span class="prof-label">Graduated from</span><span>@(Show(_profile.GraduatedFrom))</span></div>
-                    <div class="prof-row"><span class="prof-label">Graduation year</span><span>@(_profile.GraduationYear?.ToString() ?? "—")</span></div>
-                </div>
-                <p class="muted" style="margin:8px 0 0;">Academic details are managed by the university. Contact support to correct them.</p>
-            </div>
-
-            <div class="card" style="margin-bottom:14px;">
-                <div class="card-header">
-                    <h3><Icon Name="target" Size="16" /> Profile completion</h3>
-                    <span class="grad-badge">@_profile.CompletionPercent%</span>
-                </div>
-                <div class="completion-bar" aria-label="@("Profile completion: " + _profile.CompletionPercent + "%")">
-                    <span style="width:@_profile.CompletionPercent%;"></span>
-                </div>
-                @if (_profile.MissingFields.Count == 0)
-                {
-                    <p class="muted" style="margin:10px 0 0;">Everything is filled in — well done.</p>
-                }
-                else
-                {
-                    <p class="muted" style="margin:10px 0 6px;">Still missing:</p>
-                    <div class="missing-chips">
-                        @foreach (var missing in _profile.MissingFields)
-                        {
-                            <span class="missing-chip">@missing</span>
-                        }
+    @if (_tab == "details")
+    {
+        <div class="grad-two-col">
+            <div class="card">
+                <div class="card-header"><h3><Icon Name="user-round" Size="16" /> Profile fields</h3></div>
+                <form @onsubmit="SaveAsync" class="profile-form">
+                    <div class="form-group">
+                        <label for="grHeadline">Professional headline</label>
+                        <input id="grHeadline" @bind="_editHeadline" placeholder="Backend Developer | .NET & APIs" />
                     </div>
-                }
-            </div>
-
-            <div class="card" style="margin-bottom:14px;">
-                <div class="card-header">
-                    <h3><Icon Name="file-text" Size="16" /> CV &amp; Resume</h3>
-                    <a class="btn btn-small" href="/graduate/cv">Open CV Studio</a>
-                </div>
-                @if (_latestCv is null)
-                {
-                    <p class="muted" style="margin:4px 0 10px;">
-                        No CV on file yet. Upload one so AI matching, interview prep, and skill-gap analysis
-                        have real material to work with.
-                    </p>
-                }
-                else
-                {
-                    <div class="cv-latest">
-                        <Icon Name="file-text" Size="18" />
-                        <div class="cv-meta">
-                            <div class="cv-mname"><strong>@TruncateName(_latestCv.FileName)</strong> <span class="muted">&middot; @(_latestCv.SizeBytes / 1024) KB</span></div>
-                            <div class="muted">
-                                Uploaded @FormatUtc(_latestCv.UploadedAtUtc) &middot; @_latestCv.ParseStatus
-                                @if (_latestCv.HasAnalysis)
-                                {
-                                    <span class="grad-badge">AI analysis ready</span>
-                                }
-                            </div>
+                    <div class="form-group">
+                        <label for="grSummary">Career summary</label>
+                        <textarea id="grSummary" rows="3" @bind="_editSummary"></textarea>
+                    </div>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <label for="grLinkedIn">LinkedIn URL</label>
+                            <input id="grLinkedIn" @bind="_editLinkedIn" placeholder="https://linkedin.com/in/..." />
+                        </div>
+                        <div class="form-group">
+                            <label for="grGitHub">GitHub URL</label>
+                            <input id="grGitHub" @bind="_editGitHub" placeholder="https://github.com/..." />
                         </div>
                     </div>
-                    @if (!string.IsNullOrEmpty(_latestCv.ParseError))
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <label for="grPortfolio">Portfolio URL</label>
+                            <input id="grPortfolio" @bind="_editPortfolio" placeholder="https://..." />
+                        </div>
+                        <div class="form-group">
+                            <label for="grTitles">Target job titles</label>
+                            <input id="grTitles" @bind="_editTitles" placeholder="Backend Developer, Data Analyst" />
+                        </div>
+                    </div>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <label for="grIndustries">Preferred industries</label>
+                            <input id="grIndustries" @bind="_editIndustries" placeholder="Tech, Fintech" />
+                        </div>
+                        <div class="form-group">
+                            <label for="grLocations">Preferred locations</label>
+                            <input id="grLocations" @bind="_editLocations" placeholder="Cairo, Egypt, Remote" />
+                        </div>
+                    </div>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <label for="grWorkModes">Work modes</label>
+                            <input id="grWorkModes" @bind="_editWorkModes" placeholder="Remote, Hybrid, Onsite" />
+                        </div>
+                        <div class="form-group">
+                            <label for="grEmployment">Employment type</label>
+                            <input id="grEmployment" @bind="_editEmployment" placeholder="Full-time" />
+                        </div>
+                    </div>
+                    <div class="form-inline">
+                        <div class="form-group">
+                            <label for="grLevel">Experience level</label>
+                            <input id="grLevel" @bind="_editExperience" placeholder="Entry-level" />
+                        </div>
+                        <div class="form-group">
+                            <label for="grLanguages">Languages</label>
+                            <input id="grLanguages" @bind="_editLanguages" placeholder="Arabic (Native), English (Fluent)" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="grGoal">Career goal</label>
+                        <textarea id="grGoal" rows="2" @bind="_editGoal"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" disabled="@_saving">@(_saving ? "Saving..." : "Save profile")</button>
+                    @if (_savedMessage is not null)
                     {
-                        <p class="muted" style="margin:8px 0 0;">Extraction note: @_latestCv.ParseError. You can enter manual text in CV Studio.</p>
+                        <em class="muted"> @_savedMessage</em>
                     }
-                }
-                <label class="app-file-upload" style="margin-top:10px;">
-                    <InputFile OnChange="@(e => UploadCvAsync(e.File))" accept=".pdf,.doc,.docx" />
-                    <span class="btn btn-primary btn-small">@(_uploadingCv ? "Uploading…" : "Upload CV (PDF or DOCX)")</span>
-                </label>
+                </form>
             </div>
 
+            <div>
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-header">
+                        <h3><Icon Name="graduation-cap" Size="16" /> Education &amp; account</h3>
+                    </div>
+                    <div class="grad-list">
+                        <div class="prof-row"><span class="prof-label">Field of study</span><span>@(Show(_profile.Major))</span></div>
+                        <div class="prof-row"><span class="prof-label">Department</span><span>@(Show(_profile.Department))</span></div>
+                        <div class="prof-row"><span class="prof-label">University</span><span>@(Show(_profile.UniversityName))</span></div>
+                        <div class="prof-row"><span class="prof-label">Graduated from</span><span>@(Show(_profile.GraduatedFrom))</span></div>
+                        <div class="prof-row"><span class="prof-label">Graduation year</span><span>@(_profile.GraduationYear?.ToString() ?? "—")</span></div>
+                    </div>
+                    <p class="muted" style="margin:8px 0 0;">Academic details are managed by the university. Contact support to correct them.</p>
+                </div>
+
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-header">
+                        <h3><Icon Name="target" Size="16" /> Profile completion</h3>
+                        <span class="grad-badge">@_profile.CompletionPercent%</span>
+                    </div>
+                    <div class="completion-bar" aria-label="@("Profile completion: " + _profile.CompletionPercent + "%")">
+                        <span style="width:@_profile.CompletionPercent%;"></span>
+                    </div>
+                    @if (_profile.MissingFields.Count == 0)
+                    {
+                        <p class="muted" style="margin:10px 0 0;">Everything is filled in — well done.</p>
+                    }
+                    else
+                    {
+                        <p class="muted" style="margin:10px 0 6px;">Still missing:</p>
+                        <div class="missing-chips">
+                            @foreach (var missing in _profile.MissingFields)
+                            {
+                                <span class="missing-chip">@missing</span>
+                            }
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    }
+    else if (_tab == "skills")
+    {
+        <div class="grad-two-col">
             <div class="card">
                 <div class="card-header"><h3><Icon Name="star" Size="16" /> Skills (@_profile.Skills.Count)</h3></div>
                 @if (_profile.Skills.Count == 0)
@@ -296,7 +274,11 @@ else if (_profile is not null)
                 </div>
             </div>
         </div>
-    </div>
+    }
+    else
+    {
+        <GradDnaPanel />
+    }
 }
 
 @code {
@@ -305,10 +287,11 @@ else if (_profile is not null)
     private string? _savedMessage;
     private bool _busy;
 
-    // CV widget
-    private List<GradCvModel> _cvs = [];
-    private GradCvModel? _latestCv;
-    private bool _uploadingCv;
+    private static readonly (string Key, string Label)[] Tabs =
+        [("details", "Details"), ("skills", "Skills and experience"), ("dna", "Career DNA")];
+
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabQuery { get; set; }
+    private string _tab = "details";
 
     private string _editHeadline = "";
     private string _editSummary = "";
@@ -335,6 +318,7 @@ else if (_profile is not null)
     protected override async Task OnInitializedAsync()
     {
         if (!await GuardGraduateAsync()) return;
+        if (Tabs.Any(t => t.Key == TabQuery)) _tab = TabQuery!;
         await LoadAsync();
     }
 
@@ -365,12 +349,6 @@ else if (_profile is not null)
         {
             _profile = profile;
             FillFromProfile(profile);
-        }
-        var cvs = await GetJsonAsync<List<GradCvModel>>("/api/grad/profile/cv");
-        if (cvs is not null)
-        {
-            _cvs = cvs.OrderByDescending(c => c.UploadedAtUtc).ToList();
-            _latestCv = _cvs.FirstOrDefault();
         }
         _loading = false;
         StateHasChanged();
@@ -460,43 +438,6 @@ else if (_profile is not null)
         await LoadAsync();
     }
 
-    private async Task UploadCvAsync(IBrowserFile file)
-    {
-        if (file.Size > 10 * 1024 * 1024)
-        {
-            _error = "CV file is larger than the 10 MB limit.";
-            StateHasChanged();
-            return;
-        }
-        _uploadingCv = true;
-        _error = null;
-        StateHasChanged();
-        using var content = new MultipartFormDataContent();
-        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = "file" };
-        await using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
-        var buffer = new MemoryStream();
-        await stream.CopyToAsync(buffer);
-        buffer.Position = 0;
-        var fileContent = new StreamContent(buffer);
-        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
-        content.Add(fileContent, "file", file.Name);
-        var (value, error) = await PostMultipartAsync<GradCvModel>("/api/grad/profile/cv", content);
-        _uploadingCv = false;
-        if (error is not null)
-        {
-            _error = error;
-        }
-        else if (value is not null)
-        {
-            await LoadAsync();
-        }
-        else
-        {
-            await LoadAsync();
-        }
-        StateHasChanged();
-    }
-
     private async Task UploadAvatarAsync(InputFileChangeEventArgs e)
     {
         if (_profile is null || e.File is null) return;
@@ -537,12 +478,4 @@ else if (_profile is not null)
 
     private static string Show(string? value) =>
         string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
-
-    private static string TruncateName(string name)
-    {
-        var shown = System.IO.Path.GetFileName(name);
-        return shown.Length <= 42 ? shown : shown[..39] + "…";
-    }
-
-    private static string FormatUtc(DateTime utc) => utc.ToString("MMM dd, yyyy HH:mm 'UTC'");
 }

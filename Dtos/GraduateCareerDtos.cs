@@ -41,11 +41,12 @@ public record CvAnalysisDto(
     IReadOnlyList<string>? Sections = null, IReadOnlyList<string>? ParsingRisks = null,
     bool IsDeterministicFallback = false, int? AiScore = null,
     IReadOnlyList<UniSphere.Api.Services.CvScoreItem>? ScoreBreakdown = null,
-    UniSphere.Api.Services.CvJobFit? JobFit = null);
+    UniSphere.Api.Services.CvJobFit? JobFit = null,
+    UniSphere.Api.Services.CvFieldInsight? Field = null);
 
 public record KeywordRewrite(string Original, string Rewritten, string Why);
 
-public record CvAnalyzeRequest(string? TargetRole, string? JobDescription = null);
+public record CvAnalyzeRequest(string? TargetRole, string? JobDescription = null, string? TargetField = null);
 
 public record JobListingDto(
     int Id, string Source, string Title, string CompanyName, string Location, bool Remote,

@@ -44,7 +44,7 @@ public class CareerEvidenceService(AppDbContext db, GraduateProfileService profi
         var completion = (await profiles.GetCompletionAsync(userId)).Percent;
         var cv = await db.CvDocuments.AsNoTracking().Where(c => c.UserId == userId)
             .OrderByDescending(c => c.UploadedAtUtc).FirstOrDefaultAsync();
-        // Rule-only fallback results are not counted: they are not a completed AI analysis.
+        // Old rule-only fallback results are not counted: they were not a completed analysis.
         var analyses = await db.CvAnalyses.AsNoTracking()
             .Where(a => a.CvDocument!.UserId == userId && a.ProviderName != "deterministic")
             .OrderBy(a => a.CreatedAtUtc).ThenBy(a => a.Id).ToListAsync();

@@ -2,6 +2,7 @@
 @inherits UniSphere.Api.Components.GradPageBase
 @implements IDisposable
 @using System.Net.Http.Headers
+@using System.Net.Http.Json
 @using Microsoft.AspNetCore.Components.Forms
 @using UniSphere.Api.Dtos
 
@@ -80,9 +81,13 @@ else
                     <div class="grad-panel-head"><h3>Run the analysis</h3></div>
                     <div class="grad-form">
                         <div class="form-group">
-                            <label for="cvRole">Target role</label>
-                            <input id="cvRole" maxlength="100" @bind="_role" @bind:event="oninput" />
+                            <label for="cvField">Field you are applying in</label>
+                            <select id="cvField" @bind="_field">
+                                <option value="">Detect it from my CV</option>
+                                @foreach (var f in _fields) { <option value="@f">@f</option> }
+                            </select>
                         </div>
+                        @if (_fieldsError is not null) { <p class="muted grad-small">@_fieldsError</p> }
                         <div class="form-group">
                             <label for="cvJob">Job description (optional, adds a job-fit check)</label>
                             <textarea id="cvJob" rows="4" maxlength="8000" @bind="_jobDescription" @bind:event="oninput"></textarea>
@@ -99,7 +104,7 @@ else
                     </div>
                     @if (_busy == "analyze")
                     {
-                        <p class="muted grad-small" role="status">Reading your CV and waiting for the AI provider (@(_seconds)s). This can take a minute or two.</p>
+                        <p class="muted grad-small" role="status">The UniSphere CV model is reading your CV (@(_seconds)s).</p>
                     }
                 </div>
             }
@@ -151,9 +156,9 @@ else
                         <p class="grad-flat">@result.OverallAssessment</p>
                     </div>
                     <p class="muted">
-                        @(result.AiScore is int ai
-                            ? $"The score is the average of the AI's judgement ({ai}) and the rule checks below ({result.ScoreBreakdown?.Sum(c => c.Points)})."
-                            : "The score comes from the rule checks below.") It is an estimate, not an employer's system.
+                        @(result.Field is { } fi
+                            ? $"Scored by the UniSphere CV model against what {fi.Field} CVs usually show, learned from thousands of real CVs{(fi.ModelAccuracy is double acc ? $" (the model names the right field {acc:P0} of the time on CVs it has not seen)" : "")}."
+                            : "The score comes from the checks below.") It is an estimate, not an employer's system.
                     </p>
                     @if (result.ScoreBreakdown is { Count: > 0 } breakdown)
                     {
@@ -167,6 +172,24 @@ else
                         </div>
                     }
                 </div>
+                @if (result.Field is { } field)
+                {
+                    <div class="card grad-panel">
+                        <div class="grad-panel-head"><h3>Your field: @field.Field</h3><span class="muted">@field.FieldPercent% match</span></div>
+                        <p class="grad-flat">
+                            @(field.PredictedField == field.Field
+                                ? $"Your CV reads as a {field.PredictedField} CV."
+                                : $"You chose {field.Field}, but your CV reads more like {field.PredictedField}.")
+                        </p>
+                        <p class="muted grad-small">Closest fields: @string.Join(", ", field.TopFields.Select(t => $"{t.Field} ({t.Percent}%)")).</p>
+                        <p class="grad-flat grad-gap-top"><strong>What @field.Field CVs usually show</strong></p>
+                        <div class="grad-chips">
+                            @foreach (var t in field.MatchedTerms) { <span class="grad-badge good">@t</span> }
+                            @foreach (var t in field.MissingTerms.Take(20)) { <span class="grad-badge warn">@t</span> }
+                        </div>
+                        <p class="muted grad-small">Green: found in your CV. Orange: common in the field but missing from yours; add only what is true for you.</p>
+                    </div>
+                }
                 @if (result.JobFit is { } fit)
                 {
                     <div class="card grad-panel">
@@ -186,7 +209,7 @@ else
                 </div>
                 <div class="card grad-panel">
                     <div class="grad-panel-head"><h3>What was found</h3></div>
-                    @foreach (var (name, items) in new[] { ("Sections", result.Sections), ("Technical skills", result.TechnicalSkills), ("Soft skills", result.SoftSkills), ("Keywords to consider", result.Keywords) })
+                    @foreach (var (name, items) in new[] { ("Sections", result.Sections), ("Technical skills", result.TechnicalSkills), ("Soft skills", result.SoftSkills), ("Field terms to consider", result.Keywords) })
                     {
                         <p class="grad-flat"><strong>@name</strong></p>
                         <div class="grad-chips">
@@ -223,7 +246,9 @@ else
     private List<CvDocumentDto>? _docs;
     private List<GradCvHistoryRow> _history = [];
     private int? _docId, _shownId;
-    private string _role = "", _jobDescription = "", _manualText = "";
+    private string _field = "", _jobDescription = "", _manualText = "";
+    private List<string> _fields = [];
+    private string? _fieldsError;
     private string? _busy, _message;
     private bool _ok, _uploading, _confirmDelete;
     private int _seconds;
@@ -237,8 +262,14 @@ else
     {
         if (!await GuardGraduateAsync()) return;
         await LoadAsync();
-        var profile = await GetJsonAsync<GraduateProfileDto>("/api/grad/profile");
-        _role = profile?.TargetRole ?? "";
+        try
+        {
+            _fields = await Http.GetFromJsonAsync<List<string>>("/api/grad/profile/cv/fields") ?? [];
+        }
+        catch
+        {
+            _fieldsError = "The CV model is not running, so fields cannot be listed and analysis will not work until it starts.";
+        }
     }
 
     private async Task LoadAsync()
@@ -310,7 +341,7 @@ else
         _timer = new System.Threading.Timer(_ => InvokeAsync(() => { _seconds++; StateHasChanged(); }), null, 1000, 1000);
         var (analysis, error) = await PostJsonAsync<CvAnalysisDto>($"/api/grad/profile/cv/{doc.Id}/analyze", new
         {
-            targetRole = string.IsNullOrWhiteSpace(_role) ? null : _role.Trim(),
+            targetField = _field.Length == 0 ? null : _field,
             jobDescription = string.IsNullOrWhiteSpace(_jobDescription) ? null : _jobDescription.Trim()
         });
         _timer.Dispose();

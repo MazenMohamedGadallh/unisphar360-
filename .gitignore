@@ -515,3 +515,10 @@ unisphere-v6.db-*.bak-*
 tools/tailwind/
 
 .superpowers/
+
+# CV model: local Python env, downloaded dataset and caches (artifacts are committed)
+cv-model/.venv/
+cv-model/data/
+cv-model/**/__pycache__/
+cv-model/.pytest_cache/
+!cv-model/artifacts/

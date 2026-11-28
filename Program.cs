@@ -130,6 +130,12 @@ builder.Services.AddScoped<GraduateProfileService>();
 builder.Services.AddScoped<CvFileService>();
 builder.Services.AddScoped<GraduateAiService>();
 builder.Services.AddScoped<CvAnalysisEngine>();
+var cvModelOptions = builder.Configuration.GetSection("CvModel").Get<CvModelOptions>() ?? new CvModelOptions();
+builder.Services.AddHttpClient<ICvModelClient, CvModelClient>(c =>
+{
+    c.BaseAddress = new Uri(cvModelOptions.BaseUrl.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(cvModelOptions.TimeoutSeconds);
+});
 builder.Services.AddScoped<JobCatalogService>();
 builder.Services.AddScoped<JobMatchingService>();
 builder.Services.AddScoped<JobApplicationService>();
@@ -140,6 +146,7 @@ builder.Services.AddScoped<GraduateNotificationService>();
 builder.Services.AddScoped<CareerEvidenceService>();
 builder.Services.AddScoped<CareerJourneyService>();
 builder.Services.AddScoped<SkillLabService>();
+builder.Services.AddScoped<SkillPlanService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<ThemeService>();builder.Services.AddSingleton(new PerformanceModelWeights());
 builder.Services.AddScoped<IPerformanceModel, WeightedPerformanceModel>();
