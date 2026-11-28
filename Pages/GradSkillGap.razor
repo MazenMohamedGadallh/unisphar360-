@@ -1,134 +1,184 @@
 @page "/graduate/skill-gap"
 @inherits UniSphere.Api.Components.GradPageBase
+@using UniSphere.Api.Dtos
+@using UniSphere.Api.Services
 
 <PageTitle>Skill Gap Analysis - UniSphere 360+</PageTitle>
 
-<div class="page-header">
-    <h1>Skills &amp; Roadmap</h1>
-    <p>See what your target role expects and close the gap</p>
+<div class="page-header grad-header">
+    <div>
+        <h1>Skill Gap Analysis</h1>
+        <p>What a role asks for, set against what you can show. A skill missing from your CV is only not evidenced, not proven absent.</p>
+    </div>
+    <a class="btn btn-secondary" href="/graduate/profile">Update my skills</a>
 </div>
 <nav class="admin-tabs" aria-label="Skills">
     <span class="admin-tab selected" aria-current="page">Skill gap</span>
     <NavLink href="/graduate/skill-gap/roadmap" class="admin-tab">Roadmap</NavLink>
 </nav>
 
-<div class="form-inline" style="margin-bottom:14px;">
-    <div class="form-group">
-        <label for="grRole">Target role</label>
-        <select id="grRole" @bind="_role">
-            <option value="">Auto-detect from my profile</option>
-            <option>Backend Developer</option>
-            <option>Frontend Developer</option>
-            <option>Full-Stack Developer</option>
-            <option>Data Analyst</option>
-            <option>Data Scientist</option>
-            <option>Machine Learning Engineer</option>
-            <option>NLP Engineer</option>
-            <option>Mobile Developer</option>
-            <option>DevOps Engineer</option>
-            <option>QA Engineer</option>
-            <option>Software Engineer</option>
-        </select>
-    </div>
-    <button class="btn btn-primary" @onclick="LoadAsync">Analyze</button>
-</div>
-
 @if (_error is not null)
 {
-    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="ResetAsync">Retry</button></div>
 }
-else if (_loading)
+else if (_gap is null)
 {
-    <div class="loading">Analyzing your skills...</div>
+    <div class="loading">Comparing your skills...</div>
 }
-else if (_gap is not null)
+else
 {
-    <div class="card" style="margin-bottom:14px;">
-        <div class="card-header"><h3>Target role: @_gap.TargetRole &middot; coverage @_gap.CoveragePercent%</h3></div>
-        <div class="grad-score-meter"><div style="width:@_gap.CoveragePercent%;"></div></div>
-        <p class="muted">Coverage weighs the role's core skills against what we detected in your profile and CV.</p>
+    <div class="card grad-panel">
+        <div class="grad-panel-head"><h3>Compare against</h3></div>
+        <div class="grad-compare">
+            <div class="form-group">
+                <label for="gapRole">A target role</label>
+                <select id="gapRole" value="@_role" @onchange="RoleChangedAsync">
+                    <option value="">My target role</option>
+                    @foreach (var r in _gap.Roles) { <option value="@r">@r</option> }
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="gapDesc">Or a real job description</label>
+                <textarea id="gapDesc" rows="2" @bind="_description" @bind:event="oninput"></textarea>
+            </div>
+        </div>
+        <button class="btn btn-secondary btn-small" disabled="@string.IsNullOrWhiteSpace(_description)" @onclick="CompareDescriptionAsync">Compare description</button>
     </div>
 
-    <div class="grad-two-col">
-        <div class="card">
-            <div class="card-header"><h3>Skills you have</h3></div>
-            @if (_gap.Matched.Count == 0)
-            {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="target" /></div>No role skills detected yet — add skills to your profile.</div>
-            }
-            else
-            {
-                <ul class="grad-list">
-                    @foreach (var row in _gap.Matched)
-                    {
-                        <li>
-                            <strong>@row.Skill</strong>
-                            <span class="grad-badge">@row.Priority</span>
-                            @if (!string.IsNullOrEmpty(row.Level)) { <span class="muted"> &middot; @row.Level</span> }
-                            <div class="muted">@row.JobsRequiring</div>
-                        </li>
-                    }
-                </ul>
-            }
-        </div>
+    @if (_message is not null)
+    {
+        <div class="alert @(_ok ? "alert-success" : "alert-error")">@_message</div>
+    }
 
-        <div class="card">
-            <div class="card-header"><h3>Skills to learn next</h3></div>
-            @if (_gap.Missing.Count == 0)
+    <div class="card grad-panel">
+        <div class="grad-panel-head"><h3>@_gap.Target: @_gap.EvidencedPercent% of required skills evidenced</h3></div>
+        <ul class="grad-missions">
+            @foreach (var s in _gap.Skills)
             {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="circle-check" /></div>Nothing missing — you cover this role's core stack.</div>
-            }
-            else
-            {
-                <ul class="grad-list">
-                    @foreach (var row in _gap.Missing)
+                var onPlan = _plan.Any(p => p.Title == $"Learn {s.Skill}");
+                <li>
+                    <div class="grad-gap-skill">
+                        <p class="grad-flat"><strong>@s.Skill</strong></p>
+                        <span class="grad-badge @(s.Verified ? "good" : s.Evidence == "Not evidenced" ? "warn" : "info")">@s.Evidence</span>
+                        @if (!string.IsNullOrEmpty(s.Level)) { <span class="muted"> you say: @s.Level</span> }
+                    </div>
+                    <div class="grad-gap-why">
+                        <p class="grad-flat muted">@(s.Priority == "Done" ? "" : $"{s.Priority} priority. ")@s.Reason</p>
+                        <p class="grad-flat">@s.Action</p>
+                    </div>
+                    @if (!s.Verified)
                     {
-                        <li>
-                            <strong>@row.Skill</strong>
-                            <span class="grad-badge @(row.Priority == "High" ? "bad" : "warn")">@row.Priority</span>
-                            <div class="muted">@row.JobsRequiring</div>
-                        </li>
+                        <div class="grad-actions">
+                            <button class="btn btn-secondary btn-small" disabled="@(_busy || onPlan)" @onclick="() => AddToPlanAsync(s.Skill)">@(onPlan ? "On your plan" : "Add to plan")</button>
+                            <a class="btn btn-primary btn-small" href="/graduate/skill-lab?skill=@Uri.EscapeDataString(s.Skill)">Prove it</a>
+                        </div>
                     }
-                </ul>
+                </li>
             }
-        </div>
+        </ul>
     </div>
 
-    <div class="card">
-        <div class="card-header"><h3>Recommended steps</h3></div>
-        <ul class="grad-list">
-            @foreach (var step in _gap.RecommendedSteps)
+    <div class="card grad-panel">
+        <div class="grad-panel-head"><h3>Learning plan</h3></div>
+        @if (_plan.Count == 0)
+        {
+            <p class="muted grad-flat">Add a skill above to plan your learning.</p>
+        }
+        <ul class="grad-missions">
+            @foreach (var p in _plan)
             {
-                <li>@step</li>
+                var item = p;
+                <li class="grad-plan-item">
+                    <div class="grad-rows-head"><strong>@item.Title</strong>@if (item.Status == "Completed") { <span class="grad-badge good">Completed</span> }</div>
+                    @if (item.Status == "Completed")
+                    {
+                        <p class="grad-flat muted">@item.Notes</p>
+                    }
+                    else
+                    {
+                        var note = Note(item);
+                        <div class="grad-plan-row">
+                            <input aria-label="What you did to learn: @item.Title" placeholder="What did you study or build? (30 characters or more)"
+                                   value="@note" @oninput="e => _notes[item.Id] = e.Value?.ToString() ?? string.Empty" />
+                            <button class="btn btn-primary btn-small" disabled="@(_busy || note.Trim().Length < 30)" @onclick="() => CompleteAsync(item)">Mark completed</button>
+                        </div>
+                    }
+                </li>
             }
         </ul>
     </div>
 }
-else
-{
-    <div class="empty-state"><div class="empty-icon"><UiIcon Name="target" /></div>Pick a role (or let us guess from your preferences) and press Analyze.</div>
-}
 
 @code {
+    [SupplyParameterFromQuery] public int? JobId { get; set; }
+
+    private GradSkillGapView? _gap;
+    private List<RoadmapItemDto> _plan = [];
+    private object _query = new { };
     private string _role = "";
-    private GradSkillGapModel? _gap;
+    private string _description = "";
+    private readonly Dictionary<int, string> _notes = [];
+    private bool _busy, _ok;
+    private string? _message;
 
     protected override async Task OnInitializedAsync()
     {
         if (!await GuardGraduateAsync()) return;
+        if (JobId is int id) _query = new { jobId = id };
         await LoadAsync();
     }
 
-    private string BuildUrl() =>
-        _role.Length == 0 ? "/api/grad/jobs/skill-gap" : $"/api/grad/jobs/skill-gap?role={Uri.EscapeDataString(_role)}";
+    private string Note(RoadmapItemDto item) => _notes.TryGetValue(item.Id, out var n) ? n : item.Notes ?? "";
 
     private async Task LoadAsync()
     {
         _error = null;
-        _loading = true;
-        StateHasChanged();
-        _gap = await GetJsonAsync<GradSkillGapModel>(BuildUrl());
-        _loading = false;
-        StateHasChanged();
+        var gap = PostJsonAsync<GradSkillGapView>("/api/graduate/skill-gap", _query);
+        var plan = GetJsonAsync<List<RoadmapItemDto>>("/api/grad/roadmap");
+        await Task.WhenAll(gap, plan);
+        if (gap.Result.Error is { } error) _error = error;
+        _gap = gap.Result.Value ?? _gap;
+        _plan = (plan.Result ?? []).Where(p => p.Category == "Skill").ToList();
     }
+
+    private async Task CompareAsync(object query)
+    {
+        _query = query;
+        _message = null;
+        if (JobId is not null) Nav.NavigateTo("/graduate/skill-gap", replace: true);
+        await LoadAsync();
+    }
+
+    private Task RoleChangedAsync(ChangeEventArgs e)
+    {
+        _role = e.Value?.ToString() ?? "";
+        return CompareAsync(_role.Length == 0 ? new { } : new { role = _role });
+    }
+
+    private Task CompareDescriptionAsync() => CompareAsync(new { jobDescription = _description });
+
+    private async Task ResetAsync()
+    {
+        (_role, _description) = ("", "");
+        await CompareAsync(new { });
+    }
+
+    private async Task RunAsync(Func<Task<string?>> action, string done)
+    {
+        if (_busy) return;
+        _busy = true;
+        _message = null;
+        var error = await action();
+        (_ok, _message) = error is null ? (true, done) : (false, error);
+        if (error is null) await LoadAsync();
+        _busy = false;
+    }
+
+    private Task AddToPlanAsync(string skill) => RunAsync(
+        async () => (await PostJsonAsync<RoadmapItemDto>("/api/grad/roadmap", new { title = $"Learn {skill}", category = "Skill" })).Error,
+        $"{skill} added to your plan.");
+
+    private Task CompleteAsync(RoadmapItemDto item) => RunAsync(
+        async () => (await PutJsonAsync<RoadmapItemDto>($"/api/grad/roadmap/{item.Id}", new { status = "Completed", notes = Note(item) })).Error,
+        "Marked as completed.");
 }

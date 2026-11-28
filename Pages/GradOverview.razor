@@ -1,198 +1,173 @@
 @page "/graduate"
 @inherits UniSphere.Api.Components.GradPageBase
-@using System.Net
+@using UniSphere.Api.Dtos
+@using UniSphere.Api.Services
 
-<PageTitle>Career Overview - UniSphere 360+</PageTitle>
+<PageTitle>Dashboard - UniSphere 360+</PageTitle>
 
 <div class="page-header">
-    <h1>Career Overview</h1>
-    <p>Your job search and career progress at a glance</p>
+    <h1>@(_overview is null ? "Dashboard" : $"Welcome back, {_overview.FirstName}")</h1>
+    <p>Where you are, what you have proven, and the one thing to do next.</p>
 </div>
 
 @if (_error is not null)
 {
     <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
 }
-else if (_loading)
+else if (_loading || _overview is null || _journey is null)
 {
-    <div class="loading">Loading overview...</div>
+    <div class="loading">Loading your dashboard...</div>
 }
-else if (_overview is not null)
+else
 {
-    <div class="grad-overview-hero">
-        <div class="hero-text">
-            <h2>Welcome, @_overview.FirstName</h2>
-            <p>@Brief()</p>
+    @if (!_overview.HasCompletedOnboarding)
+    {
+        <div class="alert alert-info grad-setup">
+            <span>Set up your career profile in five short steps so your journey, skill gap and job matches fit you.</span>
+            <a class="btn btn-primary btn-small" href="/graduate/onboarding">Start setup</a>
         </div>
-        <a class="btn btn-primary" href="/graduate/jobs">Find Jobs</a>
-    </div>
+    }
 
-    <div class="grad-stat-grid">
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.ProfileCompletionPercent%</div>
-            <div class="stat-label">Profile completion</div>
-            <a class="btn btn-small" href="/graduate/profile">Improve</a>
-        </div>
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.MatchingJobsCount</div>
-            <div class="stat-label">Matching jobs</div>
-            <a class="btn btn-small" href="/graduate/jobs/matches">View matches</a>
-        </div>
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.SavedJobsCount</div>
-            <div class="stat-label">Saved jobs</div>
-            <a class="btn btn-small" href="/graduate/jobs?view=saved">Saved jobs</a>
-        </div>
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.ApplicationsInProgress</div>
-            <div class="stat-label">Applications in progress</div>
-            <a class="btn btn-small" href="/graduate/applications">My Applications</a>
-        </div>
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.UpcomingFollowUpsCount</div>
-            <div class="stat-label">Follow-ups this week</div>
-            <a class="btn btn-small" href="/graduate/applications">Track</a>
-        </div>
-        <div class="card stat-card">
-            <div class="stat-value">@_overview.RoadmapProgressPercent%</div>
-            <div class="stat-label">Roadmap progress</div>
-            <a class="btn btn-small" href="/graduate/skill-gap/roadmap">Career Roadmap</a>
-        </div>
-    </div>
-
-    <div class="grad-two-col">
-        <div class="card">
-            <div class="card-header"><h3>Next actions</h3></div>
-            @if (_overview.NextActions.Count == 0)
+    <div class="card grad-panel">
+        <div class="grad-dash-top">
+            <div>
+                <p class="muted grad-flat">Level @_journey.CareerLevel of 8. @_journey.CompletedMissions of @_journey.TotalMissions missions done.</p>
+                <p class="grad-xp">@_journey.Xp XP</p>
+            </div>
+            @if (_journey.NextMission is { } next)
             {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="circle-check" /></div>No pending actions.</div>
+                <div class="grad-next">
+                    <div>
+                        <p class="grad-flat"><strong>Next: @next.Title (+@next.Xp XP)</strong></p>
+                        <p class="muted grad-flat">@next.Criteria</p>
+                    </div>
+                    <a class="btn btn-primary btn-small" href="@next.Route">Start</a>
+                </div>
             }
             else
             {
-                <ul class="grad-list">
-                    @foreach (var action in _overview.NextActions)
+                <span class="grad-badge good">Every mission is complete</span>
+            }
+        </div>
+        <GradTrail Journey="_journey" />
+    </div>
+
+    <div class="grad-dash-grid">
+        <div class="card grad-panel grad-span-2">
+            <div class="grad-panel-head"><h3>Readiness</h3><a href="/graduate/reports">Full report</a></div>
+            <div class="grad-meter-grid">
+                @foreach (var d in _report?.Current.Dimensions ?? [])
+                {
+                    <GradMeter Name="@d.Name" Value="d.Percent" />
+                }
+            </div>
+        </div>
+
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>Latest CV analysis</h3><a href="/graduate/cv">Open</a></div>
+            @if (_overview.CvAnalysisScore is int score)
+            {
+                <p class="grad-big">@score/100</p>
+            }
+            else
+            {
+                <p class="muted grad-flat">@(_overview.CvStatus is null ? "Upload your CV to see how a screening system reads it." : "Your CV is uploaded. Open CV Analysis and select Analyze CV.")</p>
+            }
+        </div>
+
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>Skill gaps for @(_gap?.Target ?? "your role")</h3><a href="/graduate/skill-gap">Compare</a></div>
+            @if (Gaps.Count == 0)
+            {
+                <p class="muted grad-flat">No priority gaps for this role.</p>
+            }
+            else
+            {
+                <ul class="grad-rows">
+                    @foreach (var g in Gaps)
                     {
-                        <li>@action</li>
+                        <li><span>@g.Skill</span><span class="grad-badge @(g.Priority == "High" ? "warn" : "")">@g.Evidence</span></li>
                     }
                 </ul>
             }
         </div>
 
-        <div class="card">
-            <div class="card-header"><h3>CV status</h3></div>
-            @if (_overview.CvStatus is null)
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>Best matching jobs</h3><a href="/graduate/jobs">All jobs</a></div>
+            @if (_matches.Count == 0)
             {
-                <p>No CV uploaded yet. Upload one to enable AI analysis and stronger matches.</p>
-                <a class="btn btn-primary btn-small" href="/graduate/cv">CV &amp; Resume Studio</a>
+                <p class="muted grad-flat">No matches yet. Add skills or upload a CV.</p>
             }
             else
             {
-                <p>Latest CV: <strong>@StatusLabel(_overview.CvStatus)</strong>
-                @if (_overview.CvUploadedAtUtc is { } uploaded)
-                {
-                    <span>&middot; uploaded @uploaded.ToString("dd MMM yyyy")</span>
-                }
-                @if (_overview.CvAnalysisScore is { } score)
-                {
-                    <span>&middot; AI score @score/100</span>
-                }
-                </p>
-                <a class="btn btn-small" href="/graduate/cv">CV &amp; Resume Studio</a>
-            }
-        </div>
-    </div>
-
-    <div class="grad-two-col">
-        <div class="card">
-            <div class="card-header"><h3>Top skill gaps</h3></div>
-            @if (_overview.TopSkillGaps.Count == 0)
-            {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="target" /></div>No gaps for your target role right now.</div>
-            }
-            else
-            {
-                <ul class="grad-list">
-                    @foreach (var gap in _overview.TopSkillGaps)
+                <ul class="grad-rows">
+                    @foreach (var m in _matches)
                     {
-                        <li><strong>@gap.Skill</strong> <span class="grad-badge">@gap.Priority</span>
-                            <span class="muted">@gap.JobsRequiring jobs want this</span></li>
+                        <li>
+                            <span><span class="grad-block">@m.Job.Title</span><span class="muted">@m.Job.CompanyName@(m.Job.Source == "Demo" ? " (sample listing)" : "")</span></span>
+                            <span class="grad-badge info">@m.ScorePercent%</span>
+                        </li>
                     }
                 </ul>
-                <a class="btn btn-small" href="/graduate/skill-gap">Skill Gap Analysis</a>
             }
         </div>
 
-        <div class="card">
-            <div class="card-header"><h3>Upcoming events</h3></div>
-            @if (_overview.UpcomingEvents.Count == 0)
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>Portfolio and practice</h3></div>
+            <p class="muted grad-flat">
+                @(_projects.Count == 0 ? "No projects yet." : $"{_projects.Count(p => p.Complete)} of {_projects.Count} projects pass the checks.")
+                @_overview.ApplicationsCount application(s) recorded@(_overview.UpcomingFollowUpsCount > 0 ? $", {_overview.UpcomingFollowUpsCount} follow-up(s) due." : ".")
+            </p>
+            <div class="grad-actions">
+                <a class="btn btn-secondary btn-small" href="/graduate/portfolio">Portfolio</a>
+                <a class="btn btn-secondary btn-small" href="/graduate/interview">Practise an interview</a>
+            </div>
+        </div>
+
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>Achievements</h3></div>
+            @{ var earned = _journey.Levels.Where(l => l.Status == "completed").ToList(); }
+            @if (earned.Count == 0)
             {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="calendar-days" /></div>No upcoming events.</div>
+                <p class="muted grad-flat">Complete level 1 to earn your first badge.</p>
             }
             else
             {
-                <ul class="grad-list">
-                    @foreach (var ev in _overview.UpcomingEvents)
-                    {
-                        <li><strong>@ev.Title</strong>
-                            <div class="muted">@ev.StartsAtUtc.ToString("ddd, dd MMM HH:mm") &middot; @ev.Location</div></li>
-                    }
-                </ul>
-                <a class="btn btn-small" href="/graduate/alumni">Alumni &amp; University Services</a>
+                <div class="grad-chips">@foreach (var l in earned) { <span class="grad-badge good">@l.Badge</span> }</div>
             }
         </div>
-    </div>
 
-    <div class="card">
-        <div class="card-header"><h3>Recent activity</h3></div>
-        @if (_overview.RecentActivity.Count == 0)
-        {
-            <div class="empty-state"><div class="empty-icon"><UiIcon Name="history" /></div>No recent activity yet.</div>
-        }
-        else
-        {
-            <ul class="grad-list">
-                @foreach (var activity in _overview.RecentActivity)
-                {
-                    <li class="muted">@activity.CreatedAtUtc.ToString("dd MMM HH:mm") — @activity.Message</li>
-                }
-            </ul>
-        }
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h3>Career notifications</h3>
-            <a class="btn btn-small" href="/notifications">See all</a>
+        <div class="card grad-panel grad-span-2">
+            <div class="grad-panel-head"><h3>Recent activity</h3></div>
+            @if (_overview.RecentActivity.Count == 0)
+            {
+                <p class="muted grad-flat">Your progress will appear here.</p>
+            }
+            else
+            {
+                <ul class="grad-bullets">
+                    @foreach (var a in _overview.RecentActivity) { <li>@a.Message (@GradUi.Date(a.CreatedAtUtc))</li> }
+                </ul>
+            }
+            @if (_overview.UpcomingEvents.Count > 0)
+            {
+                var ev = _overview.UpcomingEvents[0];
+                <p class="muted">Next campus event: @ev.Title, @GradUi.Date(ev.StartsAtUtc).</p>
+            }
         </div>
-        @if (_notifications is null || _notifications.Count == 0)
-        {
-            <div class="empty-state"><div class="empty-icon"><UiIcon Name="bell" /></div>No notifications yet. Strong new matches, follow-up reminders and career announcements appear here.</div>
-        }
-        else
-        {
-            <ul class="grad-list">
-                @foreach (var notification in _notifications.OrderByDescending(n => n.CreatedAtUtc).Take(4))
-                {
-                    <li>
-                        @if (!notification.IsRead)
-                        {
-                            <span class="grad-badge">New</span>
-                        }
-                        <strong>@notification.Title</strong>
-                        <div class="muted">@Truncate(notification.Body, 160)</div>
-                        <div class="muted">@notification.CreatedAtUtc.ToString("dd MMM, HH:mm")</div>
-                    </li>
-                }
-            </ul>
-        }
     </div>
 }
 
 @code {
-    private GradOverviewModel? _overview;
-    private List<GradNotificationRow>? _notifications;
+    private GraduateOverviewDto? _overview;
+    private JourneyDto? _journey;
+    private GradSkillGapView? _gap;
+    private GradReportView? _report;
+    private List<JobMatchDto> _matches = [];
+    private List<GradProjectView> _projects = [];
 
-    private sealed record GradNotificationRow(int Id, string Title, string Body, DateTime CreatedAtUtc, bool IsRead);
+    private List<SkillStatus> Gaps =>
+        _gap?.Skills.Where(s => s.Priority is "High" or "Medium").Take(4).ToList() ?? [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -204,27 +179,19 @@ else if (_overview is not null)
     {
         _error = null;
         _loading = true;
-        _overview = await GetJsonAsync<GradOverviewModel>("/api/grad/overview");
+        StateHasChanged();
+        var overview = GetJsonAsync<GraduateOverviewDto>("/api/graduate/overview");
+        var journey = GetJsonAsync<JourneyDto>("/api/graduate/journey");
+        var report = GetJsonAsync<GradReportView>("/api/graduate/report");
+        var matches = GetJsonAsync<List<JobMatchDto>>("/api/grad/jobs/matches?limit=3&minScore=1");
+        var projects = GetJsonAsync<List<GradProjectView>>("/api/graduate/portfolio");
+        var gap = PostJsonAsync<GradSkillGapView>("/api/graduate/skill-gap", new { });
+        await Task.WhenAll(overview, journey, report, matches, projects, gap);
+        (_overview, _journey, _report) = (overview.Result, journey.Result, report.Result);
+        _matches = matches.Result ?? [];
+        _projects = projects.Result ?? [];
+        _gap = gap.Result.Value;
         _loading = false;
-        if (_overview is not null)
-            _notifications = await GetJsonAsync<List<GradNotificationRow>>("/api/notifications");
         StateHasChanged();
     }
-
-    private static string Truncate(string text, int max) =>
-        text.Length <= max ? text : text[..max].TrimEnd() + "…";
-
-    private string Brief() =>
-        _overview is null
-            ? ""
-            : $"{_overview.MatchingJobsAboveThreshold} new match(es) above your alert threshold, {_overview.ApplicationsCount} application(s) on record.";
-
-    private static string StatusLabel(string status) => status switch
-    {
-        "Parsed" => "parsed successfully",
-        "Manual" => "manual text ready",
-        "Failed" => "could not auto-extract text (manual entry still works)",
-        "UploadOnly" => "stored, text pending",
-        _ => status
-    };
 }

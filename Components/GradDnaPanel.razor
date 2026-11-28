@@ -1,0 +1,108 @@
+@namespace UniSphere.Api.Components
+@inherits GradPageBase
+@using UniSphere.Api.Controllers
+@* Career DNA: what the graduate reported, what the CV and challenges show, and the AI assessment built from it. *@
+<div class="card grad-panel">
+    <div class="grad-panel-head">
+        <h3>Career DNA</h3>
+        <button class="btn btn-primary btn-small" disabled="@(_busy || _dna is null)" @onclick="GenerateAsync">
+            @(_busy ? "Assessing..." : _dna?.Report is null ? "Generate assessment" : "Refresh assessment")
+        </button>
+    </div>
+    @if (_message is not null) { <div class="alert alert-error">@_message</div> }
+    @if (_error is not null)
+    {
+        <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+    }
+    else if (_dna is null)
+    {
+        <div class="loading">Loading your Career DNA...</div>
+    }
+    else
+    {
+        var report = _dna.Report?.Data;
+        @if (_dna.Stale) { <div class="alert alert-info">Your profile or evidence changed since this assessment. Refresh to include it.</div> }
+        <div class="grad-dna-skills">
+            @SkillRow("You reported", _dna.ReportedSkills.Select(s => s.Level is null ? s.Name : $"{s.Name} ({s.Level})"))
+            @SkillRow("Found in your CV", _dna.CvSkills)
+            @SkillRow("Demonstrated in challenges", _dna.VerifiedSkills)
+            @SkillRow("Inferred by AI, unconfirmed", report?.InferredSkills.Select(f => f.Point) ?? [])
+        </div>
+        <div class="grad-meter-grid">
+            @foreach (var d in _dna.Readiness) { <GradMeter Name="@d.Name" Value="d.Percent" Note="@d.Explanation" /> }
+        </div>
+        @if (report is not null)
+        {
+            <div class="grad-dna-report">
+                <p>@report.Summary</p>
+                <p class="muted">Experience level: @report.ExperienceLevel. @report.ExperienceReason</p>
+                <div class="grad-dna-cols">
+                    @Findings("Strengths", report.Strengths)
+                    @Findings("Gaps", report.Gaps)
+                    @Findings("Roles to consider", report.Roles)
+                </div>
+                <h4>Development priorities</h4>
+                <ul class="grad-bullets">@foreach (var p in report.Priorities) { <li>@p</li> }</ul>
+                <p class="muted grad-small">AI estimate from @_dna.Report!.ProviderName (@_dna.Report.Model), @GradUi.Date(_dna.Report.GeneratedAtUtc).</p>
+            </div>
+        }
+        else
+        {
+            <p class="muted grad-flat">No assessment yet. Add your skills and CV first, then generate it.</p>
+        }
+    }
+</div>
+
+@code {
+    private GradDnaView? _dna;
+    private bool _busy;
+    private string? _message;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        _dna = await GetJsonAsync<GradDnaView>("/api/graduate/dna");
+    }
+
+    private async Task GenerateAsync()
+    {
+        if (_busy) return;
+        (_busy, _message) = (true, null);
+        var (_, error) = await PostJsonAsync<DnaReport>("/api/graduate/dna", new { });
+        _message = error;
+        if (error is null) await LoadAsync();
+        _busy = false;
+    }
+
+    private static RenderFragment SkillRow(string name, IEnumerable<string> items) => __builder =>
+    {
+        var list = items.ToList();
+        <div>
+            <p class="grad-flat"><strong>@name</strong></p>
+            <div class="grad-chips">
+                @if (list.Count == 0) { <span class="muted">None yet</span> }
+                @foreach (var s in list) { <span class="grad-badge">@s</span> }
+            </div>
+        </div>
+    };
+
+    private static RenderFragment Findings(string title, IEnumerable<GraduateAiService.Finding> items) => __builder =>
+    {
+        var list = items.ToList();
+        <div>
+            <h4>@title</h4>
+            @if (list.Count == 0)
+            {
+                <p class="muted grad-flat">Not enough evidence to say.</p>
+            }
+            else
+            {
+                <ul class="grad-findings">
+                    @foreach (var f in list) { <li><strong>@f.Point</strong><span class="muted">@f.Evidence</span></li> }
+                </ul>
+            }
+        </div>
+    };
+}

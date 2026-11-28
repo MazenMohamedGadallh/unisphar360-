@@ -1,0 +1,90 @@
+@namespace UniSphere.Api.Components
+@inherits GradPageBase
+@implements IDisposable
+@using UniSphere.Api.Dtos
+@* A 5-minute drill on the weakest rubric criterion of a session. The server picks the same criterion (InterviewService.WeakestDimension). *@
+<div class="grad-drill">
+    <p class="grad-drill-kicker">Weakest area in this session</p>
+    <p class="grad-flat"><strong>@(_drill?.Dimension ?? Weakest)</strong></p>
+    @if (_message is not null) { <div class="alert alert-error">@_message</div> }
+    @if (_drill is null)
+    {
+        <button class="btn btn-primary btn-small" disabled="@_busy" @onclick="StartAsync"><UiIcon Name="sparkles" /> @(_busy ? "Building drill..." : "Start 5-Min Recovery Drill")</button>
+    }
+    else
+    {
+        <div class="grad-rows-head muted grad-small">
+            <span>Question @(_index + 1) of @_drill.Questions.Count</span>
+            <span role="timer">@(_secondsLeft == 0 ? "Time is up, finish when ready" : $"{_secondsLeft / 60}:{_secondsLeft % 60:00}")</span>
+        </div>
+        <p>@_drill.Questions[_index]</p>
+        <textarea rows="3" aria-label="Drill answer" @bind="_answer" @bind:event="oninput"></textarea>
+        @if (_feedback is { } f)
+        {
+            <p class="grad-small"><strong>@f.Score/10</strong> @f.Feedback</p>
+            @if (f.Completed)
+            {
+                <p class="grad-small"><strong class="@(f.Improved ? "grad-correct" : "")">Drill complete. +@f.XpAwarded bonus XP. @_drill.Dimension: @f.Baseline → @f.DrillAverage/10@(f.Improved ? ", improved." : ", not higher yet.")</strong></p>
+            }
+        }
+        <div class="grad-actions">
+            @if (_feedback is null)
+            {
+                <button class="btn btn-primary btn-small" disabled="@(_busy || _answer.Trim().Length < 10)" @onclick="CoachAsync">@(_busy ? "Coaching..." : "Get coaching")</button>
+            }
+            else if (_feedback.Completed)
+            {
+                @if (!_feedback.Improved) { <button class="btn btn-secondary btn-small" disabled="@_busy" @onclick="StartAsync">@(_busy ? "Building drill..." : "Drill again")</button> }
+            }
+            else
+            {
+                <button class="btn btn-secondary btn-small" @onclick="NextQuestion">Next micro-question</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int SessionId { get; set; }
+    [Parameter, EditorRequired] public string Weakest { get; set; } = "";
+
+    private RecoveryDrillDto? _drill;
+    private DrillAnswerDto? _feedback;
+    private int _index, _secondsLeft = 300;
+    private string _answer = "";
+    private bool _busy;
+    private string? _message;
+    private System.Threading.Timer? _timer;
+
+    private async Task StartAsync()
+    {
+        if (_busy) return;
+        (_busy, _message) = (true, null);
+        var (drill, error) = await PostJsonAsync<RecoveryDrillDto>("/api/graduate/interview/recovery-drill", new { sessionId = SessionId });
+        _message = error;
+        if (drill is not null)
+        {
+            (_drill, _index, _answer, _feedback, _secondsLeft) = (drill, 0, "", null, 300);
+            _timer?.Dispose();
+            _timer = new System.Threading.Timer(_ => InvokeAsync(() =>
+            {
+                if (_secondsLeft > 0) { _secondsLeft--; StateHasChanged(); }
+            }), null, 1000, 1000);
+        }
+        _busy = false;
+    }
+
+    private async Task CoachAsync()
+    {
+        if (_busy || _drill is null) return;
+        (_busy, _message) = (true, null);
+        var (feedback, error) = await PostJsonAsync<DrillAnswerDto>("/api/graduate/interview/recovery-drill/answer",
+            new { drillId = _drill.DrillId, index = _index, answerText = _answer });
+        (_feedback, _message) = (feedback, error);
+        _busy = false;
+    }
+
+    private void NextQuestion() => (_index, _answer, _feedback) = (_index + 1, "", null);
+
+    public void Dispose() => _timer?.Dispose();
+}

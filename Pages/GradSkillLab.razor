@@ -1,0 +1,193 @@
+@page "/graduate/skill-lab"
+@inherits UniSphere.Api.Components.GradPageBase
+@using UniSphere.Api.Services
+
+<PageTitle>Skill Proof Lab - UniSphere 360+</PageTitle>
+
+<div class="page-header">
+    <h1>Skill Proof Lab</h1>
+    <p>Show what you can do. Each challenge has scenario questions and a written task. Your answers are read, never executed.</p>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+}
+else if (_lab is null)
+{
+    <div class="loading">Loading the lab...</div>
+}
+else
+{
+    <div class="grad-lab">
+        <div class="grad-lab-side">
+            <div class="card grad-panel">
+                <div class="grad-panel-head"><h3>New challenge</h3></div>
+                <div class="form-group">
+                    <label for="labSkill">Skill</label>
+                    <select id="labSkill" @bind="_skill">
+                        @foreach (var s in _lab.Skills) { <option value="@s">@s</option> }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="labLevel">Difficulty</label>
+                    <select id="labLevel" @bind="_difficulty">
+                        <option>Easy</option><option>Medium</option><option>Hard</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" disabled="@(_busy is not null)" @onclick="StartAsync">@(_busy == "start" ? "Preparing..." : "Get challenge")</button>
+                <p class="muted grad-small">Pass mark: @_lab.PassScore/100. Questions are 60 points and the written task 40, graded by AI.</p>
+            </div>
+
+            <div class="card grad-panel">
+                <div class="grad-panel-head"><h3>Your attempts</h3></div>
+                @if (_lab.Attempts.Count == 0) { <p class="muted grad-flat">No attempts yet.</p> }
+                <ul class="grad-attempts">
+                    @foreach (var a in _lab.Attempts)
+                    {
+                        var item = a;
+                        <li>
+                            <button type="button" class="@(item.Id == _openId ? "selected" : "")" aria-pressed="@(item.Id == _openId)" @onclick="() => Open(item)">
+                                <span><span class="grad-block">@item.Skill, @item.Difficulty</span><span class="muted">@GradUi.Date(item.CreatedAtUtc)</span></span>
+                                <span class="grad-badge @(item.SubmittedAtUtc is null ? "" : item.Passed ? "good" : "bad")">@(item.SubmittedAtUtc is null ? "Open" : $"{item.Score}/100")</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="grad-lab-main">
+            @if (_message is not null) { <div class="alert alert-error">@_message</div> }
+            @if (Attempt is not { } at)
+            {
+                <div class="card grad-panel"><p class="muted grad-flat">Choose a skill and get a challenge, or open one of your attempts.</p></div>
+            }
+            else
+            {
+                var done = at.SubmittedAtUtc is not null;
+                @if (done)
+                {
+                    <div class="card grad-panel">
+                        <div class="grad-panel-head"><h3>@(at.Passed ? "Passed" : "Not passed yet"): @at.Score/100</h3></div>
+                        <p>@at.Feedback</p>
+                        @if ((at.Improvements?.Count ?? 0) == 0)
+                        {
+                            <p class="muted grad-flat">No further improvements suggested.</p>
+                        }
+                        else
+                        {
+                            <ul class="grad-bullets">@foreach (var i in at.Improvements!) { <li>@i</li> }</ul>
+                        }
+                    </div>
+                }
+                <div class="card grad-panel">
+                    <div class="grad-panel-head"><h3>@at.Skill, @at.Difficulty</h3></div>
+                    <p class="grad-pre grad-flat">@at.Scenario</p>
+                </div>
+                @for (var qi = 0; qi < at.Questions.Count; qi++)
+                {
+                    var i = qi;
+                    var q = at.Questions[i];
+                    <div class="card grad-panel">
+                        <fieldset class="grad-question" disabled="@done">
+                            <legend class="grad-pre">@(i + 1). @q.Question</legend>
+                            @for (var oi = 0; oi < q.Options.Count; oi++)
+                            {
+                                var j = oi;
+                                <label class="grad-option">
+                                    <input type="radio" name="q@(i)" checked="@(_answers.TryGetValue(i, out var picked) && picked == j)" @onchange="() => _answers[i] = j" />
+                                    <span>@q.Options[j]@if (at.Review?[i].CorrectIndex == j) { <strong class="grad-correct"> Correct answer</strong> }</span>
+                                </label>
+                            }
+                        </fieldset>
+                        @if (at.Review is { } review)
+                        {
+                            <p class="muted grad-small">@(review[i].Correct ? "You answered correctly. " : "Your answer was not correct. ")@review[i].Explanation</p>
+                        }
+                    </div>
+                }
+                <div class="card grad-panel">
+                    <div class="grad-panel-head"><h3>Written task</h3></div>
+                    <p class="grad-pre">@at.Task</p>
+                    <p class="muted grad-small">Graded on: @string.Join(", ", at.Criteria).</p>
+                    @if (done)
+                    {
+                        <p class="grad-pre muted grad-flat">@at.Written</p>
+                    }
+                    else
+                    {
+                        <textarea rows="8" maxlength="4000" aria-label="Your answer" @bind="_written" @bind:event="oninput"></textarea>
+                        <div class="grad-actions">
+                            <button class="btn btn-primary" disabled="@(_busy is not null)" @onclick="SubmitAsync">@(_busy == "submit" ? "Grading..." : "Submit for grading")</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "skill")] public string? SkillQuery { get; set; }
+
+    private GradLabView? _lab;
+    private string _skill = "";
+    private string _difficulty = "Medium";
+    private int? _openId;
+    private readonly Dictionary<int, int> _answers = [];
+    private string _written = "";
+    private string? _busy;
+    private string? _message;
+
+    private LabAttemptDto? Attempt => _lab?.Attempts.FirstOrDefault(a => a.Id == _openId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await GuardGraduateAsync()) return;
+        await LoadAsync();
+        if (_lab is not null)
+            _skill = _lab.Skills.FirstOrDefault(s => s.Equals(SkillQuery, StringComparison.OrdinalIgnoreCase)) ?? _lab.Skills.FirstOrDefault() ?? "";
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        _lab = await GetJsonAsync<GradLabView>("/api/graduate/lab");
+    }
+
+    private void Open(LabAttemptDto a)
+    {
+        _openId = a.Id;
+        _answers.Clear();
+        _written = "";
+        _message = null;
+    }
+
+    private async Task StartAsync()
+    {
+        if (_busy is not null) return;
+        (_busy, _message) = ("start", null);
+        var (next, error) = await PostJsonAsync<LabAttemptDto>("/api/graduate/lab", new { skill = _skill, difficulty = _difficulty });
+        if (next is not null)
+        {
+            await LoadAsync();
+            Open(next);
+        }
+        _message = error;
+        _busy = null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_busy is not null || Attempt is not { } at) return;
+        if (Enumerable.Range(0, at.Questions.Count).Any(i => !_answers.ContainsKey(i))) { _message = "Answer every question first."; return; }
+        if (_written.Trim().Length < 40) { _message = "Write at least 40 characters for the written task."; return; }
+        (_busy, _message) = ("submit", null);
+        var (_, error) = await PostJsonAsync<LabAttemptDto>($"/api/graduate/lab/{at.Id}/submit",
+            new { answers = Enumerable.Range(0, at.Questions.Count).Select(i => _answers[i]).ToList(), written = _written });
+        if (error is null) await LoadAsync();
+        _message = error;
+        _busy = null;
+    }
+}

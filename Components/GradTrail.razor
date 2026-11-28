@@ -1,0 +1,32 @@
+@namespace UniSphere.Api.Components
+@using UniSphere.Api.Services
+@* The eight Career Journey levels as one route; each level opens the next. *@
+<ol class="grad-trail">
+    @foreach (var l in Journey.Levels)
+    {
+        var level = l;
+        <li class="@level.Status @(Selected == level.Level ? "selected" : "")">
+            @if (OnSelect.HasDelegate)
+            {
+                <button type="button" aria-pressed="@(Selected == level.Level)" aria-label="Level @level.Level: @level.Title, @level.Status"
+                        @onclick="() => OnSelect.InvokeAsync(level.Level)">
+                    <span class="grad-trail-dot">@level.Level</span>
+                    <span class="grad-trail-name">@level.Title</span>
+                </button>
+            }
+            else
+            {
+                <div>
+                    <span class="grad-trail-dot">@level.Level</span>
+                    <span class="grad-trail-name">@level.Title</span>
+                </div>
+            }
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public JourneyDto Journey { get; set; } = default!;
+    [Parameter] public int? Selected { get; set; }
+    [Parameter] public EventCallback<int> OnSelect { get; set; }
+}

@@ -1,0 +1,170 @@
+@namespace UniSphere.Api.Components
+@inherits GradPageBase
+@using UniSphere.Api.Dtos
+@inject IJSRuntime JS
+@* AI help for one job: "prepare" (keyword gaps, CV bullets, 3-question mini interview) or "outreach" (cover letter and pitch). *@
+<div class="card grad-panel grad-jobai">
+    <div class="grad-panel-head">
+        <h3>@(Mode == "prepare" ? $"Prepare for {Title} · {Company}" : $"Pitch & cover letter · {Company}")</h3>
+        <button class="btn btn-ghost btn-small" @onclick="() => OnClose.InvokeAsync()">Close</button>
+    </div>
+    @if (_message is not null) { <div class="alert alert-error">@_message</div> }
+
+    @if (Mode == "prepare")
+    {
+        @if (_prep is null)
+        {
+            @if (_busy) { <div class="loading">Comparing your CV with this job...</div> }
+            else if (_message is not null)
+            {
+                <div class="grad-actions">
+                    <button class="btn btn-primary btn-small" @onclick="PrepareAsync">Try again</button>
+                    <a class="btn btn-secondary btn-small" href="/graduate/cv">Open CV Analysis</a>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="grad-flat"><strong>ATS keyword gaps</strong></p>
+            @if (_prep.MissingKeywords.Count == 0)
+            {
+                <p class="muted">No missing keywords found for this job.</p>
+            }
+            else
+            {
+                <ul class="grad-checks">
+                    @foreach (var k in _prep.MissingKeywords)
+                    {
+                        var key = k;
+                        <li><label><input type="checkbox" checked="@_done.Contains(key)" @onchange="() => Toggle(key)" /> <span class="@(_done.Contains(key) ? "grad-strike muted" : "")">@key</span></label></li>
+                    }
+                </ul>
+            }
+            <p class="muted grad-small">Only add a keyword to your CV if you can back it up.</p>
+
+            @if (_prep.BulletImprovements.Count > 0)
+            {
+                <p class="grad-flat grad-gap-top"><strong>CV bullet improvements</strong></p>
+                @foreach (var b in _prep.BulletImprovements)
+                {
+                    <div class="grad-bullet-card">
+                        @if (!string.IsNullOrEmpty(b.Keyword)) { <p class="grad-flat grad-xp-tag">@b.Keyword</p> }
+                        @if (b.Original is not null) { <p class="grad-flat muted grad-strike">@b.Original</p> }
+                        <p class="grad-flat">@b.Improved</p>
+                    </div>
+                }
+            }
+
+            <p class="grad-flat grad-gap-top"><strong>3-question mini interview</strong></p>
+            @for (var qi = 0; qi < _prep.Interview.Questions?.Count; qi++)
+            {
+                var q = _prep.Interview.Questions![qi];
+                var n = qi + 1;
+                <div class="grad-bullet-card">
+                    <p><strong>@n. @q.QuestionText</strong></p>
+                    <textarea rows="3" aria-label="Answer to question @n" placeholder="Practise your answer..." value="@Answer(q.Id)" @oninput="@(e => _answers[q.Id] = e.Value?.ToString() ?? string.Empty)"></textarea>
+                    <div class="grad-actions">
+                        <button class="btn btn-primary btn-small" disabled="@(_coaching.Contains(q.Id) || Answer(q.Id).Trim().Length < 10)" @onclick="() => CoachAsync(q)">@(_coaching.Contains(q.Id) ? "Coaching..." : "Coach my answer")</button>
+                    </div>
+                    @if (_graded.TryGetValue(q.Id, out var g) && g.Feedback is not null)
+                    {
+                        <p class="grad-small"><strong>@g.FeedbackScore/10</strong> @g.Feedback</p>
+                        @if (g.Improvements.Count > 0) { <ul class="grad-bullets">@foreach (var i in g.Improvements) { <li>@i</li> }</ul> }
+                    }
+                </div>
+            }
+        }
+    }
+    else
+    {
+        <div class="grad-plan-row">
+            <select aria-label="Tone" @bind="_tone">
+                <option>Formal</option>
+                <option>Direct</option>
+            </select>
+            <button class="btn btn-primary btn-small" disabled="@_busy" @onclick="OutreachAsync">@(_busy ? "Drafting..." : _outreach is null ? "Generate drafts" : "Regenerate")</button>
+        </div>
+        @if (_outreach is not null)
+        {
+            @foreach (var (label, text, rows) in new[] { ("Cover letter", _outreach.CoverLetter, 10), ("LinkedIn / recruiter pitch", _outreach.Pitch, 4) })
+            {
+                var l = label;
+                var t = text;
+                <div class="grad-gap-top">
+                    <div class="grad-rows-head">
+                        <strong>@l</strong>
+                        <button class="btn btn-secondary btn-small" @onclick="() => CopyAsync(l, t)">@(_copied == l ? "Copied" : "Copy")</button>
+                    </div>
+                    <textarea readonly rows="@rows" aria-label="@l" value="@t"></textarea>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Mode { get; set; } = "prepare";
+    [Parameter, EditorRequired] public int JobId { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Company { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private JobPrepDto? _prep;
+    private OutreachDto? _outreach;
+    private readonly HashSet<string> _done = [];
+    private readonly Dictionary<int, string> _answers = [];
+    private readonly Dictionary<int, InterviewQuestionDto> _graded = [];
+    private readonly HashSet<int> _coaching = [];
+    private string _tone = "Formal";
+    private string? _message, _copied;
+    private bool _busy;
+
+    // Preparing creates a practice session, so it runs once when the panel opens, not on every render.
+    protected override Task OnInitializedAsync() => Mode == "prepare" ? PrepareAsync() : Task.CompletedTask;
+
+    private string Answer(int id) => _answers.TryGetValue(id, out var a) ? a : "";
+
+    private void Toggle(string key)
+    {
+        if (!_done.Remove(key)) _done.Add(key);
+    }
+
+    private async Task PrepareAsync()
+    {
+        (_busy, _message) = (true, null);
+        (_prep, _message) = await PostJsonAsync<JobPrepDto>($"/api/graduate/jobs/{JobId}/prepare", new { });
+        _busy = false;
+    }
+
+    private async Task CoachAsync(InterviewQuestionDto q)
+    {
+        if (_prep is null || !_coaching.Add(q.Id)) return;
+        var (graded, error) = await PostJsonAsync<InterviewQuestionDto>(
+            $"/api/grad/interview/sessions/{_prep.Interview.Id}/questions/{q.Id}/answer", new { answerText = Answer(q.Id) });
+        if (graded is not null) _graded[q.Id] = graded;
+        _message = error;
+        _coaching.Remove(q.Id);
+    }
+
+    private async Task OutreachAsync()
+    {
+        if (_busy) return;
+        (_busy, _message, _copied) = (true, null, null);
+        var (draft, error) = await PostJsonAsync<OutreachDto>($"/api/graduate/jobs/{JobId}/outreach", new { tone = _tone });
+        (_outreach, _message) = (draft ?? _outreach, error);
+        _busy = false;
+    }
+
+    private async Task CopyAsync(string label, string text)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            _copied = label;
+        }
+        catch
+        {
+            _message = "Clipboard is unavailable. Select the text and copy it manually.";
+        }
+    }
+}

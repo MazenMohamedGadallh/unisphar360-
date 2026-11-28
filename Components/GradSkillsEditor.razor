@@ -1,0 +1,56 @@
+@namespace UniSphere.Api.Components
+@inherits GradPageBase
+@using UniSphere.Api.Dtos
+@* Skill editor for onboarding. Every change saves immediately. *@
+@if (_message is not null) { <div class="alert alert-error">@_message</div> }
+<div class="grad-plan-row">
+    <input aria-label="Skill, tool or technology" placeholder="Skill, tool or technology" maxlength="60" @bind="_name" @bind:event="oninput" />
+    <select aria-label="Your level" @bind="_level">
+        <option value="">Level (optional)</option>
+        <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+    </select>
+    <button class="btn btn-primary btn-small" disabled="@(_busy || string.IsNullOrWhiteSpace(_name))" @onclick="AddAsync">Add skill</button>
+</div>
+@if (Skills.Count == 0)
+{
+    <p class="muted grad-small">No skills added yet.</p>
+}
+<div class="grad-chips">
+    @foreach (var s in Skills)
+    {
+        var skill = s;
+        <span class="grad-skill-chip">
+            @skill.Name @if (skill.Level is not null) { <span class="muted">@skill.Level</span> }
+            <button type="button" aria-label="Remove @skill.Name" disabled="@_busy" @onclick="() => RemoveAsync(skill)">&times;</button>
+        </span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GraduateSkillDto> Skills { get; set; } = [];
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private string _name = "";
+    private string _level = "";
+    private bool _busy;
+    private string? _message;
+
+    private async Task AddAsync()
+    {
+        if (_busy || string.IsNullOrWhiteSpace(_name)) return;
+        _busy = true;
+        var (_, error) = await PostJsonAsync<GraduateSkillDto>("/api/grad/profile/skills", new { name = _name.Trim(), level = _level.Length == 0 ? null : _level });
+        _message = error;
+        if (error is null) { _name = ""; await OnChanged.InvokeAsync(); }
+        _busy = false;
+    }
+
+    private async Task RemoveAsync(GraduateSkillDto skill)
+    {
+        if (_busy) return;
+        _busy = true;
+        _message = await DeleteAsync($"/api/grad/profile/skills/{skill.Id}");
+        if (_message is null) await OnChanged.InvokeAsync();
+        _busy = false;
+    }
+}

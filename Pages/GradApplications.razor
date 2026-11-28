@@ -41,11 +41,7 @@
         <div class="form-group">
             <label for="grAppStatus">Status</label>
             <select id="grAppStatus" @bind="_status">
-                <option>Applied</option>
-                <option>Interview</option>
-                <option>Offer</option>
-                <option>Rejected</option>
-                <option>Withdrawn</option>
+                @foreach (var st in UniSphere.Api.Services.JobApplicationService.Statuses) { <option>@st</option> }
             </select>
         </div>
         <div class="form-group">
@@ -54,7 +50,7 @@
         </div>
         <div class="form-group">
             <label for="grAppNotes">Notes</label>
-            <input id="grAppNotes" @bind-value="_notes" @bind-value:event="oninput" placeholder="Recruiter: Sara, phone screen Friday" />
+            <input id="grAppNotes" @bind-value="_notes" @bind-value:event="oninput" placeholder="Recruiter contact, feedback received, prep notes" />
         </div>
         <button class="btn btn-primary" @onclick="AddAsync" disabled="@(!CanAdd())">Add</button>
     </div>
@@ -78,6 +74,23 @@ else if (_items.Count == 0)
 }
 else
 {
+    @if (_analytics is { Total: > 0 } a)
+    {
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>What your applications show</h3></div>
+            <p class="grad-flat">@a.ReachedInterview of @a.Total reached an interview or assessment (@a.InterviewRatePercent%).</p>
+            <p class="muted">Roles you target most: @string.Join(", ", a.TopRoles.Select(r => $"{r.Name} ({r.Count})")).</p>
+            @if (a.UnevidencedSkills.Count > 0)
+            {
+                <div class="grad-chips"><span class="muted">Asked for by those jobs, not evidenced by you:</span>@foreach (var sk in a.UnevidencedSkills) { <span class="grad-badge warn">@sk.Name (@sk.Count)</span> }</div>
+            }
+            @foreach (var i in a.Insights) { <p class="muted grad-flat">@i</p> }
+        </div>
+    }
+    @if (_drafting is { } d)
+    {
+        <GradJobAi @key="d" Mode="outreach" JobId="d.JobId" Title="@d.Title" Company="@d.Company" OnClose="() => _drafting = null" />
+    }
     <div class="clips">
         <table>
             <thead>
@@ -105,15 +118,19 @@ else
                             {
                                 <div class="muted">@app.Notes</div>
                             }
+                            <label class="grad-interview-date muted">Interview:
+                                <input type="date" value="@app.InterviewAtUtc?.ToString("yyyy-MM-dd")" @onchange="e => SetInterviewAsync(app, e.Value?.ToString())" />
+                            </label>
+                            @* Drafts need a job description, so only rows linked to a listing offer them. *@
+                            @if (app.JobListingId is int jobId)
+                            {
+                                <div><button class="btn btn-small btn-secondary" @onclick="() => _drafting = (jobId, app.JobTitle, app.CompanyName)">Draft Pitch / Cover Letter</button></div>
+                            }
                         </td>
                         <td>@app.CompanyName</td>
                         <td>
                             <select value="@app.Status" @onchange='e => ChangeStatusAsync(app, e.Value?.ToString() ?? app.Status)'>
-                                <option>Applied</option>
-                                <option>Interview</option>
-                                <option>Offer</option>
-                                <option>Rejected</option>
-                                <option>Withdrawn</option>
+                                @foreach (var st in UniSphere.Api.Services.JobApplicationService.Statuses) { <option>@st</option> }
                             </select>
                         </td>
                         <td class="muted">@app.AppliedAtUtc.ToString("d MMM yyyy")</td>
@@ -138,6 +155,8 @@ else
     private DateTime? _followUp;
     private string _notes = "";
     private string? _addWarning;
+    private UniSphere.Api.Dtos.ApplicationAnalyticsDto? _analytics;
+    private (int JobId, string Title, string Company)? _drafting;
 
     private List<GradApplicationModel> SortedItems =>
         _items
@@ -162,6 +181,7 @@ else
         if (items is not null) _items = items;
         var summary = await GetJsonAsync<GradApplicationSummaryModel>("/api/grad/applications/summary");
         if (summary is not null) _summary = summary;
+        _analytics = await GetJsonAsync<UniSphere.Api.Dtos.ApplicationAnalyticsDto>("/api/grad/applications/analytics") ?? _analytics;
         _loading = false;
         StateHasChanged();
     }
@@ -199,6 +219,14 @@ else
         };
         var error = await PutExpectNoBodyAsync($"/api/grad/applications/{app.Id}", payload);
         if (error is not null) { _error = error; StateHasChanged(); return; }
+        await LoadAsync();
+    }
+
+    private async Task SetInterviewAsync(GradApplicationModel app, string? date)
+    {
+        if (!DateTime.TryParse(date, out var day)) return;
+        var error = await PutExpectNoBodyAsync($"/api/grad/applications/{app.Id}", new { interviewAtUtc = day.ToString("yyyy-MM-dd") });
+        if (error is not null) { _error = "Could not save the interview date. " + error; return; }
         await LoadAsync();
     }
 
