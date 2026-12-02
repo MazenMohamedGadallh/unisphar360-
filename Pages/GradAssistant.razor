@@ -11,9 +11,10 @@
 @if (_ready)
 {
     <div class="card" style="height:640px; display:flex; flex-direction:column;">
-        <ChatPanel ElementId="grad-chat-messages" ShowConversations="false"
+        @* RagOnly: answers come from the RAG service, grounded in this graduate's CV, profile, plan and job activity. *@
+        <ChatPanel ElementId="grad-chat-messages" ShowConversations="false" RagOnly="true"
                    Title="AI Career Assistant"
-                   ContextNote="Knows your profile, target roles and job activity"
+                   ContextNote="Answers from your CV, profile, plan and job activity"
                    EmptyHint="Ask about applications, interviews, skills or your next career step."
                    InputPlaceholder="Ask a career question…"
                    Suggestions='new[] { "How can I improve my CV for SWE roles?", "What skills am I missing for my target role?", "Draft a follow-up email for an application", "Give me interview tips for my next stage" }' />

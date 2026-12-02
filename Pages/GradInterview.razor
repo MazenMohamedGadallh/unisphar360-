@@ -18,7 +18,7 @@
         </div>
         <div class="form-group">
             <label for="grIntType">Interview type</label>
-            <select id="grIntType" @bind="_type">
+            <select id="grIntType" @bind="_type" disabled="@IsBank" title="@(IsBank ? "Career-site questions are about you, your experience and your motivation." : null)">
                 <option value="Technical">Technical</option>
                 <option value="HR">HR</option>
                 <option value="Behavioral">Behavioral (STAR)</option>
@@ -34,14 +34,19 @@
         </div>
         <div class="form-group">
             <label for="grIntMode">Question source</label>
-            <select id="grIntMode" @bind="_useAi">
-                <option value="false">Curated bank (no AI key needed)</option>
-                <option value="true">AI-generated (requires AI key)</option>
+            <select id="grIntMode" @bind="_source">
+                <option value="curated">Curated bank (no AI key needed)</option>
+                <option value="common">Common interview questions (career sites)</option>
+                <option value="competency">Competency questions, STAR (career sites)</option>
+                <option value="ai">AI-generated (requires AI key)</option>
             </select>
         </div>
     </div>
     <button class="btn btn-primary" @onclick="StartAsync" disabled="@_starting">@(_starting ? "Preparing..." : "Start session")</button>
-    <p class="muted grad-small">Without an AI key configured, choose the curated bank: real questions, standard grading.</p>
+    <p class="muted grad-small">
+        @(IsBank ? "Questions from public career-advice sites (Indeed, Prospects, Working Options, National Careers Service), with a link to each source. For competency questions, answer with STAR: Situation, Task, Action, Result."
+                 : "Without an AI key configured, choose the curated bank or the career-site questions.")
+    </p>
 </div>
 
 @if (_error is not null)
@@ -68,7 +73,7 @@ else
                     var s = session;
                     <li>
                         <div>
-                            <p class="grad-flat"><strong>@s.TargetRole</strong> <span class="grad-badge">@s.InterviewType</span> <span class="grad-badge">@s.Difficulty</span> <span class="grad-badge">@(s.QuestionSource == "Ai" ? "AI-Generated" : "Curated Bank")</span></p>
+                            <p class="grad-flat"><strong>@s.TargetRole</strong> <span class="grad-badge">@s.InterviewType</span> <span class="grad-badge">@s.Difficulty</span> <span class="grad-badge">@(s.QuestionSource switch { "Ai" => "AI-Generated", "CareerSites" => "Career sites", _ => "Curated Bank" })</span></p>
                             <p class="grad-flat muted">@s.AnsweredCount/@s.TotalCount answered, @GradUi.Date(s.CreatedAtUtc)</p>
                         </div>
                         <div class="grad-actions">
@@ -99,7 +104,11 @@ else
                 var q = question;
                 qIndex++;
                 <div class="interview-qa grad-qa">
-                    <p><strong>Q@qIndex:</strong> @q.QuestionText</p>
+                    <p class="grad-flat"><strong>Q@(qIndex):</strong> @q.QuestionText</p>
+                    @if (q.SourceUrl is not null)
+                    {
+                        <p class="muted grad-small grad-q-source">Source: <a href="@q.SourceUrl" target="_blank" rel="noopener noreferrer">@q.SourceTitle</a></p>
+                    }
                     <textarea rows="3" value="@Draft(q.Id)" @oninput="@(e => _drafts[q.Id] = e.Value?.ToString() ?? string.Empty)" placeholder="Type your answer..."></textarea>
                     <div class="grad-actions">
                         <button class="btn btn-primary btn-small" @onclick="() => AnswerAsync(q)" disabled="@(Draft(q.Id).Trim().Length <= 8 || _busy.Contains(q.Id))">
@@ -150,7 +159,8 @@ else
     private string _role = "Backend Developer";
     private string _type = "Technical";
     private string _difficulty = "Medium";
-    private string _useAi = "false";
+    private string _source = "curated";
+    private bool IsBank => _source is "common" or "competency";
     private bool _starting;
     private readonly Dictionary<int, string> _drafts = [];
     private readonly HashSet<int> _busy = [];
@@ -192,7 +202,8 @@ else
         var (value, error) = await PostJsonAsync<InterviewSessionDto>("/api/grad/interview/sessions", new
         {
             targetRole = string.IsNullOrWhiteSpace(_role) ? null : _role.Trim()[..Math.Min(_role.Trim().Length, 80)],
-            useAi = bool.Parse(_useAi),
+            useAi = _source == "ai",
+            questionBank = IsBank ? _source : null,
             interviewType = _type,
             difficulty = _difficulty
         });

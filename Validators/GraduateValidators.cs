@@ -1,5 +1,6 @@
 using FluentValidation;
 using UniSphere.Api.Dtos;
+using UniSphere.Api.Services;
 
 namespace UniSphere.Api.Validators;
 
@@ -115,6 +116,9 @@ public class InterviewSessionCreateRequestValidator : AbstractValidator<Intervie
     public InterviewSessionCreateRequestValidator()
     {
         RuleFor(x => x.TargetRole).MaximumLength(80);
+        RuleFor(x => x.QuestionBank)
+            .Must(b => b is null || InterviewQuestionBank.Banks.ContainsKey(b.Trim().ToLowerInvariant()))
+            .WithMessage("Question bank must be one of: " + string.Join(", ", InterviewQuestionBank.Banks.Keys) + ".");
     }
 }
 

@@ -36,7 +36,7 @@ public sealed class CvAnalysisEngine(ICvModelClient model)
             Field = new CvFieldInsight(
                 m.PredictedField, m.Field, (int)Math.Round(m.FieldProbability * 100),
                 [.. m.TopFields.Select(f => new CvFieldShare(f.Field, (int)Math.Round(f.Probability * 100)))],
-                m.MatchedTerms, m.MissingTerms, m.ModelAccuracy)
+                m.MatchedTerms, m.MissingTerms, m.ModelAccuracy, m.RequestedField, m.FieldMatchedBy)
         };
         return (result, ProviderName, m.ModelVersion);
     }
@@ -82,4 +82,5 @@ public sealed record CvFieldShare(string Field, int Percent);
 /// <summary>Which field the CV reads as, which field it was measured against, and that field's key terms.</summary>
 public sealed record CvFieldInsight(
     string PredictedField, string Field, int FieldPercent, IReadOnlyList<CvFieldShare> TopFields,
-    IReadOnlyList<string> MatchedTerms, IReadOnlyList<string> MissingTerms, double? ModelAccuracy);
+    IReadOnlyList<string> MatchedTerms, IReadOnlyList<string> MissingTerms, double? ModelAccuracy,
+    string? RequestedField = null, string FieldMatchedBy = "cv"); // FieldMatchedBy: exact | closest | unrecognised | cv

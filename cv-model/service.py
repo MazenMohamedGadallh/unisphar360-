@@ -12,7 +12,8 @@ app = FastAPI(title="UniSphere CV model")
 
 class AnalyzeRequest(BaseModel):
     text: str = Field(min_length=1, max_length=200_000)
-    targetField: str | None = None
+    # Free text: the graduate's own words for the field; mapped to the closest of the model's fields.
+    targetField: str | None = Field(default=None, max_length=120)
 
 
 @app.get("/health")
@@ -28,10 +29,7 @@ def fields() -> list[str]:
 
 @app.post("/analyze")
 def analyze_cv(request: AnalyzeRequest) -> dict:
-    model = load_model()
-    if request.targetField and request.targetField.strip().lower() not in {f.lower() for f in model.fields}:
-        raise HTTPException(status_code=400, detail=f"Unknown field: {request.targetField}")
     try:
-        return analyze(request.text, request.targetField, model)
+        return analyze(request.text, request.targetField, load_model())
     except ValueError as ex:
         raise HTTPException(status_code=422, detail=str(ex)) from ex

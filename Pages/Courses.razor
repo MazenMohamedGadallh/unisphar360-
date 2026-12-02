@@ -15,7 +15,11 @@
         <NavLink href="/university/browse" class="back-link"><UiIcon Name="arrow-left" /> Back to Courses</NavLink>
     </div>
 
-    @if (_course is null)
+    @if (_notFound)
+    {
+        <div class="empty-state">This course was not found.</div>
+    }
+    else if (_course is null)
     {
         <div class="loading">Loading course...</div>
     }
@@ -149,6 +153,7 @@ else
 
     private List<CourseDto>? _courses;
     private CourseDto? _course;
+    private bool _notFound;
     private List<MaterialDto>? _materials;
     private bool _materialsAllowed;
     private int? _openMaterialId;
@@ -171,7 +176,9 @@ else
             _course = null;
             _materials = null;
             _openMaterialId = null;
-            _course = await Http.GetFromJsonAsync<CourseDto>($"/api/courses/{Id}");
+            _notFound = false;
+            try { _course = await Http.GetFromJsonAsync<CourseDto>($"/api/courses/{Id}"); }
+            catch (HttpRequestException) { _notFound = true; return; }
             // Students only see materials of courses they take or that belong to their year.
             var response = await Http.GetAsync($"/api/university/me/materials?courseId={Id}&pageSize=50");
             _materialsAllowed = response.IsSuccessStatusCode;

@@ -19,7 +19,7 @@ public sealed record CvModelResult(
     IReadOnlyList<CvFieldMatch> TopFields, IReadOnlyList<CvModelBreakdown> Breakdown,
     IReadOnlyList<string> MatchedTerms, IReadOnlyList<string> MissingTerms, IReadOnlyList<string> Sections,
     IReadOnlyList<string> Strengths, IReadOnlyList<string> Weaknesses, IReadOnlyList<string> Suggestions,
-    string ModelVersion, double? ModelAccuracy);
+    string ModelVersion, double? ModelAccuracy, string? RequestedField = null, string FieldMatchedBy = "cv");
 
 /// <summary>The model is not reachable or rejected the request; the message is safe to show the graduate.</summary>
 public sealed class CvModelException(string message, HttpStatusCode? status = null) : Exception(message)

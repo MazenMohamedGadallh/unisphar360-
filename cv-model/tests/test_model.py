@@ -95,6 +95,24 @@ def test_measurable_results_are_counted_but_dates_are_not():
     assert _METRIC.findall("Software Developer, Acme (2022 - 2024), +20 100 123 4567") == []
 
 
+@pytest.mark.parametrize("typed, field, how", [
+    ("Human Resources", "Human Resources", "exact"),
+    ("asp.net developer", "DotNet Developer", "closest"),
+    ("C# developer", "DotNet Developer", "closest"),
+    ("AI engineer", "Data Science", "closest"),
+    ("accounting", "Accountant", "closest"),
+    ("QA tester", "Testing", "closest"),
+    ("Java", "Java Developer", "closest"),
+    ("developer", None, "unrecognised"),
+    ("nurse", None, "unrecognised"),
+    ("محاسب", None, "unrecognised"),
+    ("", None, "cv"),
+])
+def test_typed_field_maps_to_the_closest_model_field(typed, field, how):
+    from cvmodel.analyze import resolve_field
+    assert resolve_field(load_model(), typed) == (field, how)
+
+
 def test_too_little_text_is_rejected():
     with pytest.raises(ValueError):
         analyze("hello world")
@@ -107,7 +125,11 @@ def test_service_endpoints():
     assert len(fields) == 43 and "DotNet Developer" in fields
     ok = client.post("/analyze", json={"text": DOTNET_CV, "targetField": "dotnet developer"})
     assert ok.status_code == 200 and ok.json()["field"] == "DotNet Developer"
-    assert client.post("/analyze", json={"text": DOTNET_CV, "targetField": "Astronaut"}).status_code == 400
+    typed = client.post("/analyze", json={"text": DOTNET_CV, "targetField": ".NET web developer"}).json()
+    assert typed["field"] == "DotNet Developer" and typed["fieldMatchedBy"] == "closest"
+    assert typed["requestedField"] == ".NET web developer"
+    unknown = client.post("/analyze", json={"text": DOTNET_CV, "targetField": "Astronaut"}).json()
+    assert unknown["fieldMatchedBy"] == "unrecognised" and unknown["field"] == unknown["predictedField"]
     assert client.post("/analyze", json={"text": "too short"}).status_code == 422
 
 

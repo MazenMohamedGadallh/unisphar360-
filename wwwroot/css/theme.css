@@ -647,6 +647,8 @@ a.activity-item { color: inherit; text-decoration: none; }
 .grad-drill { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--warning); border-radius: var(--radius-xs); background: color-mix(in srgb, var(--warning) 8%, transparent); }
 .grad-drill-kicker { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warning); }
 
+.grad-q-source { margin: 2px 0 8px; }
+
 /* Jobs AI and applications */
 .grad-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .grad-checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -655,6 +657,9 @@ a.activity-item { color: inherit; text-decoration: none; }
 .grad-gap-top { margin-top: 18px; }
 .grad-interview-date { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 0.82rem; }
 .grad-interview-date input { padding: 4px 8px; font-size: 0.82rem; }
+
+/* CV Analysis: how the typed field was understood */
+.grad-field-note { margin-bottom: 8px; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--primary-light); font-size: 0.9rem; }
 
 /* Dashboard CV summary */
 .grad-cv-summary { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }

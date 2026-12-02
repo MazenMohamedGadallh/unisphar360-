@@ -323,6 +323,8 @@ public static class DbSchemaPatcher
                 "ALTER TABLE CvAnalyses ADD COLUMN ReportJson TEXT NOT NULL DEFAULT '{}'");
             EnsureTableColumn(cmd, "InterviewQuestions", "FeedbackDetailsJson",
                 "ALTER TABLE InterviewQuestions ADD COLUMN FeedbackDetailsJson TEXT NULL");
+            foreach (var column in new[] { "SourceTitle", "SourceUrl" })
+                EnsureTableColumn(cmd, "InterviewQuestions", column, $"ALTER TABLE InterviewQuestions ADD COLUMN {column} TEXT NULL");
             foreach (var column in new[] { "PlanHours", "PlanWeekStart", "PlanWeekEnd" })
                 EnsureTableColumn(cmd, "RoadmapItems", column, $"ALTER TABLE RoadmapItems ADD COLUMN {column} INTEGER NULL");
 

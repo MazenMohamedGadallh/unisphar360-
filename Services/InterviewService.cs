@@ -148,7 +148,16 @@ public class InterviewService(AppDbContext db, GraduateAiService ai, CvFileServi
         session.Difficulty = OneOf(req.Difficulty, "Medium", "Easy", "Medium", "Hard");
 
         List<string> questions;
-        if (useAi)
+        List<BankQuestion>? fromBank = null;
+        if (!string.IsNullOrWhiteSpace(req.QuestionBank))
+        {
+            fromBank = [.. InterviewQuestionBank.Pick(req.QuestionBank.Trim().ToLowerInvariant())];
+            questions = [.. fromBank.Select(q => q.Text)];
+            source = "CareerSites";
+            // These are people questions, whatever type was picked.
+            session.InterviewType = req.QuestionBank.Equals(InterviewQuestionBank.Competency, StringComparison.OrdinalIgnoreCase) ? "Behavioral" : "HR";
+        }
+        else if (useAi)
         {
             try
             {
@@ -184,6 +193,8 @@ public class InterviewService(AppDbContext db, GraduateAiService ai, CvFileServi
         {
             SessionId = session.Id,
             QuestionText = q,
+            SourceTitle = fromBank?[i].SourceTitle,
+            SourceUrl = fromBank?[i].SourceUrl,
             CreatedAtUtc = DateTime.UtcNow
         }).ToList();
         db.InterviewQuestions.AddRange(qas);
@@ -293,6 +304,7 @@ public class InterviewService(AppDbContext db, GraduateAiService ai, CvFileServi
             ? null
             : JsonSerializer.Deserialize<InterviewFeedbackDetails>(q.FeedbackDetailsJson);
         return new(q.Id, q.QuestionText, q.AnswerText, q.Feedback, q.FeedbackScore,
-            details?.Strengths ?? [], details?.Improvements ?? [], details?.Rubric ?? [], details?.StrongerAnswer);
+            details?.Strengths ?? [], details?.Improvements ?? [], details?.Rubric ?? [], details?.StrongerAnswer,
+            q.SourceTitle, q.SourceUrl);
     }
 }

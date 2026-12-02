@@ -82,10 +82,10 @@ else
                     <div class="grad-form">
                         <div class="form-group">
                             <label for="cvField">Field you are applying in</label>
-                            <select id="cvField" @bind="_field">
-                                <option value="">Detect it from my CV</option>
-                                @foreach (var f in _fields) { <option value="@f">@f</option> }
-                            </select>
+                            <input id="cvField" list="cvFieldList" maxlength="120" placeholder="e.g. Backend developer, Data analyst, Accounting"
+                                   @bind="_field" @bind:event="oninput" />
+                            <datalist id="cvFieldList">@foreach (var f in _fields) { <option value="@f"></option> }</datalist>
+                            <p class="muted grad-small">Write it in your own words, in English. Leave it empty to let the model detect it from your CV.</p>
                         </div>
                         @if (_fieldsError is not null) { <p class="muted grad-small">@_fieldsError</p> }
                         <div class="form-group">
@@ -176,6 +176,7 @@ else
                 {
                     <div class="card grad-panel">
                         <div class="grad-panel-head"><h3>Your field: @field.Field</h3><span class="muted">@field.FieldPercent% match</span></div>
+                        @if (FieldNote(field) is { } note) { <p class="grad-flat grad-field-note">@note</p> }
                         <p class="grad-flat">
                             @(field.PredictedField == field.Field
                                 ? $"Your CV reads as a {field.PredictedField} CV."
@@ -282,6 +283,14 @@ else
         _history = history.Result ?? [];
     }
 
+    /// <summary>How the field the graduate typed was understood.</summary>
+    private static string? FieldNote(UniSphere.Api.Services.CvFieldInsight f) => f.FieldMatchedBy switch
+    {
+        "closest" => $"You wrote \"{f.RequestedField}\". The closest field the model knows is {f.Field}, so your CV was measured against it.",
+        "unrecognised" => $"The model could not match \"{f.RequestedField}\" to a field it knows, so it used the field your CV reads as: {f.Field}. Try other words, in English.",
+        _ => null
+    };
+
     private void PickDoc(ChangeEventArgs e)
     {
         _docId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
@@ -341,7 +350,7 @@ else
         _timer = new System.Threading.Timer(_ => InvokeAsync(() => { _seconds++; StateHasChanged(); }), null, 1000, 1000);
         var (analysis, error) = await PostJsonAsync<CvAnalysisDto>($"/api/grad/profile/cv/{doc.Id}/analyze", new
         {
-            targetField = _field.Length == 0 ? null : _field,
+            targetField = string.IsNullOrWhiteSpace(_field) ? null : _field.Trim(),
             jobDescription = string.IsNullOrWhiteSpace(_jobDescription) ? null : _jobDescription.Trim()
         });
         _timer.Dispose();

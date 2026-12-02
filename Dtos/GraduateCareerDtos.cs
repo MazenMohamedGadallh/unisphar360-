@@ -117,7 +117,7 @@ public record InterviewFeedbackDetails(
 public record InterviewQuestionDto(
     int Id, string QuestionText, string? AnswerText, string? Feedback, int? FeedbackScore,
     IReadOnlyList<string> Strengths, IReadOnlyList<string> Improvements, IReadOnlyList<RubricItemDto> Rubric,
-    string? StrongerAnswer = null);
+    string? StrongerAnswer = null, string? SourceTitle = null, string? SourceUrl = null);
 
 public record InterviewSessionDto(
     int Id, string TargetRole, int? JobListingId, string QuestionSource,
@@ -126,7 +126,8 @@ public record InterviewSessionDto(
     string InterviewType = "Technical", string Difficulty = "Medium");
 
 public record InterviewSessionCreateRequest(
-    string? TargetRole, int? JobListingId, bool? UseAi, string? InterviewType = null, string? Difficulty = null);
+    string? TargetRole, int? JobListingId, bool? UseAi, string? InterviewType = null, string? Difficulty = null,
+    string? QuestionBank = null); // common | competency: questions from career-advice sites
 
 public record InterviewAnswerRequest(string AnswerText);
 

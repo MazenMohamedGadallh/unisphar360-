@@ -65,11 +65,56 @@ def _sections(raw: str) -> list[str]:
     return found
 
 
-def resolve_field(model: Model, target: str | None) -> str | None:
+_GENERIC = {"developer", "engineer", "engineering", "manager", "management", "specialist", "senior", "junior", "job", "jobs"}
+# Common job words that are not in any field's name; keys are normalized words or word pairs.
+_ALIASES = {
+    "ai": "Data Science", "artificial intelligence": "Data Science", "ml": "Data Science", "machine learning": "Data Science",
+    "deep learning": "Data Science", "nlp": "Data Science", "computer vision": "Data Science", "data scientist": "Data Science",
+    "data analyst": "Data Science", "data analysis": "Data Science", "backend": "Information Technology",
+    "back end": "Information Technology", "full stack": "Web Designing", "fullstack": "Web Designing",
+    "frontend": "React Developer", "front end": "React Developer", "cybersecurity": "Network Security Engineer",
+    "cyber security": "Network Security Engineer", "qa": "Testing", "tester": "Testing", "lawyer": "Advocate",
+    "legal": "Advocate", "hr": "Human Resources", "recruiter": "Human Resources", "marketing": "Digital Media",
+    "graphic design": "Designing", "ui ux": "Designing", "ux": "Designing", "project manager": "PMO",
+    "csharp": "DotNet Developer", "aspnet": "DotNet Developer",
+}
+
+
+def resolve_field(model: Model, target: str | None) -> tuple[str | None, str]:
+    """Maps what the graduate typed to one of the model's fields.
+
+    Returns (field, how): how is "exact", "closest", "unrecognised" (nothing usable, e.g. no English words) or "cv" (left empty).
+    """
     if not target or not target.strip():
-        return None
+        return None, "cv"
     wanted = target.strip().lower()
-    return next((f for f in model.fields if f.lower() == wanted), None)
+    exact = next((f for f in model.fields if f.lower() == wanted), None)
+    if exact:
+        return exact, "exact"
+    # Normalizing would turn ".NET" into "net" and drop "C#" entirely, so name them first.
+    typed = normalize(wanted.replace(".net", " dotnet ").replace("c#", " csharp "))
+    if not typed:
+        return None, "unrecognised"
+    grams = _grams(typed)
+    specific = {g for g in grams if g not in _GENERIC}
+    proba = model.pipeline.predict_proba([typed])[0]
+    scores, evidence = {}, {}
+    names = {f: _grams(normalize(f)) - _GENERIC for f in model.fields}
+    # A word in many fields ("web") says less about which field is meant than one in a single field ("dotnet").
+    spread = {g: sum(1 for f in model.fields if g in names[f] or any(t["term"] == g for t in model.standards[f]["terms"]))
+              for g in specific}
+    for i, field in enumerate(model.fields):
+        named = sum(1 / max(1, spread[g]) for g in specific & names[field])
+        standard = sum(t["share"] for t in model.standards[field]["terms"] if t["term"] in specific)
+        alias = sum(1 for g in specific if _ALIASES.get(g) == field)
+        evidence[field] = 2 * named + 2 * alias + standard
+        scores[field] = evidence[field] + float(proba[i])
+    best = max(scores, key=scores.get)
+    # With no word from the field's name, aliases or standard, the classifier's guess alone must be confident,
+    # and it counts only if the words are in its vocabulary (an empty vector just returns the default class).
+    known = model.pipeline.named_steps["tfidf"].transform([typed]).nnz > 0
+    confident = evidence[best] > 0 or (known and proba[model.fields.index(best)] >= 0.7)
+    return (best, "closest") if confident else (None, "unrecognised")
 
 
 def analyze(raw_text: str, target_field: str | None = None, model: Model | None = None) -> dict:
@@ -83,7 +128,8 @@ def analyze(raw_text: str, target_field: str | None = None, model: Model | None 
     order = np.argsort(-proba)
     classes = model.fields
     predicted = classes[order[0]]
-    field = resolve_field(model, target_field) or predicted
+    resolved, matched_by = resolve_field(model, target_field)
+    field = resolved or predicted
     field_probability = float(proba[classes.index(field)])
 
     grams = _grams(normalized)
@@ -163,6 +209,8 @@ def analyze(raw_text: str, target_field: str | None = None, model: Model | None 
         "score": score,
         "predictedField": predicted,
         "field": field,
+        "requestedField": target_field.strip() if target_field and target_field.strip() else None,
+        "fieldMatchedBy": matched_by,
         "fieldProbability": round(field_probability, 3),
         "topFields": top_fields,
         "breakdown": breakdown,

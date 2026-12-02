@@ -176,7 +176,7 @@ public class InterviewSession
     public User? User { get; set; }
     public string TargetRole { get; set; } = "";
     public int? JobListingId { get; set; }
-    public string QuestionSource { get; set; } = "Curated"; // Curated | Ai
+    public string QuestionSource { get; set; } = "Curated"; // Curated | Ai | CareerSites
     public string InterviewType { get; set; } = "Technical";   // HR | Technical | Behavioral
     public string Difficulty { get; set; } = "Medium";         // Easy | Medium | Hard
     public string? ProviderName { get; set; }
@@ -194,6 +194,8 @@ public class InterviewQuestion
     public string? Feedback { get; set; }
     public int? FeedbackScore { get; set; }          // 0-10 estimate of the answer
     public string? FeedbackDetailsJson { get; set; }  // strengths, improvements, rubric
+    public string? SourceTitle { get; set; }          // career-site question bank: where the question comes from
+    public string? SourceUrl { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 

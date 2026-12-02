@@ -44,12 +44,15 @@ public class CvModelTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task UnknownField_Returns422()
+    public async Task TypedField_IsKept_AndUnknownOnesFallBackToTheCvField()
     {
         var client = CareerTestHelpers.NewGraduate(factory);
         var id = await UploadAsync(client, "Summary\nBackend developer with SQL and Git experience in several projects.");
-        var response = await client.PostAsJsonAsync($"/api/grad/profile/cv/{id}/analyze", new { targetField = "Astronaut" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var result = await CareerTestHelpers.Json(client.PostAsJsonAsync($"/api/grad/profile/cv/{id}/analyze", new { targetField = "Astronaut" }));
+        var field = result.GetProperty("field");
+        Assert.Equal("Astronaut", field.GetProperty("requestedField").GetString());
+        Assert.Equal("unrecognised", field.GetProperty("fieldMatchedBy").GetString());
+        Assert.Equal(field.GetProperty("predictedField").GetString(), field.GetProperty("field").GetString());
     }
 
     [Fact]
