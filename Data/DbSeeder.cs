@@ -699,6 +699,10 @@ public static class DbSeeder
                     Status = grade.Status
                 });
             }
+
+            // The demo account already has its subjects, so it opens on the dashboard rather than onboarding.
+            if (!db.StudentProfiles.Any(p => p.UserId == demoStudent.Id))
+                db.StudentProfiles.Add(new StudentProfile { UserId = demoStudent.Id, CompletedAtUtc = DateTime.UtcNow });
         }
 
         db.SaveChanges();

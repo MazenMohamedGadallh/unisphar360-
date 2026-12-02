@@ -109,7 +109,8 @@ builder.Services.AddRazorComponents()
         options.MaximumReceiveMessageSize = 25 * 1024 * 1024;
     });
 
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5080") });
+// Blazor pages call this app's own API; hosts like App Service listen on another port, so it is configurable.
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.Configuration["SelfBaseUrl"] ?? "http://127.0.0.1:5080") });
 
 builder.Services.AddScoped<BlazorAuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<BlazorAuthService>());
@@ -294,6 +295,8 @@ if (jwtKey.Length < 32)
 // The committed placeholder key is public: anyone with the repo could sign an Admin token.
 if (!builder.Environment.IsDevelopment() && jwtKey.StartsWith("CHANGE-ME", StringComparison.Ordinal))
     throw new InvalidOperationException("Set UNISPHERE_JWT_KEY: the placeholder JWT key in appsettings.json is only allowed in Development.");
+// TokenService signs with JwtOptions.Key, so it must be the same key the bearer handler validates with.
+builder.Services.PostConfigure<JwtOptions>(o => o.Key = jwtKey);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
