@@ -6,64 +6,27 @@
 
 <PageTitle>My Career Profile - UniSphere 360+</PageTitle>
 
-<div class="page-header">
-    <h1>My Career Profile</h1>
-    <p>Keep your profile current — employers and AI tools use it</p>
-</div>
-
 @if (_error is not null)
 {
     <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
 }
-else if (_loading)
+else if (_loading && _profile is null)
 {
-    <div class="loading">Loading profile...</div>
+    <div class="card pcard"><div class="loading">Loading profile...</div></div>
 }
 else if (_profile is not null)
 {
-    <div class="grad-overview-hero">
-        <div class="profile-hero-identity">
-            @if (!string.IsNullOrWhiteSpace(_profile.AvatarUrl))
-            {
-                <img class="profile-avatar-large" src="@_profile.AvatarUrl" alt="@_profile.FullName" />
-            }
-            else
-            {
-                <span class="profile-avatar-large profile-avatar-initial">@(_profile.FullName.FirstOrDefault().ToString().ToUpperInvariant())</span>
-            }
-            <div class="hero-text">
-                <h2>@_profile.FullName</h2>
-                <p>@(_profile.Headline ?? "No headline yet") &middot; completion @_profile.CompletionPercent%</p>
+    <ProfileCard Name="@_profile.FullName" Subtitle="@GradSubtitle" AvatarUrl="@_profile.AvatarUrl" Status="Graduate" Stats="@Stats" OnEdit="OpenDetails">
+        <ProfileSection Title="Personal & Career Details" Icon="user-round" Open="@(_open == "details")" OpenChanged="@(o => Toggle("details", o))">
+            <div class="profile-photo-actions" style="margin-bottom:14px;">
+                <label class="form-label">Profile photo</label>
+                <InputFile OnChange="UploadAvatarAsync" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                @if (!string.IsNullOrWhiteSpace(_profile.AvatarUrl))
+                {
+                    <button type="button" class="btn btn-small btn-danger" @onclick="RemoveAvatarAsync">Remove photo</button>
+                }
             </div>
-        </div>
-        <div class="profile-photo-actions">
-            <InputFile OnChange="UploadAvatarAsync" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
-            @if (!string.IsNullOrWhiteSpace(_profile.AvatarUrl))
-            {
-                <button type="button" class="btn btn-small btn-danger" @onclick="RemoveAvatarAsync">Remove photo</button>
-            }
-        </div>
-    </div>
-
-    <div class="grad-actions grad-profile-setup">
-        <a class="btn btn-primary btn-small" href="/graduate/reports?print=1"><UiIcon Name="file-text" /> Print my readiness report</a>
-        <a class="btn btn-secondary btn-small" href="/graduate/onboarding">Review setup steps</a>
-    </div>
-
-    <nav class="admin-tabs grad-tabs" role="tablist" aria-label="Career profile">
-        @foreach (var (key, label) in Tabs)
-        {
-            var k = key;
-            <button type="button" role="tab" class="admin-tab @(_tab == k ? "selected" : "")" aria-selected="@(_tab == k)" @onclick="() => _tab = k">@label</button>
-        }
-    </nav>
-
-    @if (_tab == "details")
-    {
-        <div class="grad-two-col">
-            <div class="card">
-                <div class="card-header"><h3><Icon Name="user-round" Size="16" /> Profile fields</h3></div>
-                <form @onsubmit="SaveAsync" class="profile-form">
+            <form @onsubmit="SaveAsync" class="profile-form">
                     <div class="form-group">
                         <label for="grHeadline">Professional headline</label>
                         <input id="grHeadline" @bind="_editHeadline" placeholder="Backend Developer | .NET & APIs" />
@@ -132,14 +95,10 @@ else if (_profile is not null)
                         <em class="muted"> @_savedMessage</em>
                     }
                 </form>
-            </div>
+        </ProfileSection>
 
-            <div>
-                <div class="card" style="margin-bottom:14px;">
-                    <div class="card-header">
-                        <h3><Icon Name="graduation-cap" Size="16" /> Education &amp; account</h3>
-                    </div>
-                    <div class="grad-list">
+        <ProfileSection Title="Education" Icon="graduation-cap" Open="@(_open == "education")" OpenChanged="@(o => Toggle("education", o))">
+            <div class="grad-list">
                         <div class="prof-row"><span class="prof-label">Field of study</span><span>@(Show(_profile.Major))</span></div>
                         <div class="prof-row"><span class="prof-label">Department</span><span>@(Show(_profile.Department))</span></div>
                         <div class="prof-row"><span class="prof-label">University</span><span>@(Show(_profile.UniversityName))</span></div>
@@ -147,14 +106,10 @@ else if (_profile is not null)
                         <div class="prof-row"><span class="prof-label">Graduation year</span><span>@(_profile.GraduationYear?.ToString() ?? "—")</span></div>
                     </div>
                     <p class="muted" style="margin:8px 0 0;">Academic details are managed by the university. Contact support to correct them.</p>
-                </div>
+        </ProfileSection>
 
-                <div class="card" style="margin-bottom:14px;">
-                    <div class="card-header">
-                        <h3><Icon Name="target" Size="16" /> Profile completion</h3>
-                        <span class="grad-badge">@_profile.CompletionPercent%</span>
-                    </div>
-                    <div class="completion-bar" aria-label="@("Profile completion: " + _profile.CompletionPercent + "%")">
+        <ProfileSection Title="Profile Completion" Icon="target" Hint="@($"{_profile.CompletionPercent}%")" Open="@(_open == "completion")" OpenChanged="@(o => Toggle("completion", o))">
+            <div class="completion-bar" aria-label="@("Profile completion: " + _profile.CompletionPercent + "%")">
                         <span style="width:@_profile.CompletionPercent%;"></span>
                     </div>
                     @if (_profile.MissingFields.Count == 0)
@@ -171,17 +126,10 @@ else if (_profile is not null)
                             }
                         </div>
                     }
-                </div>
+        </ProfileSection>
 
-            </div>
-        </div>
-    }
-    else if (_tab == "skills")
-    {
-        <div class="grad-two-col">
-            <div class="card">
-                <div class="card-header"><h3><Icon Name="star" Size="16" /> Skills (@_profile.Skills.Count)</h3></div>
-                @if (_profile.Skills.Count == 0)
+        <ProfileSection Title="Skills" Icon="award" Open="@(_open == "skills")" OpenChanged="@(o => Toggle("skills", o))">
+            @if (_profile.Skills.Count == 0)
                 {
                     <div class="empty-state"><div class="empty-icon"><UiIcon Name="sparkles" /></div>No skills added yet.</div>
                 }
@@ -209,11 +157,10 @@ else if (_profile is not null)
                     </div>
                     <button class="btn btn-primary btn-small" @onclick="AddSkillAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_skillName))">@(_busy ? "Working..." : "Add skill")</button>
                 </div>
-            </div>
+        </ProfileSection>
 
-            <div class="card">
-                <div class="card-header"><h3>Experience &amp; projects</h3></div>
-                @if (_profile.Entries.Count == 0)
+        <ProfileSection Title="Experience & Projects" Icon="briefcase" Open="@(_open == "entries")" OpenChanged="@(o => Toggle("entries", o))">
+            @if (_profile.Entries.Count == 0)
                 {
                     <div class="empty-state"><div class="empty-icon"><UiIcon Name="file-text" /></div>No entries yet. Add your experience, projects, certifications or education.</div>
                 }
@@ -272,13 +219,19 @@ else if (_profile is not null)
                     </div>
                     <button class="btn btn-primary btn-small" @onclick="AddEntryAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_entryTitle))">@(_busy ? "Working..." : "Add")</button>
                 </div>
-            </div>
-        </div>
-    }
-    else
-    {
-        <GradDnaPanel />
-    }
+        </ProfileSection>
+
+        <ProfileSection Title="Career DNA" Icon="sparkles" Open="@(_open == "dna")" OpenChanged="@(o => Toggle("dna", o))">
+            <GradDnaPanel />
+        </ProfileSection>
+
+        <ProfileSection Title="Career & CV" Icon="file-text" Href="/graduate/cv" />
+        <ProfileSection Title="Job Matches" Icon="target" Href="/graduate/matches" />
+        <ProfileSection Title="Career Roadmap" Icon="map" Href="/graduate/roadmap" />
+        <ProfileSection Title="Readiness Report" Icon="download" Href="/graduate/reports?print=1" />
+        <ProfileSection Title="Setup Steps" Icon="clipboard-check" Href="/graduate/onboarding" />
+        <ProfileSection Title="Account & Security" Icon="shield-check" Href="/graduate/settings" />
+    </ProfileCard>
 }
 
 @code {
@@ -287,11 +240,22 @@ else if (_profile is not null)
     private string? _savedMessage;
     private bool _busy;
 
-    private static readonly (string Key, string Label)[] Tabs =
-        [("details", "Details"), ("skills", "Skills and experience"), ("dna", "Career DNA")];
-
+    // Old links use ?tab=skills / ?tab=dna: open that section.
     [SupplyParameterFromQuery(Name = "tab")] public string? TabQuery { get; set; }
-    private string _tab = "details";
+    private string? _open;
+
+    private void Toggle(string key, bool open) => _open = open ? key : null;
+    private void OpenDetails() => _open = "details";
+
+    private string GradSubtitle => string.Join(" · ", new[] { _profile?.Headline, _profile?.GraduationYear is int y ? $"Class of {y}" : null }
+        .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    private IReadOnlyList<(string, string)>? Stats => _profile is null ? null : new[]
+    {
+        ($"{_profile.CompletionPercent}%", "Profile"),
+        (_profile.Skills.Count.ToString(), "Skills"),
+        (_profile.Entries.Count.ToString(), "Experience & projects")
+    };
 
     private string _editHeadline = "";
     private string _editSummary = "";
@@ -318,7 +282,7 @@ else if (_profile is not null)
     protected override async Task OnInitializedAsync()
     {
         if (!await GuardGraduateAsync()) return;
-        if (Tabs.Any(t => t.Key == TabQuery)) _tab = TabQuery!;
+        if (TabQuery is "skills" or "dna") _open = TabQuery;
         await LoadAsync();
     }
 

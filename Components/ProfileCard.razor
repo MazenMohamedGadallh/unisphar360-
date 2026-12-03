@@ -1,0 +1,47 @@
+@namespace UniSphere.Api.Components
+
+@* The one "My Profile" layout every role uses: who you are, a few numbers, then the sections. *@
+<div class="card pcard">
+    <div class="pcard-head">
+        <h2>My Profile</h2>
+        <span class="pcard-status">@Status</span>
+    </div>
+    <div class="pcard-id">
+        @if (!string.IsNullOrWhiteSpace(AvatarUrl))
+        {
+            <img class="pcard-avatar" src="@AvatarUrl" alt="" />
+        }
+        else
+        {
+            <span class="pcard-avatar">@(string.IsNullOrWhiteSpace(Name) ? "?" : Name.Trim()[0].ToString().ToUpperInvariant())</span>
+        }
+        <div class="pcard-who">
+            <strong>@Name</strong>
+            @if (!string.IsNullOrWhiteSpace(Subtitle)) { <span>@Subtitle</span> }
+        </div>
+        @if (OnEdit.HasDelegate)
+        {
+            <button type="button" class="pcard-edit" @onclick="OnEdit">Edit profile</button>
+        }
+    </div>
+    @if (Stats is { Count: > 0 })
+    {
+        <div class="pcard-stats">
+            @foreach (var (value, label) in Stats)
+            {
+                <div><strong>@value</strong><span>@label</span></div>
+            }
+        </div>
+    }
+    <div class="pcard-sections">@ChildContent</div>
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? AvatarUrl { get; set; }
+    [Parameter] public string Status { get; set; } = "Active";
+    [Parameter] public IReadOnlyList<(string Value, string Label)>? Stats { get; set; }
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
