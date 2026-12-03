@@ -37,7 +37,7 @@
 
         <SocialSignIn DividerText="or sign up with your email" />
 
-        <EditForm Model="_model" OnValidSubmit="HandleRegister">
+        <EditForm Model="_model" OnValidSubmit="HandleRegister" OnInvalidSubmit="ShowMissingFields">
             <DataAnnotationsValidator />
 
             <h3 class="form-section-title">I am a</h3>
@@ -253,7 +253,12 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <InputText id="password" type="password" @bind-Value="_model.Password" placeholder="Min 8 chars, upper + lower + digit + symbol" />
+                    <div class="signin-password">
+                        <InputText id="password" type="@(_showPw ? "text" : "password")" @bind-Value="_model.Password" placeholder="Min 8 chars, upper + lower + digit + symbol" autocomplete="new-password" />
+                        <button type="button" @onclick="() => _showPw = !_showPw" aria-label="@(_showPw ? "Hide password" : "Show password")">
+                            <UiIcon Name="@(_showPw ? "eye-off" : "eye")" />
+                        </button>
+                    </div>
                     <ValidationMessage For="@(() => _model.Password)" />
                     @if (ServerError("Password") is string passwordErr)
                     {
@@ -262,11 +267,20 @@
                 </div>
                 <div class="form-group">
                     <label for="confirmPassword">Confirm password</label>
-                    <InputText id="confirmPassword" type="password" @bind-Value="_model.ConfirmPassword" placeholder="Repeat your password" />
+                    <div class="signin-password">
+                        <InputText id="confirmPassword" type="@(_showConfirm ? "text" : "password")" @bind-Value="_model.ConfirmPassword" placeholder="Repeat your password" autocomplete="new-password" />
+                        <button type="button" @onclick="() => _showConfirm = !_showConfirm" aria-label="@(_showConfirm ? "Hide password" : "Show password")">
+                            <UiIcon Name="@(_showConfirm ? "eye-off" : "eye")" />
+                        </button>
+                    </div>
                     <ValidationMessage For="@(() => _model.ConfirmPassword)" />
                 </div>
             </div>
 
+            @if (_formInvalid)
+            {
+                <div class="validation-message reg-missing" role="alert">Some fields are missing or invalid. Check the fields marked in red above.</div>
+            }
             <button type="submit" class="btn btn-primary" disabled="@_loading">
                 @(_loading ? "Creating account..." : "Register")
             </button>
@@ -291,6 +305,9 @@
     private readonly RegisterForm _model = new();
     private List<UniversityDto>? _universities;
     private bool _loading;
+    private bool _showPw;
+    private bool _showConfirm;
+    private bool _formInvalid;
     private string? _serverError;
     private Dictionary<string, string[]>? _serverFields;
 
@@ -346,9 +363,22 @@
             ? RegistrationRules.GetMinAge(type)
             : RegistrationRules.GetMinAge(UserType.Student);
 
+    // Blazor skips RegisterForm.Validate while any [Required] field is empty, so the role fields would stay silent until the next press.
+    private void ShowMissingFields()
+    {
+        _formInvalid = true;
+        _serverError = null;
+        _serverFields = _model.Validate(new ValidationContext(_model))
+            .SelectMany(r => r.MemberNames.Select(m => (m, r.ErrorMessage ?? "")))
+            .Where(e => e.m is not (nameof(RegisterForm.PhoneNumber) or nameof(RegisterForm.Age))) // these already have a ValidationMessage
+            .GroupBy(e => e.m)
+            .ToDictionary(g => g.Key, g => g.Select(e => e.Item2).ToArray());
+    }
+
     private async Task HandleRegister()
     {
         _loading = true;
+        _formInvalid = false;
         _serverError = null;
         _serverFields = null;
 

@@ -78,13 +78,6 @@
 
             <p class="signin-switch">New here? <NavLink href="/register">Create an account</NavLink></p>
 
-            <div class="signin-demo">
-                <span>Try a demo account:</span>
-                @foreach (var account in DemoAccounts)
-                {
-                    <button type="button" @onclick="() => FillDemo(account)">@account.Role</button>
-                }
-            </div>
         </div>
     </main>
 </div>
@@ -98,23 +91,6 @@
     private void ForgotPassword() { _error = null; _info = "Password resets are handled by your university administrator. Please contact them to regain access."; }
     private bool _showPw;
     private bool _remember = true;
-
-    private sealed record DemoUser(string Role, string Email, string Password);
-
-    private static readonly DemoUser[] DemoAccounts =
-    [
-        new("Student", "mazenmohamed@unisphere.edu", "Password123!"),
-        new("Graduate", "graduate@unisphere.edu", "Graduate123!"),
-        new("Doctor", "doctor@unisphere.edu", "Doctor123!"),
-        new("Admin", "admin@unisphere.edu", "Admin123!")
-    ];
-
-    private void FillDemo(DemoUser account)
-    {
-        _email = account.Email;
-        _password = account.Password;
-        _error = null;
-    }
 
     [SupplyParameterFromQuery(Name = "expired")]
     public string? Expired { get; set; }
