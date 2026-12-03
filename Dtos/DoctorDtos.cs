@@ -131,3 +131,6 @@ public record LectureQuestionRequest(int CourseId, string Question);
 
 public record LectureAnswerDto(
     string Answer, IReadOnlyList<string> Sources, bool Grounded, string Provider, string Model);
+
+public record PendingDoctorDto(int Id, string FullName, string Email, string? Specialization, string Department,
+    string? UniversityName, DateTime CreatedAtUtc);

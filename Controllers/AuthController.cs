@@ -91,7 +91,8 @@ public class AuthController : ControllerBase
             GraduatedFrom = string.IsNullOrWhiteSpace(req.GraduatedFrom) ? null : req.GraduatedFrom.Trim(),
             GraduationYear = req.GraduationYear,
             PasswordHash = PasswordService.Hash(req.Password),
-            Role = role
+            Role = role,
+            RoleVerified = role != UserRole.Doctor // anyone can say they are a doctor; an admin confirms it
         };
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
@@ -202,6 +203,16 @@ public class AuthController : ControllerBase
     }
 
     // The setup page this account still has to finish (null when done); the layout sends users there.
+    // A fresh token from the account as it is now (after an admin confirms a doctor, say).
+    [Authorize]
+    [HttpPost("refresh")]
+    public async Task<ActionResult<AuthResponse>> Refresh()
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == User.GetUserId());
+        if (user is null || user.IsDeleted || !user.IsActive) return Unauthorized();
+        return Ok(BuildResponse(user));
+    }
+
     [Authorize]
     [HttpGet("setup-status")]
     public async Task<SetupStatusDto> SetupStatus([FromServices] AccountSetupService setup, CancellationToken ct) =>

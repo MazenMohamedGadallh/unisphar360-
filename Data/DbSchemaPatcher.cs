@@ -317,6 +317,8 @@ public static class DbSchemaPatcher
                 "ALTER TABLE Announcements ADD COLUMN CourseId INTEGER NULL");
             EnsureTableColumn(cmd, "Users", "Address",
                 "ALTER TABLE Users ADD COLUMN Address TEXT NULL");
+            EnsureTableColumn(cmd, "Users", "RoleVerified",
+                "ALTER TABLE Users ADD COLUMN RoleVerified INTEGER NOT NULL DEFAULT 1");
             EnsureTableColumn(cmd, "CourseMaterials", "DeadlineUtc",
                 "ALTER TABLE CourseMaterials ADD COLUMN DeadlineUtc TEXT NULL");
             EnsureTableColumn(cmd, "CvAnalyses", "ReportJson",

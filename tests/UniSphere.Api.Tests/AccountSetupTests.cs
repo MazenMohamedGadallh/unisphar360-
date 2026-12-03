@@ -27,7 +27,13 @@ public class AccountSetupTests : IClassFixture<ApiFactory>
         var ok = await client.PostAsJsonAsync("/api/auth/complete-signup",
             new CompleteSignupRequest("Doctor", universityId, null, "", "Artificial Intelligence", null, null));
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
-        var doctor = _factory.AuthedClient((await ok.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+        var pending = _factory.AuthedClient((await ok.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+        Assert.Equal("/doctor/pending", (await pending.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
+        // Not confirmed yet: every doctor endpoint is closed.
+        Assert.Equal(HttpStatusCode.Forbidden, (await pending.GetAsync("/api/doctor/course-requests")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await pending.GetAsync("/api/doctor/dashboard")).StatusCode);
+
+        var doctor = await ConfirmAsync(pending);
         Assert.Equal("/doctor/onboarding", (await doctor.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
 
         // The role can't be changed again once the university is set.
@@ -42,16 +48,16 @@ public class AccountSetupTests : IClassFixture<ApiFactory>
         Assert.Null((await doctor.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
 
         var admin = _factory.AdminClient;
-        var pending = (await admin.GetFromJsonAsync<List<CourseRequestDto>>("/api/course-assignments/requests"))!
+        var waiting = (await admin.GetFromJsonAsync<List<CourseRequestDto>>("/api/course-assignments/requests"))!
             .Where(r => courseIds.Contains(r.CourseId)).ToList();
-        Assert.Equal(2, pending.Count);
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/course-assignments/requests/{pending[0].Id}/approve", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/course-assignments/requests/{pending[1].Id}/reject", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"/api/course-assignments/requests/{pending[1].Id}/approve", null)).StatusCode);
+        Assert.Equal(2, waiting.Count);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/course-assignments/requests/{waiting[0].Id}/approve", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/course-assignments/requests/{waiting[1].Id}/reject", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"/api/course-assignments/requests/{waiting[1].Id}/approve", null)).StatusCode);
 
         var after = (await doctor.GetFromJsonAsync<List<DoctorCourseOptionDto>>("/api/doctor/course-requests"))!.ToDictionary(o => o.CourseId, o => o.Status);
-        Assert.Equal("Teaching", after[pending[0].CourseId]);
-        Assert.Equal("Rejected", after[pending[1].CourseId]);
+        Assert.Equal("Teaching", after[waiting[0].CourseId]);
+        Assert.Equal("Rejected", after[waiting[1].CourseId]);
     }
 
     [Fact]
@@ -61,7 +67,7 @@ public class AccountSetupTests : IClassFixture<ApiFactory>
         var (_, _, otherCourses) = await NewAccountWithoutUniversityAsync();
         var ok = await client.PostAsJsonAsync("/api/auth/complete-signup",
             new CompleteSignupRequest("Doctor", universityId, null, "", "Networks", null, null));
-        var doctor = _factory.AuthedClient((await ok.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+        var doctor = await ConfirmAsync(_factory.AuthedClient((await ok.Content.ReadFromJsonAsync<AuthResponse>())!.Token));
         var send = await doctor.PostAsJsonAsync("/api/doctor/course-requests", new CreateCourseRequestsRequest(otherCourses));
         Assert.Equal(HttpStatusCode.BadRequest, send.StatusCode);
     }
@@ -82,6 +88,52 @@ public class AccountSetupTests : IClassFixture<ApiFactory>
     {
         foreach (var client in new[] { _factory.StudentClient, _factory.DoctorClient, _factory.GraduateClient, _factory.AdminClient })
             Assert.Null((await client.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
+    }
+
+    [Fact]
+    public async Task StudentWhoSignedUpAsDoctor_AdminSendsThemBackToPickAgain()
+    {
+        var (client, universityId, _) = await NewAccountWithoutUniversityAsync();
+        var ok = await client.PostAsJsonAsync("/api/auth/complete-signup",
+            new CompleteSignupRequest("Doctor", universityId, null, "", "Physics", null, null));
+        var fake = _factory.AuthedClient((await ok.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+        var id = (await fake.GetFromJsonAsync<AuthUserDto>("/api/auth/me"))!.Id;
+
+        var admin = _factory.AdminClient;
+        Assert.Contains((await admin.GetFromJsonAsync<List<PendingDoctorDto>>("/api/admin/doctor-verifications"))!, d => d.Id == id);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/admin/doctor-verifications/{id}/decline", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PostAsync($"/api/admin/doctor-verifications/{id}/confirm", null)).StatusCode);
+
+        // Back to the first step, where they can now pick Student.
+        Assert.Equal("/welcome", (await fake.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
+        var asStudent = await fake.PostAsJsonAsync("/api/auth/complete-signup",
+            new CompleteSignupRequest("Student", universityId, 1, "Computer Science", null, null, null));
+        Assert.Equal(HttpStatusCode.OK, asStudent.StatusCode);
+        Assert.Equal("Student", (await asStudent.Content.ReadFromJsonAsync<AuthResponse>())!.User.Role);
+    }
+
+    [Fact]
+    public async Task RegisterFormDoctor_WaitsForConfirmation()
+    {
+        var email = $"newdoc.{Guid.NewGuid():N}@unisphere.edu";
+        var resp = await _factory.CreateClient().PostAsJsonAsync("/api/auth/register", new
+        {
+            firstName = "New", lastName = "Doctor", phoneNumber = "01012345678", email, gender = "Male", age = 40,
+            role = "Doctor", password = "Doctor@1234", confirmPassword = "Doctor@1234", specialization = "Networks", universityId = 1
+        });
+        Assert.True(resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        var client = _factory.AuthedClient((await resp.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+        Assert.Equal("/doctor/pending", (await client.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))!.NextStep);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/doctor/dashboard")).StatusCode);
+    }
+
+    // The admin confirms the doctor; a refreshed token then carries the Doctor role.
+    private async Task<HttpClient> ConfirmAsync(HttpClient pending)
+    {
+        var id = (await pending.GetFromJsonAsync<AuthUserDto>("/api/auth/me"))!.Id;
+        Assert.Equal(HttpStatusCode.NoContent, (await _factory.AdminClient.PostAsync($"/api/admin/doctor-verifications/{id}/confirm", null)).StatusCode);
+        var refreshed = await pending.PostAsync("/api/auth/refresh", null);
+        return _factory.AuthedClient((await refreshed.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
     }
 
     // Like a fresh Google sign-up: a student with no university, plus a university with three courses.

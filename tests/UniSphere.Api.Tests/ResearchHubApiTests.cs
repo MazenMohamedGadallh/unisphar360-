@@ -271,6 +271,7 @@ public class ResearchHubApiTests : IClassFixture<ApiFactory>
             });
         Assert.True(register.IsSuccessStatusCode,
             "doctor registration failed: " + await register.Content.ReadAsStringAsync());
+        await _factory.ConfirmDoctorAsync(email);
         return _factory.AuthedClient(await _factory.LoginAsync(email, "Password123!"));
     }
 

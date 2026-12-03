@@ -8,6 +8,7 @@ public static class RoleRoutes
     {
         "student" => "/dashboard",
         "doctor" => "/doctor",
+        "pendingdoctor" => AccountSetupService.PendingDoctorRoute,
         "graduate" => "/graduate",
         "admin" => "/admin",
         _ => "/login"

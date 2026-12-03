@@ -207,6 +207,43 @@ else if (_tab == "users")
 else if (_tab == "instructors")
 {
     <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header"><h3>Doctors waiting for confirmation</h3><span class="course-meta">@(_pendingDoctors?.Count ?? 0) waiting</span></div>
+        <p class="course-meta">Anyone can sign up as a doctor. Confirm only people who really teach at the university; "Not a doctor" sends them back to pick Student or Graduate.</p>
+        @if (_pendingDoctors is null)
+        {
+            <div class="loading">Loading...</div>
+        }
+        else if (_pendingDoctors.Count == 0)
+        {
+            <div class="empty-state">Nobody is waiting.</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Teaches</th><th>University</th><th>Signed up</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in _pendingDoctors)
+                        {
+                            <tr>
+                                <td>@d.FullName</td>
+                                <td>@d.Email</td>
+                                <td>@(string.IsNullOrWhiteSpace(d.Specialization) ? "-" : d.Specialization)</td>
+                                <td>@(d.UniversityName ?? "-")</td>
+                                <td>@d.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-primary" disabled="@_deciding" @onclick="() => DecideDoctorAsync(d, true)">Confirm doctor</button>
+                                    <button class="btn btn-sm btn-danger" disabled="@_deciding" @onclick="() => DecideDoctorAsync(d, false)">Not a doctor</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
         <div class="card-header"><h3>Course requests from doctors</h3><span class="course-meta">@(_courseRequests?.Count ?? 0) waiting</span></div>
         @if (_courseRequests is null)
         {
@@ -631,6 +668,7 @@ else if (_tab == "system")
     private bool _assigning;
     private bool HasAssignmentOptions => !string.IsNullOrEmpty(_assignUniversityId);
     private List<CourseRequestDto>? _courseRequests;
+    private List<PendingDoctorDto>? _pendingDoctors;
     private bool _deciding;
 
     private SystemHealthDto? _health;
@@ -786,6 +824,33 @@ else if (_tab == "system")
         await LoadAssignmentOptionsAsync();
         await LoadAssignmentsAsync();
         await LoadCourseRequestsAsync();
+        await LoadPendingDoctorsAsync();
+    }
+
+    private Task LoadPendingDoctorsAsync() => GuardedLoadAsync(async () =>
+        _pendingDoctors = await Http.GetFromJsonAsync<List<PendingDoctorDto>>("/api/admin/doctor-verifications") ?? new());
+
+    private async Task DecideDoctorAsync(PendingDoctorDto d, bool confirm)
+    {
+        _deciding = true;
+        try
+        {
+            var resp = await Http.PostAsync($"/api/admin/doctor-verifications/{d.Id}/{(confirm ? "confirm" : "decline")}", null);
+            if (resp.IsSuccessStatusCode)
+                Toast(confirm ? $"{d.FullName} is now a confirmed doctor." : $"{d.FullName} was sent back to pick Student or Graduate.");
+            else
+                Toast("Could not save the decision. Refresh and try again.", true);
+            await LoadPendingDoctorsAsync();
+            await LoadCourseRequestsAsync();
+        }
+        catch (Exception)
+        {
+            Toast("Could not save the decision. Check your connection and try again.", true);
+        }
+        finally
+        {
+            _deciding = false;
+        }
     }
 
     private Task LoadCourseRequestsAsync() => GuardedLoadAsync(async () =>

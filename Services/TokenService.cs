@@ -17,6 +17,9 @@ public class JwtOptions
 
 public class TokenService
 {
+    // An unconfirmed doctor gets this role instead of "Doctor", so every [Authorize(Roles = "Doctor")] endpoint refuses them.
+    public const string PendingDoctorRole = "PendingDoctor";
+
     private readonly JwtOptions _options;
     public TokenService(IOptions<JwtOptions> options) => _options = options.Value;
 
@@ -31,7 +34,7 @@ public class TokenService
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Name, user.FullName),
-                new Claim(ClaimTypes.Role, user.Role.ToString()),
+                new Claim(ClaimTypes.Role, user.Role == Models.UserRole.Doctor && !user.RoleVerified ? PendingDoctorRole : user.Role.ToString()),
                 new Claim("roleId", ((int)user.Role).ToString())
             }),
             Expires = expires,

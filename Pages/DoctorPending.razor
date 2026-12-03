@@ -1,0 +1,60 @@
+@page "/doctor/pending"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Waiting for confirmation - UniSphere 360+</PageTitle>
+
+@* Anyone can sign up as a doctor, so the doctor area stays closed until an admin confirms them. *@
+<div class="page-header">
+    <h1>Your doctor account is waiting for confirmation</h1>
+    <p>The administrator checks that you really teach at your university. You'll get a notification once they decide.</p>
+</div>
+
+<div class="card onboarding-card">
+    <div class="card-body">
+        <p>Until then the doctor pages stay closed. This usually doesn't take long.</p>
+        <p class="muted">Not a doctor? Ask the administrator to switch your account to Student or Graduate.</p>
+        @if (!string.IsNullOrEmpty(_message))
+        {
+            <div class="alert alert-info" role="status">@_message</div>
+        }
+        <button class="btn btn-primary" @onclick="CheckAsync" disabled="@_checking">@(_checking ? "Checking..." : "Check again")</button>
+    </div>
+</div>
+
+@code {
+    private bool _checking;
+    private string _message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (AuthService.IsInitialized) await CheckAsync(quiet: true);
+    }
+
+    private Task CheckAsync() => CheckAsync(quiet: false);
+
+    // The role sits in the token, so take a fresh one before asking where to go next.
+    private async Task CheckAsync(bool quiet)
+    {
+        _checking = true;
+        try
+        {
+            var resp = await Http.PostAsync("/api/auth/refresh", null);
+            if (resp.IsSuccessStatusCode)
+                AuthService.SetToken((await resp.Content.ReadFromJsonAsync<AuthResponse>())!.Token);
+            var next = (await Http.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status"))?.NextStep;
+            if (next != AccountSetupService.PendingDoctorRoute)
+            {
+                var me = await AuthService.GetUserAsync();
+                Nav.NavigateTo(next ?? RoleRoutes.HomeFor(me?.Role), replace: true);
+                return;
+            }
+            if (!quiet) _message = "Still waiting. You'll get a notification when the administrator decides.";
+        }
+        catch (Exception) { if (!quiet) _message = "Could not check right now. Try again in a moment."; }
+        finally { _checking = false; }
+    }
+}

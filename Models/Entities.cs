@@ -17,6 +17,7 @@ public class User
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; } = UserRole.Student;
     public bool IsActive { get; set; } = true;
+    public bool RoleVerified { get; set; } = true; // false: signed up as a doctor, waiting for an admin to confirm
     public bool IsDeleted { get; set; } = false;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAtUtc { get; set; }

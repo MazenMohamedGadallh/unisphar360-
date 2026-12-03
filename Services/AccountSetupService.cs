@@ -9,6 +9,7 @@ namespace UniSphere.Api.Services;
 public class AccountSetupService(AppDbContext db, TokenService tokens)
 {
     public const string WelcomeRoute = "/welcome";
+    public const string PendingDoctorRoute = "/doctor/pending";
 
     /// The page the user has to finish next, or null when setup is done.
     public async Task<string?> NextStepAsync(int userId, CancellationToken ct = default)
@@ -23,6 +24,7 @@ public class AccountSetupService(AppDbContext db, TokenService tokens)
                 => "/student/onboarding",
             UserRole.Graduate when !await db.GraduateProfiles.AnyAsync(p => p.UserId == userId && p.HasCompletedOnboarding, ct)
                 => "/graduate/onboarding",
+            UserRole.Doctor when !user.RoleVerified => PendingDoctorRoute,
             // A doctor is set up once they teach a course or are waiting on a course request.
             UserRole.Doctor when !await db.CourseAssignments.AnyAsync(a => a.DoctorUserId == userId, ct)
                                  && !await db.CourseRequests.AnyAsync(r => r.DoctorUserId == userId && r.Status != "Rejected", ct)
@@ -66,6 +68,7 @@ public class AccountSetupService(AppDbContext db, TokenService tokens)
         }
 
         user.Role = RegistrationRules.ToUserRole(type);
+        user.RoleVerified = type != UserType.Doctor;
         user.UniversityId = req.UniversityId;
         user.Department = department;
         user.Major = department.Length == 0 ? "Undeclared" : department;

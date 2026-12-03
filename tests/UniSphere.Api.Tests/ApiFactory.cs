@@ -87,6 +87,16 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
         return body!.Token;
     }
 
+    // Self-registered doctors wait for an admin; tests that only need a working doctor skip that step.
+    public async Task ConfirmDoctorAsync(string email)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = db.Users.Single(u => u.Email == email);
+        user.RoleVerified = true;
+        await db.SaveChangesAsync();
+    }
+
     public HttpClient AuthedClient(string token)
     {
         var client = CreateClient();

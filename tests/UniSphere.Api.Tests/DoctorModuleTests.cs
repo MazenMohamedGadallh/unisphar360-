@@ -153,6 +153,7 @@ public class DoctorModuleTests : IClassFixture<ApiFactory>
             ["department"] = "Computer Science"
         });
         reg.EnsureSuccessStatusCode();
+        await _factory.ConfirmDoctorAsync(email);
         var unassignedDoctor = _factory.AuthedClient(await _factory.LoginAsync(email, "Password123!"));
 
         var mazen = await _factory.StudentClient.GetAsync("/api/enrollments");
@@ -178,6 +179,7 @@ public class DoctorModuleTests : IClassFixture<ApiFactory>
             ["department"] = "Computer Science"
         });
         reg.EnsureSuccessStatusCode();
+        await _factory.ConfirmDoctorAsync(email);
 
         var doc2 = _factory.AuthedClient(await _factory.LoginAsync(email, "Password123!"));
 
