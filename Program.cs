@@ -155,6 +155,7 @@ builder.Services.AddScoped<PerformanceAnalysisService>();
 builder.Services.AddScoped<StudyPlanGenerator>();
 builder.Services.AddScoped<DailyStudyService>();
 builder.Services.AddScoped<StudentProfileService>();
+builder.Services.AddScoped<AccountSetupService>();
 builder.Services.AddScoped<TopicService>();
 builder.Services.AddScoped<LessonService>();
 builder.Services.AddScoped<StudentProgress>();

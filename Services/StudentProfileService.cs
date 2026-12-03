@@ -101,25 +101,6 @@ public class StudentProfileService
             .ToListAsync(ct);
     }
 
-    /// Google sign-ups arrive with no university, so onboarding asks once. Registered students are locked, like the register form says.
-    public async Task<string?> SetSchoolAsync(int userId, SetStudentSchoolRequest req, CancellationToken ct)
-    {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
-        if (user is null) return "Account not found.";
-        if (user.UniversityId is not null) return "Your university is already set. An administrator can change it.";
-        if (!await _db.Universities.AnyAsync(u => u.Id == req.UniversityId, ct)) return "Pick a university from the list.";
-        if (req.AcademicYear is < 1 or > 5) return "Academic year must be between 1 and 5.";
-        var department = (req.Department ?? "").Trim();
-        if (department.Length is 0 or > 100) return "Pick your department.";
-
-        user.UniversityId = req.UniversityId;
-        user.AcademicYear = req.AcademicYear;
-        user.Department = department;
-        user.Major = department;
-        await _db.SaveChangesAsync(ct);
-        return null;
-    }
-
     /// Saves the profile, the current subjects and last year's grades. Returns an error message for bad input.
     public async Task<(StudentProfileDto? Profile, string? Error)> SaveAsync(
         int userId, SaveStudentProfileRequest req, CancellationToken ct)

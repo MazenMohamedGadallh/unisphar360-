@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<CourseMaterial> CourseMaterials => Set<CourseMaterial>();
     public DbSet<CourseInstructor> CourseInstructors => Set<CourseInstructor>();
     public DbSet<CourseAssignment> CourseAssignments => Set<CourseAssignment>();
+    public DbSet<CourseRequest> CourseRequests => Set<CourseRequest>();
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUsage> ChatUsages => Set<ChatUsage>();

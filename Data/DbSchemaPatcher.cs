@@ -362,6 +362,17 @@ public static class DbSchemaPatcher
                 CREATE INDEX IF NOT EXISTS IX_CourseAssignments_CourseId ON CourseAssignments(CourseId);
                 CREATE UNIQUE INDEX IF NOT EXISTS IX_CourseAssignments_DoctorUserId_CourseId
                     ON CourseAssignments(DoctorUserId, CourseId);
+                CREATE TABLE IF NOT EXISTS CourseRequests (
+                    Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    DoctorUserId INTEGER NOT NULL,
+                    CourseId INTEGER NOT NULL,
+                    Status TEXT NOT NULL DEFAULT 'Pending',
+                    RequestedAtUtc TEXT NOT NULL,
+                    DecidedByUserId INTEGER,
+                    DecidedAtUtc TEXT
+                );
+                CREATE INDEX IF NOT EXISTS IX_CourseRequests_DoctorUserId ON CourseRequests(DoctorUserId);
+                CREATE INDEX IF NOT EXISTS IX_CourseRequests_Status ON CourseRequests(Status);
 
                 CREATE TABLE IF NOT EXISTS DoctorResearches (
                     Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,

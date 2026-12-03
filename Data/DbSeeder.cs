@@ -428,7 +428,8 @@ public static class DbSeeder
             EmploymentType = "Full-time",
             ExperienceLevel = "Entry-level",
             Languages = "Arabic (Native), English (Fluent)",
-            CareerGoal = "Land a backend engineering role on a product team within 6 months."
+            CareerGoal = "Land a backend engineering role on a product team within 6 months.",
+            HasCompletedOnboarding = true
         };
         if (existingProfile is null)
         {
@@ -704,6 +705,12 @@ public static class DbSeeder
             if (!db.StudentProfiles.Any(p => p.UserId == demoStudent.Id))
                 db.StudentProfiles.Add(new StudentProfile { UserId = demoStudent.Id, CompletedAtUtc = DateTime.UtcNow });
         }
+
+        // Same for the demo graduate: its career profile is filled in, so setup is done.
+        var demoGraduate = db.Users.FirstOrDefault(u => u.Email == "graduate@unisphere.edu");
+        if (demoGraduate is not null)
+            foreach (var p in db.GraduateProfiles.Where(p => p.UserId == demoGraduate.Id && !p.HasCompletedOnboarding))
+                p.HasCompletedOnboarding = true;
 
         db.SaveChanges();
     }

@@ -1,0 +1,140 @@
+@page "/welcome"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Welcome - UniSphere 360+</PageTitle>
+
+@* First step for accounts created without a university (Google sign-up): who you are and where you study. *@
+<div class="page-header">
+    <span class="muted">Step 1 of 2</span>
+    <h1>Welcome to UniSphere 360+</h1>
+    <p>Tell us who you are and where you study. You can't change this later yourself.</p>
+</div>
+
+@if (_universities is null)
+{
+    <div class="loading">Loading...</div>
+}
+else
+{
+    <div class="card onboarding-card">
+        <div class="card-body">
+            <h3 class="form-section-title">I am a</h3>
+            <div class="role-selector">
+                @foreach (var role in Roles)
+                {
+                    <button type="button" class="@("role-option" + (_role == role ? " selected" : ""))" @onclick="() => _role = role">@role</button>
+                }
+            </div>
+
+            <div class="form-group">
+                <label for="university">University</label>
+                <select id="university" class="form-select" @bind="_universityId">
+                    <option value="0">Select university...</option>
+                    @foreach (var u in _universities)
+                    {
+                        <option value="@u.Id">@u.Name</option>
+                    }
+                </select>
+            </div>
+
+            @if (_role == "Student")
+            {
+                <div class="form-group">
+                    <label for="academicYear">Academic year</label>
+                    <select id="academicYear" class="form-select" @bind="_academicYear">
+                        <option value="0">Select year...</option>
+                        @for (var year = 1; year <= 5; year++)
+                        {
+                            <option value="@year">Year @year</option>
+                        }
+                    </select>
+                </div>
+            }
+            else if (_role == "Doctor")
+            {
+                <div class="form-group">
+                    <label for="specialization">Specialization / what you teach</label>
+                    <input id="specialization" class="form-input" maxlength="150" @bind="_specialization" placeholder="e.g. Artificial Intelligence" />
+                </div>
+            }
+            else
+            {
+                <div class="form-group">
+                    <label for="graduatedFrom">Graduated from (university / faculty)</label>
+                    <input id="graduatedFrom" class="form-input" maxlength="200" @bind="_graduatedFrom" placeholder="e.g. Cairo University, Faculty of Engineering" />
+                </div>
+                <div class="form-group">
+                    <label for="graduationYear">Graduation year</label>
+                    <input id="graduationYear" class="form-input" type="number" @bind="_graduationYear" placeholder="2023" />
+                </div>
+            }
+
+            <div class="form-group">
+                <label for="department">Department@(_role == "Doctor" ? " (optional)" : "")</label>
+                <select id="department" class="form-select" @bind="_department">
+                    <option value="">Select department...</option>
+                    @foreach (var d in UniSphere.Api.Pages.Register.Departments)
+                    {
+                        <option value="@d">@d</option>
+                    }
+                </select>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="alert alert-error" role="alert">@_error</div>
+            }
+            <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Saving..." : "Continue")</button>
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly string[] Roles = { "Student", "Doctor", "Graduate" };
+    private List<UniversityDto>? _universities;
+    private string _role = "Student";
+    private int _universityId;
+    private int _academicYear;
+    private string _department = "";
+    private string _specialization = "";
+    private string _graduatedFrom = "";
+    private int? _graduationYear;
+    private bool _saving;
+    private string _error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        try { _universities = await Http.GetFromJsonAsync<List<UniversityDto>>("/api/auth/universities") ?? new(); }
+        catch (Exception) { _universities = new(); _error = "Could not load the university list. Refresh the page to try again."; }
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = _universityId == 0 ? "Pick your university." : "";
+        if (_error.Length > 0) return;
+        _saving = true;
+        try
+        {
+            var resp = await Http.PostAsJsonAsync("/api/auth/complete-signup", new CompleteSignupRequest(
+                _role, _universityId, _academicYear == 0 ? null : _academicYear, _department,
+                _specialization, _graduatedFrom, _graduationYear));
+            if (!resp.IsSuccessStatusCode)
+            {
+                _error = (await resp.Content.ReadFromJsonAsync<ApiMessage>())?.Message ?? "Could not save. Try again.";
+                return;
+            }
+            var session = await resp.Content.ReadFromJsonAsync<AuthResponse>();
+            AuthService.SetToken(session!.Token); // the role is in the token, so take the new one
+            var next = await Http.GetFromJsonAsync<SetupStatusDto>("/api/auth/setup-status");
+            Nav.NavigateTo(next?.NextStep ?? RoleRoutes.HomeFor(_role));
+        }
+        catch (Exception) { _error = "Could not save. Try again in a moment."; }
+        finally { _saving = false; }
+    }
+
+    private sealed record ApiMessage(string? Message);
+}

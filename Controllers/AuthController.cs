@@ -201,6 +201,20 @@ public class AuthController : ControllerBase
         return Ok(BuildResponse(user));
     }
 
+    // The setup page this account still has to finish (null when done); the layout sends users there.
+    [Authorize]
+    [HttpGet("setup-status")]
+    public async Task<SetupStatusDto> SetupStatus([FromServices] AccountSetupService setup, CancellationToken ct) =>
+        new(await setup.NextStepAsync(User.GetUserId(), ct));
+
+    [Authorize]
+    [HttpPost("complete-signup")]
+    public async Task<ActionResult<AuthResponse>> CompleteSignup(CompleteSignupRequest req, [FromServices] AccountSetupService setup, CancellationToken ct)
+    {
+        var (session, error) = await setup.CompleteSignupAsync(User.GetUserId(), req, ct);
+        return error is not null ? BadRequest(new { message = error }) : Ok(session);
+    }
+
     [AllowAnonymous]
     [HttpGet("roles")]
     public async Task<IReadOnlyList<RoleDto>> Roles() =>

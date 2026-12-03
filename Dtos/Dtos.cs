@@ -491,7 +491,10 @@ public record SaveStudentProfileRequest(
     string? Goals, string? Problems, IReadOnlyList<string>? Tags,
     IReadOnlyList<int>? CurrentCourseIds, IReadOnlyList<PreviousGradeDto>? PreviousGrades);
 
-public record SetStudentSchoolRequest(int UniversityId, int AcademicYear, string? Department);
+public record CompleteSignupRequest(string? Role, int UniversityId, int? AcademicYear, string? Department,
+    string? Specialization, string? GraduatedFrom, int? GraduationYear);
+
+public record SetupStatusDto(string? NextStep);
 
 public record StudentCatalogCourseDto(int Id, string Code, string Title, int? AcademicYear);
 

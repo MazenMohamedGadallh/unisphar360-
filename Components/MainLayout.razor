@@ -442,19 +442,19 @@ else
         await RequireOnboardingAsync();
     }
 
-    // A new student (registered or Google) must pick university and subjects before using any other page.
-    private bool _onboarded;
+    // Every new account (student, doctor, graduate; registered or Google) finishes its setup before using other pages.
+    private bool _setupDone;
     private async Task RequireOnboardingAsync()
     {
-        if (_onboarded || !IsStudent || IsPublicPath() || AuthService.GetToken() is null) return;
-        if (new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').Equals("/student/onboarding", StringComparison.OrdinalIgnoreCase)) return;
+        if (_setupDone || IsPublicPath() || AuthService.GetToken() is null) return;
         try
         {
-            var profile = await Http.GetFromJsonAsync<UniSphere.Api.Dtos.StudentProfileDto>("/api/student/profile");
-            if (profile is { Completed: false }) Nav.NavigateTo("/student/onboarding", replace: true);
-            else _onboarded = true;
+            var next = (await Http.GetFromJsonAsync<UniSphere.Api.Dtos.SetupStatusDto>("/api/auth/setup-status"))?.NextStep;
+            if (next is null) { _setupDone = true; return; }
+            var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/');
+            if (!path.Equals(next, StringComparison.OrdinalIgnoreCase)) Nav.NavigateTo(next, replace: true);
         }
-        catch (Exception) { /* don't lock the student out when the check itself fails */ }
+        catch (Exception) { /* don't lock the user out when the check itself fails */ }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

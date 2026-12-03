@@ -206,6 +206,40 @@ else if (_tab == "users")
 }
 else if (_tab == "instructors")
 {
+    <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header"><h3>Course requests from doctors</h3><span class="course-meta">@(_courseRequests?.Count ?? 0) waiting</span></div>
+        @if (_courseRequests is null)
+        {
+            <div class="loading">Loading requests...</div>
+        }
+        else if (_courseRequests.Count == 0)
+        {
+            <div class="empty-state">No doctor is waiting for a course.</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Doctor</th><th>Course</th><th>Asked</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in _courseRequests)
+                        {
+                            <tr>
+                                <td>@r.DoctorName@(string.IsNullOrWhiteSpace(r.DoctorSpecialization) ? "" : $" ({r.DoctorSpecialization})")</td>
+                                <td>@r.CourseCode &mdash; @r.CourseTitle</td>
+                                <td>@r.RequestedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-primary" disabled="@_deciding" @onclick="() => DecideRequestAsync(r, true)">Approve</button>
+                                    <button class="btn btn-sm btn-danger" disabled="@_deciding" @onclick="() => DecideRequestAsync(r, false)">Reject</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
     <div class="card">
         <div class="card-header"><h3>Assign a doctor to a course</h3></div>
         <p class="course-meta">Doctors can only be assigned to courses of their own university.</p>
@@ -596,6 +630,8 @@ else if (_tab == "system")
     private string _assignTerm = "Fall 2025";
     private bool _assigning;
     private bool HasAssignmentOptions => !string.IsNullOrEmpty(_assignUniversityId);
+    private List<CourseRequestDto>? _courseRequests;
+    private bool _deciding;
 
     private SystemHealthDto? _health;
 
@@ -749,6 +785,32 @@ else if (_tab == "system")
         });
         await LoadAssignmentOptionsAsync();
         await LoadAssignmentsAsync();
+        await LoadCourseRequestsAsync();
+    }
+
+    private Task LoadCourseRequestsAsync() => GuardedLoadAsync(async () =>
+        _courseRequests = await Http.GetFromJsonAsync<List<CourseRequestDto>>("/api/course-assignments/requests") ?? new());
+
+    private async Task DecideRequestAsync(CourseRequestDto r, bool approve)
+    {
+        _deciding = true;
+        try
+        {
+            var resp = await Http.PostAsync($"/api/course-assignments/requests/{r.Id}/{(approve ? "approve" : "reject")}", null);
+            if (resp.IsSuccessStatusCode)
+                Toast(approve ? $"{r.DoctorName} now teaches {r.CourseCode}." : $"Declined {r.DoctorName}'s request for {r.CourseCode}.");
+            else
+                Toast("Could not save the decision. Refresh and try again.", true);
+            await LoadCourseRequestsAsync();
+        }
+        catch (Exception)
+        {
+            Toast("Could not save the decision. Check your connection and try again.", true);
+        }
+        finally
+        {
+            _deciding = false;
+        }
     }
 
     private async Task LoadAssignmentOptionsAsync()
