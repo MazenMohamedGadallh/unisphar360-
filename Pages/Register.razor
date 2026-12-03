@@ -37,7 +37,7 @@
 
         <SocialSignIn DividerText="or sign up with your email" />
 
-        <EditForm Model="_model" OnValidSubmit="HandleRegister" OnInvalidSubmit="ShowMissingFields">
+        <EditForm Model="_model" OnValidSubmit="HandleRegister" OnInvalidSubmit="ShowMissingFields" novalidate>
             <DataAnnotationsValidator />
 
             <h3 class="form-section-title">I am a</h3>
@@ -296,7 +296,7 @@
     private static readonly string[] Roles = { "Student", "Doctor", "Graduate" };
 
     // Single place to edit the department list.
-    private static readonly string[] Departments =
+    public static readonly string[] Departments =
     {
         "Computer Science", "Information Systems", "Artificial Intelligence",
         "Engineering", "Business", "Medicine", "Other"
@@ -364,13 +364,13 @@
             : RegistrationRules.GetMinAge(UserType.Student);
 
     // Blazor skips RegisterForm.Validate while any [Required] field is empty, so the role fields would stay silent until the next press.
-    private void ShowMissingFields()
+    private void ShowMissingFields(EditContext ctx)
     {
         _formInvalid = true;
         _serverError = null;
         _serverFields = _model.Validate(new ValidationContext(_model))
             .SelectMany(r => r.MemberNames.Select(m => (m, r.ErrorMessage ?? "")))
-            .Where(e => e.m is not (nameof(RegisterForm.PhoneNumber) or nameof(RegisterForm.Age))) // these already have a ValidationMessage
+            .Where(e => !ctx.GetValidationMessages(ctx.Field(e.m)).Any()) // Age has a ValidationMessage too: never show a message twice
             .GroupBy(e => e.m)
             .ToDictionary(g => g.Key, g => g.Select(e => e.Item2).ToArray());
     }
@@ -419,8 +419,6 @@
 
     public class RegisterForm : IValidatableObject
     {
-        private const string EgyptianPhone = @"^(\+20|0)?1[0125]\d{8}$";
-        private const string InternationalPhone = @"^\+?[1-9]\d{7,14}$";
         private const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$";
 
         [Required(ErrorMessage = "First name is required.")]
@@ -435,6 +433,8 @@
         public string LastName { get; set; } = "";
 
         [Required(ErrorMessage = "Phone number is required.")]
+        [RegularExpression(@"^\s*((\+20|0)?1[0125]\d{8}|\+?[1-9]\d{7,14})\s*$",
+            ErrorMessage = "Enter a valid phone number (e.g. 01012345678 or +201012345678).")]
         public string PhoneNumber { get; set; } = "";
 
         [Required(ErrorMessage = "Email is required.")]
@@ -470,12 +470,6 @@
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (!Regex.IsMatch(PhoneNumber.Trim(), EgyptianPhone)
-                && !Regex.IsMatch(PhoneNumber.Trim(), InternationalPhone))
-                yield return new ValidationResult(
-                    "Enter a valid phone number (e.g. 01012345678 or +201012345678).",
-                    new[] { nameof(PhoneNumber) });
-
             if (Age.HasValue
                 && Enum.TryParse<UserType>(Role, ignoreCase: true, out var userType)
                 && (Age.Value < RegistrationRules.GetMinAge(userType) || Age.Value > RegistrationRules.MaxAge))

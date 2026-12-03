@@ -24,6 +24,10 @@ public class StudentProfileController(StudentProfileService profiles) : Controll
     public Task<IReadOnlyList<string>> Tags([FromBody] TagTextRequest req, CancellationToken ct) =>
         profiles.SuggestTagsAsync(req.Text, ct);
 
+    [HttpPut("school")]
+    public async Task<IActionResult> SetSchool([FromBody] SetStudentSchoolRequest req, CancellationToken ct) =>
+        await profiles.SetSchoolAsync(MeId, req, ct) is { } error ? BadRequest(new { message = error }) : NoContent();
+
     [HttpPut]
     public async Task<ActionResult<StudentProfileDto>> Save([FromBody] SaveStudentProfileRequest req, CancellationToken ct)
     {

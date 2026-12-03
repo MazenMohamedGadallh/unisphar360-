@@ -25,6 +25,54 @@
     {
         <div class="loading">Loading...</div>
     }
+    else if (string.IsNullOrWhiteSpace(_profile.UniversityName))
+    {
+        @* Google sign-ups have no university yet, and subjects are listed per university. *@
+        <div class="card onboarding-card">
+            <div class="card-header"><h3>Your university</h3></div>
+            <div class="card-body">
+                <p class="muted">Tell us where you study so we can show your subjects. You can't change this later yourself.</p>
+                <div class="form-group">
+                    <label for="university">University</label>
+                    <select id="university" class="form-select" @bind="_universityId">
+                        <option value="0">Select university...</option>
+                        @foreach (var u in _universities)
+                        {
+                            <option value="@u.Id">@u.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="academicYear">Academic year</label>
+                    <select id="academicYear" class="form-select" @bind="_academicYear">
+                        <option value="0">Select year...</option>
+                        @for (var year = 1; year <= 5; year++)
+                        {
+                            <option value="@year">Year @year</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" class="form-select" @bind="_department">
+                        <option value="">Select department...</option>
+                        @foreach (var d in UniSphere.Api.Pages.Register.Departments)
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </div>
+                @if (!string.IsNullOrEmpty(_error))
+                {
+                    <div class="alert alert-error">@_error</div>
+                }
+                <button class="btn btn-primary" @onclick="SaveSchoolAsync"
+                        disabled="@(_saving || _universityId == 0 || _academicYear == 0 || string.IsNullOrEmpty(_department))">
+                    @(_saving ? "Saving..." : "Continue")
+                </button>
+            </div>
+        </div>
+    }
     else
     {
         <div class="card onboarding-card">
@@ -137,10 +185,20 @@
     private bool _saving;
     private string _error = "";
 
+    private List<UniversityDto> _universities = new();
+    private int _universityId;
+    private int _academicYear;
+    private string _department = "";
+
     protected override async Task OnInitializedAsync()
     {
         if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
         if (!AuthService.IsInitialized) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
         try
         {
             _profile = await Http.GetFromJsonAsync<StudentProfileDto>("/api/student/profile");
@@ -154,8 +212,29 @@
                 _grades = _profile.PreviousGrades.ToDictionary(g => g.CourseId, g => g.GradeLetter);
             }
         }
-        catch (Exception) { _error = "Could not load your profile. Refresh the page to try again."; }
+        catch (Exception) { _error = "Could not load your profile. Refresh the page to try again."; return; }
+        if (string.IsNullOrWhiteSpace(_profile?.UniversityName))
+        {
+            try { _universities = await Http.GetFromJsonAsync<List<UniversityDto>>("/api/auth/universities") ?? new(); }
+            catch (Exception) { _error = "Could not load the university list. Refresh the page to try again."; }
+        }
     }
+
+    private async Task SaveSchoolAsync()
+    {
+        _saving = true;
+        _error = "";
+        try
+        {
+            var resp = await Http.PutAsJsonAsync("/api/student/profile/school", new SetStudentSchoolRequest(_universityId, _academicYear, _department));
+            if (resp.IsSuccessStatusCode) await LoadAsync();
+            else _error = (await resp.Content.ReadFromJsonAsync<ApiMessage>())?.Message ?? "Could not save. Try again.";
+        }
+        catch (Exception) { _error = "Could not save. Try again in a moment."; }
+        finally { _saving = false; }
+    }
+
+    private sealed record ApiMessage(string? Message);
 
     private IEnumerable<StudentCatalogCourseDto> Filter(string search) =>
         string.IsNullOrWhiteSpace(search)

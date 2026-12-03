@@ -92,7 +92,31 @@ public class StudentProfileTests : IClassFixture<ApiFactory>
         Assert.Equal(new[] { "focus" }, profile.Tags);
     }
 
-    private async Task<(HttpClient Client, int UserId, int[] Courses)> NewStudentAsync()
+    [Fact]
+    public async Task SetSchool_LetsAGoogleSignUpPickItsUniversityOnce()
+    {
+        var (client, _, courses) = await NewStudentAsync(withUniversity: false);
+        Assert.Empty((await client.GetFromJsonAsync<List<StudentCatalogCourseDto>>("/api/student/profile/catalog"))!);
+
+        var universityId = await UniversityOfCourseAsync(courses[0]);
+        var bad = await client.PutAsJsonAsync("/api/student/profile/school", new SetStudentSchoolRequest(universityId, 9, "Engineering"));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+
+        var ok = await client.PutAsJsonAsync("/api/student/profile/school", new SetStudentSchoolRequest(universityId, 2, "Engineering"));
+        Assert.Equal(HttpStatusCode.NoContent, ok.StatusCode);
+        Assert.Equal(3, (await client.GetFromJsonAsync<List<StudentCatalogCourseDto>>("/api/student/profile/catalog"))!.Count);
+
+        var again = await client.PutAsJsonAsync("/api/student/profile/school", new SetStudentSchoolRequest(universityId, 3, "Business"));
+        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+    }
+
+    private async Task<int> UniversityOfCourseAsync(int courseId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        return (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Courses.FindAsync(courseId))!.UniversityId!.Value;
+    }
+
+    private async Task<(HttpClient Client, int UserId, int[] Courses)> NewStudentAsync(bool withUniversity = true)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -109,7 +133,7 @@ public class StudentProfileTests : IClassFixture<ApiFactory>
             FirstName = "Profile", LastName = "Student", FullName = "Profile Student", Email = email,
             PhoneNumber = "0100000000", Address = "Cairo", Gender = "Male", Age = 20,
             Major = "Computer Science", Department = "Computer Science", AcademicYear = 2,
-            UniversityId = uni.Id, Role = UserRole.Student, PasswordHash = PasswordService.Hash("Student123!"),
+            UniversityId = withUniversity ? uni.Id : null, Role = UserRole.Student, PasswordHash = PasswordService.Hash("Student123!"),
         };
         db.Users.Add(user);
         await db.SaveChangesAsync();

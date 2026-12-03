@@ -491,6 +491,8 @@ public record SaveStudentProfileRequest(
     string? Goals, string? Problems, IReadOnlyList<string>? Tags,
     IReadOnlyList<int>? CurrentCourseIds, IReadOnlyList<PreviousGradeDto>? PreviousGrades);
 
+public record SetStudentSchoolRequest(int UniversityId, int AcademicYear, string? Department);
+
 public record StudentCatalogCourseDto(int Id, string Code, string Title, int? AcademicYear);
 
 public record TagTextRequest(string? Text);
