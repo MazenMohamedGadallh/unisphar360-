@@ -99,7 +99,7 @@ public class SearchController : ControllerBase
                 {
                     UserRole.Student => $"/courses/{c.Id}",
                     UserRole.Doctor => "/doctor/courses",
-                    _ => "/admin"
+                    _ => "/admin?tab=courses"
                 }, "\U0001F393"))
             .ToList();
         return new SearchGroupDto("course", "Courses", items);
@@ -187,6 +187,7 @@ public class SearchController : ControllerBase
         {
             ("Home", RoleRoutes.HomeFor(role), new[] { "Student", "Doctor", "Graduate", "Admin" }, "\U0001F3E0"),
             ("My Subjects", "/student/subjects", new[] { "Student" }, "\U0001F3AF"),
+            ("Exams", "/student/exams", new[] { "Student" }, "\U0001F4DD"),
             ("Study Plan", "/study-planner", new[] { "Student" }, "\U0001F393"),
             ("Career", "/career-assistant", new[] { "Student" }, "\U0001F4BC"),
             ("Research Hub", "/research-hub", new[] { "Graduate" }, "\U0001F50D"),
@@ -257,7 +258,8 @@ public class SearchController : ControllerBase
             .OrderByDescending(u => u.FullName.StartsWith(term, StringComparison.OrdinalIgnoreCase))
             .ThenBy(u => u.FullName, StringComparer.OrdinalIgnoreCase)
             .Take(take)
-            .Select(u => new SearchItemDto(u.Id, u.FullName, $"{u.Email} · {u.Role}", "/admin", "\U0001F464"))
+            .Select(u => new SearchItemDto(u.Id, u.FullName, $"{u.Email} · {u.Role}",
+                $"/admin?tab=users&search={Uri.EscapeDataString(u.Email)}", "\U0001F464"))
             .ToList();
         return new SearchGroupDto("user", "Users", items);
     }

@@ -1805,7 +1805,7 @@ textarea.form-input, textarea.form-control { resize: vertical; min-height: 88px;
 .exam-list-item:hover { border-color: var(--primary); box-shadow: var(--shadow-xs); transform: translateY(-1px); }
 .exam-list-info { min-width: 0; }
 .exam-list-title { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
-.exam-list-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+.exam-list-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .exam-list-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .exam-detail-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);

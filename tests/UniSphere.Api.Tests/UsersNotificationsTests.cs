@@ -42,6 +42,15 @@ public class UsersNotificationsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task UpdateProfile_CannotPointAvatarOutsideUploads()
+    {
+        var response = await _factory.StudentClient.PutAsJsonAsync("/api/users/1",
+            new { fullName = "Mazen Mohamed", major = "AI Engineering", avatarUrl = "/uploads/avatars/../../../appsettings.json" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task UpdateProfile_MissingMajor_BadRequest()
     {
         var response = await _factory.StudentClient.PutAsJsonAsync("/api/users/1",

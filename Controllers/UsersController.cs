@@ -124,9 +124,13 @@ public class UsersController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(u.AvatarUrl) && u.AvatarUrl.StartsWith("/uploads/avatars/", StringComparison.Ordinal))
         {
+            // Only ever delete inside this user's own avatar folder, whatever the stored URL says.
+            var ownDir = System.IO.Path.GetFullPath(System.IO.Path.Combine(WebRoot, "uploads", "avatars", id.ToString()))
+                + System.IO.Path.DirectorySeparatorChar;
             var relative = u.AvatarUrl.TrimStart('/').Replace('/', System.IO.Path.DirectorySeparatorChar);
-            var fullPath = System.IO.Path.Combine(WebRoot, relative);
-            if (System.IO.File.Exists(fullPath)) System.IO.File.Delete(fullPath);
+            var fullPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(WebRoot, relative));
+            if (fullPath.StartsWith(ownDir, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(fullPath))
+                System.IO.File.Delete(fullPath);
         }
 
         u.AvatarUrl = null;
@@ -156,7 +160,12 @@ public class UsersController : ControllerBase
 
         u.FullName = fullName;
         u.Major = major;
-        u.AvatarUrl = req.AvatarUrl;
+        // Local avatar paths come only from the upload endpoint; a new value must be an http(s) link.
+        var avatar = string.IsNullOrWhiteSpace(req.AvatarUrl) ? null : req.AvatarUrl.Trim();
+        if (avatar is not null && avatar != u.AvatarUrl
+            && (avatar.Length > 500 || avatar.StartsWith('/') || !UniSphere.Api.Validators.DoctorMaterialValidator.IsSafeFileUrl(avatar)))
+            return BadRequest("Upload a new avatar, or give a full http(s) image link.");
+        u.AvatarUrl = avatar;
         await _db.SaveChangesAsync();
         return ToDto(u);
     }

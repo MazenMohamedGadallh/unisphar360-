@@ -49,8 +49,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Questions</label>
-                    <input class="form-input" type="number" min="1" max="15" @bind="_count" />
+                    <label for="quiz-count">Number of questions</label>
+                    <select id="quiz-count" class="form-select" @bind="_count">
+                        @foreach (var n in QuizSizes)
+                        {
+                            <option value="@n">@n questions</option>
+                        }
+                    </select>
                 </div>
                 <button class="btn btn-primary" @onclick="GenerateQuizAsync" disabled="@(_busy || _courseId <= 0)">
                     <UiIcon Name="sparkles" /> @(_busy ? "Generating…" : "Generate Quiz")
@@ -127,6 +132,8 @@
     private List<DoctorMaterialDto> _materials = [];
     private int _courseId;
     private int _materialId;
+    // Fixed sizes: a free number box let students type 0 or negative counts. The API allows 1–15.
+    private static readonly int[] QuizSizes = [5, 10, 15];
     private int _count = 5;
     private bool _busy;
     private string _error = "";

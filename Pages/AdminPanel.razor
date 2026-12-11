@@ -120,7 +120,7 @@ else if (_tab == "users")
         <div class="form-inline">
             <div class="form-group">
                 <label for="userSearch">Search</label>
-                <input id="userSearch" @bind="_userSearch" @bind:event="oninput" @onkeyup="SearchUsersKeyUpAsync" placeholder="Name or email..." />
+                <input id="userSearch" @bind="_userSearch" @bind:event="oninput" @bind:after="SearchUsersTypedAsync" @onkeyup="SearchUsersKeyUpAsync" placeholder="Name or email..." />
             </div>
             <div class="form-group">
                 <label for="userType">Type</label>
@@ -689,8 +689,30 @@ else if (_tab == "system")
     private string? _editUserError;
     private bool _started;
 
+    // Top-bar search results link here, e.g. /admin?tab=users&search=someone@example.com
+    [SupplyParameterFromQuery(Name = "tab")] public string? QueryTab { get; set; }
+    [SupplyParameterFromQuery(Name = "search")] public string? QuerySearch { get; set; }
+    private string? _appliedQuery;
+
+    private bool ApplyQuery()
+    {
+        var key = $"{QueryTab}|{QuerySearch}";
+        if (key == _appliedQuery) return false;
+        _appliedQuery = key;
+        if (QueryTab is not null && Tabs.ContainsKey(QueryTab)) _tab = QueryTab;
+        if (QuerySearch is not null) { _userSearch = QuerySearch; _userPage = 1; }
+        return true;
+    }
+
+    // Already on /admin and a new search result was clicked: same component, new query.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ApplyQuery() && AuthService.IsInitialized) await LoadTabAsync();
+    }
+
     protected override async Task OnInitializedAsync()
     {
+        ApplyQuery();
         if (!AuthService.IsInitialized)
             await AuthService.RestoreSessionAsync();
         if (!AuthService.IsInitialized)
@@ -970,13 +992,22 @@ else if (_tab == "system")
             }
         });
 
+    // Search as the admin types (300 ms after the last key); Enter searches at once.
+    private CancellationTokenSource? _searchDebounce;
+    private async Task SearchUsersTypedAsync()
+    {
+        _searchDebounce?.Cancel();
+        var cts = _searchDebounce = new CancellationTokenSource();
+        try { await Task.Delay(300, cts.Token); }
+        catch (TaskCanceledException) { return; }
+        await SearchUsersAsync();
+    }
+
     private async Task SearchUsersKeyUpAsync(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter")
-        {
-            _userPage = 1;
-            await LoadUsersAsync();
-        }
+        if (e.Key != "Enter") return;
+        _searchDebounce?.Cancel();
+        await SearchUsersAsync();
     }
 
     private async Task SearchUsersAsync()

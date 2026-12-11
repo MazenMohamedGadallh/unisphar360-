@@ -351,6 +351,12 @@ if (args.Any(a => a.Equals("--import-people", StringComparison.OrdinalIgnoreCase
 {
     var dryRunMode = args.Any(a => a.Equals("--dry-run", StringComparison.OrdinalIgnoreCase));
     var initialPassword = builder.Configuration["Import:InitialPassword"];
+    // The built-in default is public, so only a Development import may fall back to it.
+    if (string.IsNullOrWhiteSpace(initialPassword) && !app.Environment.IsDevelopment())
+    {
+        Console.Error.WriteLine("Set Import:InitialPassword: outside Development imported accounts may not get the public default password.");
+        return 1;
+    }
     if (string.IsNullOrWhiteSpace(initialPassword))
         Console.WriteLine(
             "Import:InitialPassword user-secret is not set — new accounts will be " +
@@ -363,7 +369,7 @@ if (args.Any(a => a.Equals("--import-people", StringComparison.OrdinalIgnoreCase
         {
             db.Database.EnsureCreated();
             SchemaUpgrade.Apply(db, app.Logger);
-            DbSeeder.Seed(db);
+            DbSeeder.Seed(db, app.Environment.IsDevelopment());
         }
 
         var report = PeopleImporter.ImportAll(
@@ -417,7 +423,7 @@ using (var scope = app.Services.CreateScope())
     SchemaUpgrade.Apply(db, app.Logger);
     DbSchemaUpgrade.Apply(db);
     DbSchemaPatcher.Patch(db);
-    DbSeeder.Seed(db);
+    DbSeeder.Seed(db, app.Environment.IsDevelopment());
     var imported = CatalogImporter.ImportAll(db, app.Environment.ContentRootPath, app.Logger);
     DbSeeder.EnsurePostCatalog(db);
     var notes = CourseNotesSeeder.Seed(db, app.Environment.ContentRootPath);
@@ -429,6 +435,9 @@ using (var scope = app.Services.CreateScope())
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+// HSTS on HTTPS responses; the HTTP->HTTPS redirect itself is Azure's "HTTPS Only" switch (TLS ends at its front end).
+if (!app.Environment.IsDevelopment()) app.UseHsts();
 
 app.UseCors();
 app.UseStaticFiles();
