@@ -47,32 +47,38 @@ public sealed class AiCompletionService : IAiCompletionService
                 MaxTokens = maxTokens
             };
 
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(10, timeoutSeconds)));
-            var text = new StringBuilder();
-            try
+            // Gemini can drop a long answer mid-stream (503 "high demand"); the whole answer is buffered here, so one retry is safe.
+            for (var attempt = 1; attempt <= 2; attempt++)
             {
-                await foreach (var token in provider.StreamAsync(request, timeout.Token))
-                    text.Append(token);
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(10, timeoutSeconds)));
+                var text = new StringBuilder();
+                try
+                {
+                    await foreach (var token in provider.StreamAsync(request, timeout.Token))
+                        text.Append(token);
 
-                var result = text.ToString().Trim();
-                if (result.Length > 0) return new AiCompletion(result, provider.Name, model);
-                failures.Add($"{provider.Name}: empty response");
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (OperationCanceledException)
-            {
-                failures.Add($"{provider.Name}: timed out");
-            }
-            catch (ChatProviderException ex)
-            {
-                _logger.LogWarning("AI call failed on {Provider}: {Message}", provider.Name, ex.Message);
-                failures.Add($"{provider.Name}: {ex.Message}");
-            }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException)
-            {
-                _logger.LogWarning(ex, "AI call failed on {Provider}", provider.Name);
-                failures.Add($"{provider.Name}: connection error");
+                    var result = text.ToString().Trim();
+                    if (result.Length > 0) return new AiCompletion(result, provider.Name, model);
+                    failures.Add($"{provider.Name}: empty response");
+                    break;
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (OperationCanceledException)
+                {
+                    failures.Add($"{provider.Name}: timed out");
+                    break;
+                }
+                catch (ChatProviderException ex)
+                {
+                    _logger.LogWarning("AI call failed on {Provider} (attempt {Attempt}): {Message}", provider.Name, attempt, ex.Message);
+                    if (attempt == 2) failures.Add($"{provider.Name}: {ex.Message}");
+                }
+                catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException)
+                {
+                    _logger.LogWarning(ex, "AI call failed on {Provider} (attempt {Attempt})", provider.Name, attempt);
+                    if (attempt == 2) failures.Add($"{provider.Name}: connection error");
+                }
             }
         }
 

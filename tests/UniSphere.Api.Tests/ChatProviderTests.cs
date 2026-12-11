@@ -354,6 +354,35 @@ public class ChatProviderTests
         public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken ct) => Empty();
     }
 
+    private sealed class DropsOnceProvider : IChatProvider, IProviderStatus
+    {
+        public int Calls;
+        public string Name => "gemini";
+        public bool IsConfigured => true;
+        public Task<bool> IsAvailableAsync(CancellationToken ct = default) => Task.FromResult(true);
+        public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.CompletedTask;
+            yield return "{\"partial\":";
+            if (++Calls == 1) throw new ChatProviderException("The AI provider returned an error. Please try again.");
+            yield return "1}";
+        }
+    }
+
+    [Fact]
+    public async Task Completion_RetriesOnce_WhenProviderDropsMidStream()
+    {
+        var provider = new DropsOnceProvider();
+        var registry = new ChatProviderRegistry(new IChatProvider[] { provider }, Config(),
+            Options.Create(new ChatOptions()), NullLogger<ChatProviderRegistry>.Instance);
+        var service = new AiCompletionService(registry, NullLogger<AiCompletionService>.Instance);
+
+        var result = await service.CompleteAsync("sys", "user", 100, default);
+
+        Assert.Equal(2, provider.Calls);
+        Assert.Equal("{\"partial\":1}", result.Text); // the dropped first attempt's text is not kept
+    }
+
     [Fact]
     public async Task Registry_ListsOnlyConfigured_AndResolvesCaseInsensitive()
     {
