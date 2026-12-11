@@ -212,7 +212,7 @@ public class AcademicService
                 : $"grade ({weakest.GradeLetter})";
             insights.Add(new DashboardInsightDto("Warning", $"{weakest.CourseName} needs attention",
                 $"Your {gradePart} and attendance ({weakest.AttendancePercent}%) in {weakest.CourseName} are below target. A focused study block this week can help.",
-                "View study plan", "/study-planner"));
+                "View study plan", $"/student/subjects/{weakest.CourseId}"));
         }
 
         var stats = await GetStatsAsync(userId);
@@ -345,7 +345,7 @@ public class AcademicService
         {
             insights.Add(new InsightDto("focus", $"Focus on {weakest.Course}",
                 $"Your grade in {weakest.Course} is below average. Consider dedicating more time to practice and revision.",
-                "View Study Plan", "/study-planner"));
+                "View Study Plan", $"/student/subjects/{weakest.CourseId}"));
         }
 
         var stats = await GetStatsAsync(userId);
