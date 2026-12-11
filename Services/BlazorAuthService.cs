@@ -180,6 +180,35 @@ public class BlazorAuthService : AuthenticationStateProvider
         }
     }
 
+    // Exchanges a Firebase ID token (Google / GitHub / Facebook) for our session. Returns the server's error text on failure.
+    public async Task<string?> FirebaseLoginAsync(string idToken)
+    {
+        try
+        {
+            var response = await _http.PostAsJsonAsync("/api/auth/firebase", new { idToken });
+            if (!response.IsSuccessStatusCode)
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                return string.IsNullOrWhiteSpace(text) ? "Sign-in failed. Please try again." : text.Trim('"');
+            }
+            var body = await response.Content.ReadFromJsonAsync<LoginResponse>();
+            if (body is null) return "Sign-in failed. Please try again.";
+
+            _generation++;
+            _token = body.Token;
+            _resolved = true;
+            ApplyTokenToHttpClient();
+            await PersistTokenAsync();
+            NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Firebase sign-in failed");
+            return "Sign-in failed. Please try again.";
+        }
+    }
+
     public async Task LogoutAsync()
     {
         _generation++;

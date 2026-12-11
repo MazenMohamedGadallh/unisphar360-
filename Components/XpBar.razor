@@ -1,0 +1,31 @@
+@using UniSphere.Api.Dtos
+
+<div class="g-xp">
+    <div class="g-seg" role="progressbar" aria-label="Missions to the level exam"
+         aria-valuemin="0" aria-valuemax="@Math.Max(State.Needed, 1)" aria-valuenow="@(State.Completed ? 1 : State.InLevel)">
+        @{ var segments = StudentGame.Segments(State); }
+        @for (var i = 0; i < segments.Count; i++)
+        {
+            <span class="@(segments[i] ? "on" : "") @(i == Lit ? "lit" : "")"></span>
+        }
+    </div>
+    @if (ShowCaption)
+    {
+        <span class="g-label">@Caption</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public LevelStateDto State { get; set; } = default!;
+
+    // Index of a segment that plays the light-up animation (a topic just mastered); -1 for none.
+    [Parameter] public int Lit { get; set; } = -1;
+
+    [Parameter] public bool ShowCaption { get; set; } = true;
+
+    private string Caption =>
+        State.Completed ? "Every topic mastered"
+        : State.ExamReady ? $"Level {State.Level + 1} exam ready"
+        : State.Needed <= 0 ? "Missions appear when the subject is prepared"
+        : $"{State.InLevel} / {State.Needed} missions to the level exam";
+}

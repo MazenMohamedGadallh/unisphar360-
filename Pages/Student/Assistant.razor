@@ -20,7 +20,7 @@
     @if (_tab == "chat")
     {
         <ChatPanel ElementId="student-teaching-chat" Title="Student Teaching Assistant"
-                   ContextNote="Course learning workspace" ShowConversations="true"
+                   ContextNote="Course learning workspace" ShowConversations="true" RagOnly="true"
                    EmptyHint="Ask a course question, request an explanation, or summarize lecture material."
                    Suggestions='new[] { "Explain my latest lecture topic", "Create a weekly revision plan", "Summarize my course materials", "Generate revision questions" }' />
     }
@@ -49,8 +49,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Questions</label>
-                    <input class="form-input" type="number" min="1" max="15" @bind="_count" />
+                    <label for="quiz-count">Number of questions</label>
+                    <select id="quiz-count" class="form-select" @bind="_count">
+                        @foreach (var n in QuizSizes)
+                        {
+                            <option value="@n">@n questions</option>
+                        }
+                    </select>
                 </div>
                 <button class="btn btn-primary" @onclick="GenerateQuizAsync" disabled="@(_busy || _courseId <= 0)">
                     <UiIcon Name="sparkles" /> @(_busy ? "Generating…" : "Generate Quiz")
@@ -63,7 +68,7 @@
             <div class="alert alert-error">@_error</div>
         }
 
-        @if (_quiz is not null && _index >= 0 && _index < _quiz.Questions.Count)
+        @if (!_finished && _quiz is not null && _index >= 0 && _index < _quiz.Questions.Count)
         {
             var question = _quiz.Questions[_index];
             <div class="card review-card">
@@ -115,7 +120,7 @@
             <div class="card review-card">
                 <h3>Quiz result</h3>
                 <p><strong>@_score</strong> of @(_quiz?.Questions.Count ?? 0) answered correctly.</p>
-                <button class="btn btn-primary" @onclick="Restart">Retry quiz</button>
+                <button class="btn btn-primary" @onclick="RetryAsync" disabled="@_busy">@(_busy ? "Preparing new questions…" : "Retry quiz")</button>
             </div>
         }
     }
@@ -127,6 +132,8 @@
     private List<DoctorMaterialDto> _materials = [];
     private int _courseId;
     private int _materialId;
+    // Fixed sizes: a free number box let students type 0 or negative counts. The API allows 1–15.
+    private static readonly int[] QuizSizes = [5, 10, 15];
     private int _count = 5;
     private bool _busy;
     private string _error = "";
@@ -161,19 +168,25 @@
         catch (Exception ex) { _error = ex.Message; }
     }
 
-    private async Task GenerateQuizAsync()
+    private Task GenerateQuizAsync() => LoadQuizAsync(null);
+
+    // Retry asks for fresh questions, telling the AI which ones the student already saw.
+    private Task RetryAsync() => LoadQuizAsync(_quiz?.Questions.Select(q => q.Question).ToList());
+
+    private async Task LoadQuizAsync(IReadOnlyList<string>? avoid)
     {
-        _busy = true; _error = ""; _finished = false; _showAnswer = false; _index = 0; _answers.Clear();
+        _busy = true; _error = "";
         try
         {
             var response = await Http.PostAsJsonAsync("/api/student/ai/quiz", new QuizGenerationRequest(_courseId,
-                _materialId == 0 ? null : _materialId, _count));
+                _materialId == 0 ? null : _materialId, _count, avoid));
             if (!response.IsSuccessStatusCode)
             {
                 _error = await response.Content.ReadAsStringAsync();
                 return;
             }
             _quiz = await response.Content.ReadFromJsonAsync<QuizGenerationResponse>();
+            _finished = false; _showAnswer = false; _index = 0; _answers.Clear();
         }
         catch (Exception ex) { _error = ex.Message; }
         finally { _busy = false; }
@@ -188,5 +201,4 @@
         _score = _quiz.Questions.Select((q, i) => _answers.TryGetValue(i, out var selected) && selected == q.CorrectIndex ? 1 : 0).Sum();
         _finished = true;
     }
-    private void Restart() { _index = 0; _finished = false; _showAnswer = false; _answers.Clear(); }
 }

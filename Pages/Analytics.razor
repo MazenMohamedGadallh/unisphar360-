@@ -59,7 +59,7 @@ else
             @if (_plan is { Courses.Count: > 0 })
             {
                 <button class="btn btn-primary btn-sm" @onclick="ApplyPlanAsync" disabled="@_savingPlan">
-                    <UiIcon Name="calendar-days" /> @(_savingPlan ? "Saving..." : "Add to my planner")
+                    <UiIcon Name="calendar-days" /> @(_savingPlan ? "Saving..." : "Add to my Study Plan")
                 </button>
             }
         </div>
@@ -99,20 +99,8 @@ else
                         </tbody>
                     </table>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 16px;">
-                    @foreach (var day in _plan.Sessions.GroupBy(s => s.Date.Date))
-                    {
-                        <div class="card" style="padding: 12px;">
-                            <strong>@day.Key.ToString("dddd d MMM")</strong>
-                            @foreach (var s in day)
-                            {
-                                <div style="display: flex; justify-content: space-between; gap: 8px; margin-top: 6px;">
-                                    <span>@s.Course</span><span>@(s.Hours)h</span>
-                                </div>
-                            }
-                        </div>
-                    }
-                </div>
+                @* The day-by-day schedule lives on the Study Plan page; this card explains the hours. *@
+                <p class="factor-notes"><a href="/study-planner">See these sessions day by day in your Study Plan →</a></p>
             }
         </div>
     </div>
@@ -140,7 +128,7 @@ else
                                 <div class="bar-wrapper">
                                     <div class="bar" style="width: @(row.GradePoints / 4.0 * 100.0)%"></div>
                                 </div>
-                                <span class="bar-value">@row.GradeLetter · @row.AttendancePercent%</span>
+                                <span class="bar-value">@(string.IsNullOrWhiteSpace(row.GradeLetter) ? "No grade yet" : row.GradeLetter) · @row.AttendancePercent%</span>
                             </div>
                         }
                     </div>
@@ -356,7 +344,7 @@ else
             resp.EnsureSuccessStatusCode();
             var result = await resp.Content.ReadFromJsonAsync<ApplyPlanResult>();
             _planSaved = true;
-            _planMessage = $"Added {result?.Added ?? 0} study sessions to this week's planner.";
+            _planMessage = $"Added {result?.Added ?? 0} study sessions to your Study Plan for the next 7 days.";
         }
         catch
         {

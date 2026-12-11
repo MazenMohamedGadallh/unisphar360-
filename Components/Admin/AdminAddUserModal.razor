@@ -1,0 +1,125 @@
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+
+<div class="modal-overlay" @onclick="() => CloseAsync(null)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-user-title" @onclick:stopPropagation="true" @onkeydown="OnKeyDown">
+        <div class="modal-header">
+            <h3 id="add-user-title">Add a user</h3>
+            <button class="modal-close" @onclick="() => CloseAsync(null)" aria-label="Close"><UiIcon Name="x" /></button>
+        </div>
+        <div class="modal-body">
+            @if (_error is not null)
+            {
+                <div class="alert alert-error">@_error</div>
+            }
+            <p class="course-meta">The account can sign in right away with this password. Share it with them privately; they can change it from Settings.</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addFirst">First name</label>
+                    <input id="addFirst" @bind="_first" maxlength="100" />
+                </div>
+                <div class="form-group">
+                    <label for="addLast">Last name</label>
+                    <input id="addLast" @bind="_last" maxlength="100" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addEmail">Email</label>
+                    <input id="addEmail" type="email" @bind="_email" maxlength="200" />
+                </div>
+                <div class="form-group">
+                    <label for="addRole">Role</label>
+                    <select id="addRole" @bind="_role">
+                        @foreach (var r in new[] { "Student", "Graduate", "Doctor", "Admin" })
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="addUniversity">University</label>
+                    <select id="addUniversity" @bind="_universityId">
+                        <option value="">No university</option>
+                        @foreach (var uni in Universities)
+                        {
+                            <option value="@uni.Id">@uni.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="addDepartment">Department (optional)</label>
+                    <input id="addDepartment" @bind="_department" maxlength="200" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="addPassword">Temporary password</label>
+                <input id="addPassword" type="text" autocomplete="new-password" @bind="_password" maxlength="100" />
+                <small class="field-hint">At least 8 characters with an upper-case letter, a lower-case letter, a digit and a symbol.</small>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" @onclick="() => CloseAsync(null)" disabled="@_saving">Cancel</button>
+            <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Creating..." : "Create account")</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<UniversityDto> Universities { get; set; } = new();
+    // Called with a toast text after creating, or null when cancelled.
+    [Parameter] public EventCallback<string?> OnClose { get; set; }
+
+    private string _first = "", _last = "", _email = "", _role = "Student", _universityId = "", _department = "", _password = "";
+    private string? _error;
+    private bool _saving;
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && !_saving) _ = CloseAsync(null);
+    }
+
+    private Task CloseAsync(string? result) => OnClose.InvokeAsync(result);
+
+    private async Task SaveAsync()
+    {
+        if (_saving) return;
+        if (string.IsNullOrWhiteSpace(_first) || string.IsNullOrWhiteSpace(_last)
+            || string.IsNullOrWhiteSpace(_email) || string.IsNullOrWhiteSpace(_password))
+        {
+            _error = "First name, last name, email and password are required.";
+            return;
+        }
+        _saving = true;
+        _error = null;
+        try
+        {
+            int? universityId = int.TryParse(_universityId, out var uid) ? uid : null;
+            var response = await Http.PostAsJsonAsync("/api/admin/users", new
+            {
+                firstName = _first.Trim(), lastName = _last.Trim(), email = _email.Trim(), role = _role,
+                password = _password, universityId,
+                department = string.IsNullOrWhiteSpace(_department) ? null : _department.Trim()
+            });
+            if (response.IsSuccessStatusCode)
+            {
+                await CloseAsync($"{_role} account created for {_first.Trim()} {_last.Trim()}.");
+            }
+            else
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                _error = string.IsNullOrWhiteSpace(text) ? $"Could not create the account ({(int)response.StatusCode})." : text;
+            }
+        }
+        catch
+        {
+            _error = "Could not create the account. Check your connection and try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

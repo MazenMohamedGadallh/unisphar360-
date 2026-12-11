@@ -1,43 +1,43 @@
 @namespace UniSphere.Api.Components
 <nav class="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-    <NavLink href="/graduate" Match="NavLinkMatch.All" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="house" /></span>
-        <span>Career Overview</span>
-    </NavLink>
-    <NavLink href="/graduate/cv" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="file-text" /></span>
-        <span>CV &amp; Resume Studio</span>
-    </NavLink>
-    <NavLink href="/graduate/jobs" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="search" /></span>
-        <span>Jobs</span>
-    </NavLink>
-    <NavLink href="/graduate/skill-gap" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="target" /></span>
-        <span>Skills &amp; Roadmap</span>
-    </NavLink>
-    <NavLink href="/graduate/applications" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="file-check-2" /></span>
-        <span>My Applications</span>
-    </NavLink>
-    <NavLink href="/graduate/interview" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="mic" /></span>
-        <span>AI Interview Coach</span>
-    </NavLink>
-    <NavLink href="/graduate/alumni" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="landmark" /></span>
-        <span>Campus</span>
-    </NavLink>
-    <NavLink href="/graduate/assistant" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
-        <span class="@Icon"><UiIcon Name="sparkles" /></span>
-        <span>AI Assistant</span>
-    </NavLink>
+    @foreach (var (group, items) in Groups)
+    {
+        <p class="@Heading">@group</p>
+        @foreach (var (href, label, icon) in items)
+        {
+            <NavLink href="@href" Match="@(href == "/graduate" ? NavLinkMatch.All : NavLinkMatch.Prefix)" class="@Item" ActiveClass="@ItemActive" @onclick="HandleNavigate">
+                <span class="@Icon"><UiIcon Name="@icon" /></span>
+                <span>@label</span>
+            </NavLink>
+        }
+    }
 </nav>
 
 @code {
     [Parameter]
     public EventCallback OnNavigate { get; set; }
 
+    private static readonly (string Group, (string Href, string Label, string Icon)[] Items)[] Groups =
+    [
+        ("Overview", [
+            ("/graduate", "Dashboard", "house"),
+            ("/graduate/profile", "Career Profile", "user-round")]),
+        ("Career development", [
+            ("/graduate/cv", "CV Analysis", "file-text"),
+            ("/graduate/skill-gap", "Skill Gap Analysis", "target"),
+            ("/graduate/skill-lab", "Skill Proof Lab", "award"),
+            ("/graduate/portfolio", "Portfolio Builder", "book-open")]),
+        ("AI tools", [
+            ("/graduate/assistant", "AI Career Coach", "sparkles"),
+            ("/graduate/interview", "Mock Interview", "mic")]),
+        ("Opportunities", [
+            ("/graduate/jobs", "Job Opportunities", "briefcase"),
+            ("/graduate/applications", "Applications", "clipboard-check"),
+            ("/graduate/alumni", "Campus", "landmark")])
+    ];
+
+    private const string Heading =
+        "mt-3 mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-text-muted first:mt-0";
     private const string Item =
         "group mb-1 flex w-full cursor-pointer items-center gap-3 rounded-control border-0 bg-transparent px-3 py-3 text-start text-sm font-medium text-text-secondary no-underline transition-all duration-200 hover:bg-bg hover:text-text";
     private const string ItemActive =

@@ -9,8 +9,42 @@ public static class DbSeeder
     public const string DemoStudentOldEmail = "gehad@unisphere.edu";
     public const string DemoStudentEmail = "mazenmohamed@unisphere.edu";
 
-    public static void Seed(AppDbContext db)
+    // The four demo accounts and their well-known passwords: usable in Development only.
+    private static readonly (string Email, string DemoPassword)[] DemoLogins =
     {
+        ("mazenmohamed@unisphere.edu", "Password123!"),
+        ("admin@unisphere.edu", "Admin123!"),
+        ("graduate@unisphere.edu", "Graduate123!"),
+        ("doctor@unisphere.edu", "Doctor123!"),
+    };
+
+    private static string SeedPasswordHash(string email, bool isDevelopment)
+    {
+        if (isDevelopment) return PasswordService.Hash(DemoLogins.First(d => d.Email == email).DemoPassword);
+        if (email != "admin@unisphere.edu")
+            return PasswordService.Hash(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+        var adminPassword = Environment.GetEnvironmentVariable("UNISPHERE_ADMIN_PASSWORD");
+        if (string.IsNullOrWhiteSpace(adminPassword) || adminPassword.Length < 12)
+            throw new InvalidOperationException("Set UNISPHERE_ADMIN_PASSWORD (at least 12 characters): outside Development the admin account may not use the public demo password.");
+        return PasswordService.Hash(adminPassword);
+    }
+
+    // Outside Development, any demo account that still has its public password gets a safe one.
+    private static void RotateDemoPasswords(AppDbContext db)
+    {
+        foreach (var (email, demo) in DemoLogins)
+        {
+            var account = db.Users.FirstOrDefault(u => u.Email == email);
+            if (account is not null && PasswordService.Verify(demo, account.PasswordHash))
+                account.PasswordHash = SeedPasswordHash(email, isDevelopment: false);
+        }
+        db.SaveChanges();
+    }
+
+    public static void Seed(AppDbContext db, bool isDevelopment)
+    {
+        if (!isDevelopment) RotateDemoPasswords(db);
+
         var legacy = db.Users.FirstOrDefault(u => u.Email == DemoStudentOldEmail);
         if (legacy is not null && !db.Users.Any(u => u.Email == DemoStudentEmail))
         {
@@ -95,7 +129,7 @@ public static class DbSeeder
             AcademicYear = 3,
             UniversityId = elShorouk.Id,
             Role = UserRole.Student,
-            PasswordHash = PasswordService.Hash("Password123!")
+            PasswordHash = SeedPasswordHash("mazenmohamed@unisphere.edu", isDevelopment)
         };
         var admin = new User
         {
@@ -109,7 +143,7 @@ public static class DbSeeder
             Major = "Administration",
             Department = "Administration",
             Role = UserRole.Admin,
-            PasswordHash = PasswordService.Hash("Admin123!")
+            PasswordHash = SeedPasswordHash("admin@unisphere.edu", isDevelopment)
         };
         var graduate = new User
         {
@@ -126,7 +160,7 @@ public static class DbSeeder
             GraduationYear = 2023,
             UniversityId = universities["Cairo University"].Id,
             Role = UserRole.Graduate,
-            PasswordHash = PasswordService.Hash("Graduate123!")
+            PasswordHash = SeedPasswordHash("graduate@unisphere.edu", isDevelopment)
         };
         var doctor = new User
         {
@@ -143,7 +177,7 @@ public static class DbSeeder
             Specialization = "Artificial Intelligence",
             UniversityId = elShorouk.Id,
             Role = UserRole.Doctor,
-            PasswordHash = PasswordService.Hash("Doctor123!")
+            PasswordHash = SeedPasswordHash("doctor@unisphere.edu", isDevelopment)
         };
         db.Users.AddRange(user, admin, graduate, doctor);
 
@@ -428,7 +462,8 @@ public static class DbSeeder
             EmploymentType = "Full-time",
             ExperienceLevel = "Entry-level",
             Languages = "Arabic (Native), English (Fluent)",
-            CareerGoal = "Land a backend engineering role on a product team within 6 months."
+            CareerGoal = "Land a backend engineering role on a product team within 6 months.",
+            HasCompletedOnboarding = true
         };
         if (existingProfile is null)
         {
@@ -699,7 +734,17 @@ public static class DbSeeder
                     Status = grade.Status
                 });
             }
+
+            // The demo account already has its subjects, so it opens on the dashboard rather than onboarding.
+            if (!db.StudentProfiles.Any(p => p.UserId == demoStudent.Id))
+                db.StudentProfiles.Add(new StudentProfile { UserId = demoStudent.Id, CompletedAtUtc = DateTime.UtcNow });
         }
+
+        // Same for the demo graduate: its career profile is filled in, so setup is done.
+        var demoGraduate = db.Users.FirstOrDefault(u => u.Email == "graduate@unisphere.edu");
+        if (demoGraduate is not null)
+            foreach (var p in db.GraduateProfiles.Where(p => p.UserId == demoGraduate.Id && !p.HasCompletedOnboarding))
+                p.HasCompletedOnboarding = true;
 
         db.SaveChanges();
     }

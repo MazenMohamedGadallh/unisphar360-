@@ -234,6 +234,7 @@ D2,Mona,,Tarek,Female,39,mona.doc@test.edu,0150,addr,CS,Computer Science,Data Sc
     public void Dispose()
     {
         _db?.Dispose();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); // otherwise the pooled connection keeps the file locked
         try { File.Delete(_dbPath); } catch { /* best effort */ }
         try { Directory.Delete(_root, recursive: true); } catch { /* best effort */ }
     }

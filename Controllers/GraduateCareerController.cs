@@ -26,6 +26,7 @@ public class GraduateCareerController(
     CareerEvidenceService evidence,
     CareerJourneyService journey,
     SkillLabService lab,
+    SkillPlanService plans,
     GraduateAiService ai) : ControllerBase
 {
     private int UserId => User.GetUserId();
@@ -127,6 +128,21 @@ public class GraduateCareerController(
         var result = await evidence.SkillGapAsync(e, required, target);
         return Ok(new { result.Target, result.EvidencedPercent, result.Skills, roles = CareerCatalog.RoleSkills.Keys });
     }
+
+    // Weekly learning plan
+
+    [HttpGet("skill-plan")]
+    public async Task<ActionResult<SkillPlanDto>> SkillPlan() => await plans.GetAsync(UserId);
+
+    [HttpPost("skill-plan")]
+    public async Task<IActionResult> BuildSkillPlan(SkillPlanRequest request)
+    {
+        try { return Ok(await plans.GenerateAsync(UserId, request)); }
+        catch (ArgumentException ex) { return BadRequest(new { error = ex.Message }); }
+    }
+
+    [HttpGet("skill-plan/next")]
+    public async Task<IActionResult> NextPlanItem() => Ok(new { item = await plans.NextAsync(UserId) });
 
     // Skill Proof Lab
 

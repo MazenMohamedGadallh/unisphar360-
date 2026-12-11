@@ -248,6 +248,8 @@
     [Parameter] public string EmptyHint { get; set; } = "Ask about your courses, study plan or grades — I reply with your own materials as context.";
     [Parameter] public string InputPlaceholder { get; set; } = "Ask UniSphere 360+ anything…";
     [Parameter] public string[] Suggestions { get; set; } = DefaultSuggestions;
+    // Start on the RAG service when it is up; the picker stays visible, since its "not covered" answer tells users to switch to Gemini.
+    [Parameter] public bool RagOnly { get; set; }
 
     private static readonly string[] DefaultSuggestions =
     [
@@ -358,7 +360,8 @@
                 if (saved.Success) stored = saved.Value;
             }
             catch { /* best effort */ }
-            _provider = _providers.Any(p => p.Name == stored) ? stored! : _providers.FirstOrDefault()?.Name ?? "";
+            _provider = RagOnly && _providers.Any(p => p.Name == "rag") ? "rag"
+                : _providers.Any(p => p.Name == stored) ? stored! : _providers.FirstOrDefault()?.Name ?? "";
             if (!_providers.Any())
                 await LoadProvidersReasonAsync();
             else

@@ -12,7 +12,7 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
     private const string EgyptianPhone = @"^(\+20|0)?1[0125]\d{8}$";
     private const string InternationalPhone = @"^\+?[1-9]\d{7,14}$";
-    private const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$";
+    internal const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$";
 
     private static bool IsStudent(RegisterRequest x) => IsRole(x, UserType.Student);
     private static bool IsDoctor(RegisterRequest x) => IsRole(x, UserType.Doctor);

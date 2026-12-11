@@ -1,0 +1,24 @@
+<div class="g-levelup" role="dialog" aria-modal="true" aria-labelledby="g-levelup-title">
+    <div class="g-levelup-box g-cut">
+        <span class="g-label">Level exam passed</span>
+        @if (SubjectComplete)
+        {
+            <h2 id="g-levelup-title">Subject mastered</h2>
+            <p>You finished every level of this subject.</p>
+            <button class="g-btn" @onclick="OnClose" autofocus>See my map</button>
+        }
+        else
+        {
+            <h2 id="g-levelup-title">Level @Level unlocked</h2>
+            <p>New missions are open on your map.</p>
+            <button class="g-btn" @onclick="OnClose" autofocus>See new missions</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Level { get; set; }
+    // The exam just passed was the last level: there is nothing new to unlock.
+    [Parameter] public bool SubjectComplete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

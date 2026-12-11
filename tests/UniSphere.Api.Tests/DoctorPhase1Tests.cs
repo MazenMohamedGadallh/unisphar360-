@@ -216,6 +216,7 @@ public class DoctorPhase1Tests : IClassFixture<ApiFactory>
         var register = await _factory.CreateClient().PostAsJsonAsync("/api/auth/register",
             DoctorPayload(email));
         register.EnsureSuccessStatusCode();
+        await _factory.ConfirmDoctorAsync(email);
         var registered = await register.Content.ReadFromJsonAsync<AuthResponse>();
         var doctor2Id = registered!.User.Id;
 
@@ -348,6 +349,7 @@ public class DoctorPhase1Tests : IClassFixture<ApiFactory>
         var anonymous = _factory.CreateClient();
         var register = await anonymous.PostAsJsonAsync("/api/auth/register", DoctorPayload(email));
         register.EnsureSuccessStatusCode();
+        await _factory.ConfirmDoctorAsync(email);
 
         var doctor = _factory.AuthedClient(
             await _factory.LoginAsync(email, "DoctorPass123!"));

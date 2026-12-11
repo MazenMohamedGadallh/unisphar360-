@@ -25,6 +25,7 @@ public class AppDbContext : DbContext
     public DbSet<CourseMaterial> CourseMaterials => Set<CourseMaterial>();
     public DbSet<CourseInstructor> CourseInstructors => Set<CourseInstructor>();
     public DbSet<CourseAssignment> CourseAssignments => Set<CourseAssignment>();
+    public DbSet<CourseRequest> CourseRequests => Set<CourseRequest>();
     public DbSet<ChatConversation> ChatConversations => Set<ChatConversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ChatUsage> ChatUsages => Set<ChatUsage>();
@@ -44,6 +45,12 @@ public class AppDbContext : DbContext
     public DbSet<InterviewSession> InterviewSessions => Set<InterviewSession>();
     public DbSet<InterviewQuestion> InterviewQuestions => Set<InterviewQuestion>();
     public DbSet<GraduateSettings> GraduateSettings => Set<GraduateSettings>();
+    public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
+    public DbSet<CourseTopic> CourseTopics => Set<CourseTopic>();
+    public DbSet<TopicProgress> TopicProgress => Set<TopicProgress>();
+    public DbSet<StudentCourseLevel> StudentCourseLevels => Set<StudentCourseLevel>();
+    public DbSet<TopicExplanation> TopicExplanations => Set<TopicExplanation>();
+    public DbSet<StudentQuiz> StudentQuizzes => Set<StudentQuiz>();
     public DbSet<GraduateQuestProgress> GraduateQuestProgress => Set<GraduateQuestProgress>();
     public DbSet<JobSyncState> JobSyncStates => Set<JobSyncState>();
     public DbSet<PortfolioProject> PortfolioProjects => Set<PortfolioProject>();
@@ -94,6 +101,12 @@ public class AppDbContext : DbContext
         // Study plan indexes
         modelBuilder.Entity<StudyPlanItem>()
             .HasIndex(s => s.UserId);
+        modelBuilder.Entity<CourseTopic>().HasIndex(t => new { t.MaterialId, t.OrderIndex }).IsUnique();
+        modelBuilder.Entity<CourseTopic>().HasIndex(t => t.CourseId);
+        modelBuilder.Entity<TopicProgress>().HasIndex(p => new { p.UserId, p.TopicId }).IsUnique();
+        modelBuilder.Entity<StudentCourseLevel>().HasIndex(l => new { l.UserId, l.CourseId }).IsUnique();
+        modelBuilder.Entity<TopicExplanation>().HasIndex(e => new { e.TopicId, e.Style }).IsUnique();
+        modelBuilder.Entity<StudentQuiz>().HasIndex(q => q.UserId);
         modelBuilder.Entity<StudyPlanItem>()
             .HasIndex(s => s.Date);
 

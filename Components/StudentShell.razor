@@ -1,0 +1,222 @@
+@using UniSphere.Api.Dtos
+@implements IDisposable
+@inject HttpClient Http
+@inject StudentProgress Progress
+
+<div class="student-shell app-container">
+    @* Decorative backdrop: faded library photo, soft orbs and architectural line art (static under reduced motion). *@
+    <div class="ws-bg" aria-hidden="true">
+        <img class="ws-photo" src="/images/library-backdrop.jpg" alt="" decoding="async" />
+        <div class="ws-veil"></div>
+        <div class="ws-orb ws-orb-a"></div>
+        <div class="ws-orb ws-orb-b"></div>
+        <svg class="ws-lines" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+            <defs>
+                <pattern id="ws-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                    <path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.14" />
+                </pattern>
+            </defs>
+            <rect width="1440" height="900" fill="url(#ws-grid)" opacity="0.55" />
+            <g stroke="currentColor" fill="none" stroke-width="1.15" opacity="0.13">
+                <path d="M935 612 L1170 502 L1405 612 Z" />
+                <path d="M975 600 L1170 518 L1365 600" stroke-dasharray="3 5" />
+                <circle cx="1170" cy="566" r="18" />
+                <rect x="945" y="612" width="450" height="24" />
+                <rect x="975" y="636" width="26" height="224" />
+                <rect x="1062" y="636" width="26" height="224" />
+                <rect x="1157" y="636" width="26" height="224" />
+                <rect x="1252" y="636" width="26" height="224" />
+                <rect x="1339" y="636" width="26" height="224" />
+                <path d="M1014 860 V728 A18 18 0 0 1 1050 728 V860" opacity="0.7" />
+                <path d="M1102 860 V716 A21 21 0 0 1 1144 716 V860" opacity="0.7" />
+                <path d="M1196 860 V716 A21 21 0 0 1 1238 716 V860" opacity="0.7" />
+                <path d="M1290 860 V728 A18 18 0 0 1 1326 728 V860" opacity="0.7" />
+                <line x1="910" y1="860" x2="1430" y2="860" />
+                <line x1="892" y1="876" x2="1440" y2="876" />
+            </g>
+            <g class="ws-drift" stroke="currentColor" fill="none" stroke-width="1" opacity="0.11">
+                <circle cx="1275" cy="145" r="132" stroke-dasharray="5 8" />
+                <circle cx="1275" cy="145" r="92" />
+                <line x1="1275" y1="5" x2="1275" y2="285" stroke-dasharray="3 7" />
+                <line x1="1135" y1="145" x2="1415" y2="145" stroke-dasharray="3 7" />
+                <path d="M1275 88 L1287 133 L1332 145 L1287 157 L1275 202 L1263 157 L1218 145 L1263 133 Z" />
+            </g>
+            <g stroke="currentColor" fill="none" stroke-width="1.15" opacity="0.10" transform="translate(88 688)">
+                <path d="M12 24 C34 15 56 18 70 30 C84 18 106 15 128 24 V96 C106 87 84 90 70 102 C56 90 34 87 12 96 Z" />
+                <line x1="70" y1="30" x2="70" y2="102" />
+                <line x1="26" y1="44" x2="56" y2="48" />
+                <line x1="26" y1="60" x2="56" y2="64" />
+                <line x1="84" y1="48" x2="114" y2="44" />
+                <line x1="84" y1="64" x2="114" y2="60" />
+            </g>
+        </svg>
+    </div>
+    <aside class="sidebar @(SidebarOpen ? "open" : "")">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon brand-sphere"><img src="/images/unisphar-sphere-64.png" alt="UniSphere" /></span>
+                <span class="logo-text">UniSphere <span class="logo-plus">360+</span></span>
+            </div>
+            <button class="sidebar-close" @onclick="CloseSidebar" aria-label="Close sidebar"><UiIcon Name="x" /></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <RoleNavMenu Role="Student" SidebarClosed="CloseSidebar" />
+        </nav>
+
+        <div class="sidebar-section sidebar-pinned">
+            <div class="sidebar-section-title">Quick Links</div>
+            <NavLink href="/profile" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="user-round" /></span><span>My Profile</span></NavLink>
+            <NavLink href="/notifications" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="bell" /></span><span>Notifications</span></NavLink>
+            <NavLink href="/settings" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="settings" /></span><span>Settings</span></NavLink>
+            <NavLink href="/help" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="circle-help" /></span><span>Help &amp; Support</span></NavLink>
+            <button class="nav-item logout-btn sidebar-logout" @onclick="OnLogout" title="Log out" aria-label="Log out">
+                <span class="nav-icon"><UiIcon Name="log-out" /></span><span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-bar">
+            <button class="menu-toggle mobile-menu-toggle" @onclick="() => SetSidebar(!SidebarOpen)" aria-label="Open menu"><UiIcon Name="menu" /></button>
+            <div class="g-hud" aria-label="Your progress" @onkeydown="HudKeyDown">
+                <button type="button" class="g-hud-item g-hud-streak @(_panel == "streak" ? "open" : "")" aria-expanded="@(_panel == "streak")"
+                        title="See the days you studied" @onclick='() => TogglePanelAsync("streak")'>@_streak-day streak</button>
+                <span class="g-hud-xp-wrap">
+                    <button type="button" class="g-hud-item g-hud-xp @(_panel == "xp" ? "open" : "") @(_gain > 0 ? "gained" : "")" aria-expanded="@(_panel == "xp")"
+                            title="See where each XP came from" @onclick='() => TogglePanelAsync("xp")'>@_xp XP</button>
+                    @if (_gain > 0)
+                    {
+                        <span class="g-hud-gain" @key="_gainKey" role="status">+@_gain XP</span>
+                    }
+                </span>
+                @if (_panel is not null)
+                {
+                    <div class="g-hud-backdrop" @onclick="ClosePanel"></div>
+                    <div class="g-hud-panel" role="dialog" aria-label="@(_panel == "xp" ? "XP history" : "Streak history")">
+                        @if (_panel == "xp")
+                        {
+                            <div class="g-hud-head"><strong>@_xp XP</strong><span>One XP each time you master a topic (100% on its quiz).</span></div>
+                        }
+                        else
+                        {
+                            <div class="g-hud-head"><strong>@_streak-day streak</strong><span>A day counts when you master a topic or finish a review.</span></div>
+                            <div class="g-hud-days" aria-label="Last 14 days">
+                                @for (var d = 13; d >= 0; d--)
+                                {
+                                    var day = DateTime.Today.AddDays(-d);
+                                    var on = _history?.Any(e => e.At.Date == day) == true;
+                                    var tip = day.ToString("ddd d MMM") + (on ? " · studied" : "");
+                                    <span class="@(on ? "on" : "")" title="@tip">@(day.ToString("ddd")[0])</span>
+                                }
+                            </div>
+                        }
+                        @if (_history is null)
+                        {
+                            <p class="g-hud-empty">Loading…</p>
+                        }
+                        else
+                        {
+                            var rows = _panel == "xp" ? _history.Where(e => e.IsTopic).ToList() : _history;
+                            if (rows.Count == 0)
+                            {
+                                <p class="g-hud-empty">@(_panel == "xp" ? "No XP yet. Master a topic to earn your first one." : "No study days yet. Finish a lesson to start a streak.")</p>
+                            }
+                            <div class="g-hud-list">
+                                @foreach (var group in rows.GroupBy(e => e.At.Date))
+                                {
+                                    <div class="g-hud-day">@DayLabel(group.Key)<small>@(group.Count(e => e.IsTopic)) XP</small></div>
+                                    @foreach (var e in group)
+                                    {
+                                        <a class="g-hud-row" href="@(e.TopicId is int t ? $"/student/topics/{t}" : $"/student/subjects/{e.CourseId}")" @onclick="ClosePanel">
+                                            <span class="g-hud-tag @(e.IsTopic ? "xp" : "")">@(e.IsTopic ? "+1 XP" : "Review")</span>
+                                            <span class="g-hud-what">@e.Title<small>@e.CourseTitle</small></span>
+                                            <time>@(e.IsTopic ? e.At.ToString("h:mm tt") : "")</time>
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+            @TopBarTools
+        </header>
+
+        <main class="page-content">
+            @ChildContent
+        </main>
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? TopBarTools { get; set; }
+    [Parameter] public bool SidebarOpen { get; set; }
+    [Parameter] public EventCallback<bool> SidebarOpenChanged { get; set; }
+    [Parameter] public EventCallback OnLogout { get; set; }
+
+    private int _streak;
+    private int _xp;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Progress.Changed += OnProgressChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        // The HUD is a bonus: if a call fails it shows 0 instead of breaking the page.
+        try { _streak = (await Http.GetFromJsonAsync<TodayPlanDto>("/api/student/today"))?.StreakDays ?? 0; }
+        catch (Exception) { _streak = 0; }
+        try { _xp = StudentGame.TotalXp(await Http.GetFromJsonAsync<List<SubjectSummaryDto>>("/api/student/subjects") ?? new()); }
+        catch (Exception) { _xp = 0; }
+    }
+
+    private string? _panel;
+    private List<ProgressEventDto>? _history;
+
+    private async Task TogglePanelAsync(string which)
+    {
+        _panel = _panel == which ? null : which;
+        if (_panel is null) return;
+        try { _history = await Http.GetFromJsonAsync<List<ProgressEventDto>>("/api/student/today/history") ?? new(); }
+        catch (Exception) { _history = new(); }
+    }
+
+    private void ClosePanel() => _panel = null;
+
+    private void HudKeyDown(KeyboardEventArgs e) { if (e.Key == "Escape") _panel = null; }
+
+    private static string DayLabel(DateTime day) =>
+        day == DateTime.Today ? "Today" : day == DateTime.Today.AddDays(-1) ? "Yesterday" : day.ToString("dddd, d MMM yyyy");
+
+    private int _gain;
+    private int _gainKey;
+
+    private void OnProgressChanged() => _ = InvokeAsync(async () =>
+    {
+        var before = _xp;
+        await LoadAsync();
+        _history = null;
+        _panel = null;
+        if (_xp > before)
+        {
+            // Show "+N XP" floating up from the badge, then clear it.
+            _gain = _xp - before;
+            var key = ++_gainKey;
+            StateHasChanged();
+            await Task.Delay(1800);
+            if (key != _gainKey) return;
+            _gain = 0;
+        }
+        StateHasChanged();
+    });
+
+    private Task CloseSidebar() => SetSidebar(false);
+
+    private Task SetSidebar(bool open) => SidebarOpenChanged.InvokeAsync(open);
+
+    public void Dispose() => Progress.Changed -= OnProgressChanged;
+}

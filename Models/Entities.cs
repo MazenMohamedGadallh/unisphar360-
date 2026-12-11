@@ -17,6 +17,7 @@ public class User
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; } = UserRole.Student;
     public bool IsActive { get; set; } = true;
+    public bool RoleVerified { get; set; } = true; // false: signed up as a doctor, waiting for an admin to confirm
     public bool IsDeleted { get; set; } = false;
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public DateTime? LastLoginAtUtc { get; set; }
@@ -124,6 +125,8 @@ public class StudyPlanItem
     public int Hours { get; set; }
     public string? Note { get; set; }
     public bool IsDone { get; set; }
+    public int? MaterialId { get; set; }     // the lecture this session is about
+    public int ReviewLevel { get; set; }     // 0 = normal session, 1+ = review after a wrong answer
 }
 
 public class ActivityItem

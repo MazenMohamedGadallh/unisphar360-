@@ -1,0 +1,250 @@
+@* Admin "Courses" tab: list, add, edit and delete courses for one university. *@
+@inject HttpClient Http
+
+<div class="card">
+    <div class="card-header">
+        <h3>Courses</h3>
+        <button class="btn btn-primary btn-sm" @onclick="OpenNew" disabled="@(SelectedUniversity is null)">Add course</button>
+    </div>
+    <div class="form-inline">
+        <div class="form-group">
+            <label for="courseUniversity">University</label>
+            <select id="courseUniversity" value="@_universityId" @onchange="OnUniversityChanged">
+                <option value="">Choose a university</option>
+                @foreach (var uni in Universities)
+                {
+                    <option value="@uni.Id">@uni.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="courseSearch">Search</label>
+            <input id="courseSearch" @bind="_search" @bind:event="oninput" @bind:after="LoadAsync" placeholder="Code or title..." disabled="@(SelectedUniversity is null)" />
+        </div>
+    </div>
+
+    @if (SelectedUniversity is null)
+    {
+        <div class="empty-state">Choose a university to see its courses.</div>
+    }
+    else if (_courses is null)
+    {
+        <div class="loading">Loading courses...</div>
+    }
+    else if (_courses.Count == 0)
+    {
+        <div class="empty-state">No courses found.</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Code</th><th>Title</th><th>Department</th><th>Year</th><th>Credits</th><th>Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var c in _courses)
+                    {
+                        <tr>
+                            <td>@c.Code</td>
+                            <td dir="auto">@c.Title</td>
+                            <td>@(string.IsNullOrEmpty(c.Department) ? "All" : c.Department)</td>
+                            <td>@(c.AcademicYear?.ToString() ?? "All")</td>
+                            <td>@c.Credits</td>
+                            <td class="row-actions">
+                                <button class="btn btn-sm btn-secondary" @onclick="() => OpenEdit(c)">Edit</button>
+                                <button class="btn btn-sm btn-danger" @onclick="() => AskDelete(c)">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (_form is not null)
+{
+    <div class="modal-overlay" @onclick="CloseForm">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="course-form-title" @onclick:stopPropagation="true"
+             @onkeydown="@(e => { if (e.Key == "Escape" && !_saving) CloseForm(); })">
+            <div class="modal-header">
+                <h3 id="course-form-title">@(_form.Id is null ? "Add a course" : $"Edit {_form.Code}")</h3>
+                <button class="modal-close" @onclick="CloseForm" aria-label="Close"><UiIcon Name="x" /></button>
+            </div>
+            <div class="modal-body">
+                @if (_formError is not null)
+                {
+                    <div class="alert alert-error">@_formError</div>
+                }
+                <p class="course-meta">@SelectedUniversity?.Name</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="courseCode">Code</label>
+                        <input id="courseCode" @bind="_form.Code" maxlength="20" placeholder="e.g. CS 101" />
+                    </div>
+                    <div class="form-group">
+                        <label for="courseCredits">Credits</label>
+                        <input id="courseCredits" type="number" min="1" max="10" @bind="_form.Credits" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="courseTitle">Title</label>
+                    <input id="courseTitle" @bind="_form.Title" maxlength="200" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="courseDepartment">Department (empty = all)</label>
+                        <input id="courseDepartment" @bind="_form.Department" maxlength="200" />
+                    </div>
+                    <div class="form-group">
+                        <label for="courseYear">Academic year</label>
+                        <select id="courseYear" @bind="_form.AcademicYear">
+                            <option value="">All years</option>
+                            @for (var y = 1; y <= 5; y++)
+                            {
+                                <option value="@y">Year @y</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="courseDescription">Description (optional)</label>
+                    <textarea id="courseDescription" @bind="_form.Description" rows="3" maxlength="2000"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" @onclick="CloseForm" disabled="@_saving">Cancel</button>
+                <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">@(_saving ? "Saving..." : "Save")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<UniversityDto> Universities { get; set; } = new();
+    [Parameter, EditorRequired] public Action<string, string, Func<Task>> Ask { get; set; } = default!;
+    [Parameter] public EventCallback<(string Message, bool IsError)> OnToast { get; set; }
+
+    private string _universityId = "";
+    private string _search = "";
+    private List<AdminCourseDto>? _courses;
+    private CourseForm? _form;
+    private string? _formError;
+    private bool _saving;
+
+    private UniversityDto? SelectedUniversity =>
+        int.TryParse(_universityId, out var id) ? Universities.FirstOrDefault(u => u.Id == id) : null;
+
+    private async Task OnUniversityChanged(ChangeEventArgs e)
+    {
+        _universityId = e.Value?.ToString() ?? "";
+        _search = "";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (SelectedUniversity is not { } uni) { _courses = null; return; }
+        try
+        {
+            _courses = await Http.GetFromJsonAsync<List<AdminCourseDto>>(
+                $"/api/admin/courses?universityId={uni.Id}&search={Uri.EscapeDataString(_search)}") ?? new();
+        }
+        catch
+        {
+            _courses = new();
+            await OnToast.InvokeAsync(("Could not load courses.", true));
+        }
+    }
+
+    private void OpenNew()
+    {
+        _formError = null;
+        _form = new CourseForm();
+    }
+
+    private void OpenEdit(AdminCourseDto c)
+    {
+        _formError = null;
+        _form = new CourseForm
+        {
+            Id = c.Id, Code = c.Code, Title = c.Title, Department = c.Department,
+            AcademicYear = c.AcademicYear?.ToString() ?? "", Credits = c.Credits, Description = c.Description
+        };
+    }
+
+    private void CloseForm()
+    {
+        if (_saving) return;
+        _form = null;
+        _formError = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null || _saving || SelectedUniversity is not { } uni) return;
+        if (string.IsNullOrWhiteSpace(_form.Code) || string.IsNullOrWhiteSpace(_form.Title))
+        {
+            _formError = "Code and title are required.";
+            return;
+        }
+        _saving = true;
+        _formError = null;
+        try
+        {
+            var body = new
+            {
+                code = _form.Code.Trim(), title = _form.Title.Trim(), universityId = uni.Id,
+                department = string.IsNullOrWhiteSpace(_form.Department) ? null : _form.Department.Trim(),
+                academicYear = int.TryParse(_form.AcademicYear, out var y) ? y : (int?)null,
+                credits = _form.Credits,
+                description = string.IsNullOrWhiteSpace(_form.Description) ? null : _form.Description.Trim()
+            };
+            var response = _form.Id is int id
+                ? await Http.PutAsJsonAsync($"/api/admin/courses/{id}", body)
+                : await Http.PostAsJsonAsync("/api/admin/courses", body);
+            if (response.IsSuccessStatusCode)
+            {
+                var message = _form.Id is null ? $"{body.code} added." : $"{body.code} updated.";
+                _saving = false;
+                CloseForm();
+                await OnToast.InvokeAsync((message, false));
+                await LoadAsync();
+            }
+            else
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                _formError = string.IsNullOrWhiteSpace(text) ? $"Could not save the course ({(int)response.StatusCode})." : text;
+            }
+        }
+        catch
+        {
+            _formError = "Could not save the course. Check your connection and try again.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void AskDelete(AdminCourseDto c) => Ask("Delete course",
+        $"Delete {c.Code} — {c.Title}? This only works when no students, materials or doctors are linked to it.", async () =>
+        {
+            var response = await Http.DeleteAsync($"/api/admin/courses/{c.Id}");
+            await OnToast.InvokeAsync(response.IsSuccessStatusCode
+                ? ($"{c.Code} deleted.", false)
+                : ($"Could not delete {c.Code}: {await response.Content.ReadAsStringAsync()}", true));
+            await LoadAsync();
+            StateHasChanged();
+        });
+
+    private class CourseForm
+    {
+        public int? Id { get; set; }
+        public string Code { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Department { get; set; } = "";
+        public string AcademicYear { get; set; } = "";
+        public int Credits { get; set; } = 3;
+        public string Description { get; set; } = "";
+    }
+}

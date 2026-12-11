@@ -199,14 +199,19 @@ public class CareerJourneyTests(CareerAiFactory factory) : IClassFixture<CareerA
         Assert.False(cv.GetProperty("hasAnalysis").GetBoolean()); // upload never analyzes
 
         var result = await Json(client.PostAsJsonAsync($"/api/grad/profile/cv/{id}/analyze",
-            new { jobDescription = "Needs SQL and Docker" }));
-        Assert.Equal(80, result.GetProperty("aiScore").GetInt32());
+            new { jobDescription = "Needs SQL and Docker", targetField = "Data Science" }));
+        Assert.Equal(74, result.GetProperty("scorePercent").GetInt32());
+        Assert.Equal("UniSphere CV model", result.GetProperty("providerName").GetString());
+        Assert.Equal("Data Science", result.GetProperty("field").GetProperty("field").GetString());
+        Assert.Equal("Information Technology", result.GetProperty("field").GetProperty("predictedField").GetString());
+        Assert.Equal("No clear Experience section heading.", result.GetProperty("weaknesses")[0].GetString());
         Assert.NotEmpty(result.GetProperty("scoreBreakdown").EnumerateArray());
         Assert.Equal("Docker", result.GetProperty("jobFit").GetProperty("notEvidenced")[0].GetString());
         Assert.DoesNotContain("Java", result.GetProperty("technicalSkills").EnumerateArray().Select(x => x.GetString()));
 
         var history = await Json(client.GetAsync("/api/grad/profile/cv-history"));
         Assert.Equal(1, history.GetArrayLength());
+        Assert.Equal("Data Science", history[0].GetProperty("analysis").GetProperty("field").GetProperty("field").GetString());
         Assert.Equal(0, (await Json(CareerTestHelpers.NewGraduate(factory).GetAsync("/api/grad/profile/cv-history"))).GetArrayLength());
 
         await Json(client.PostAsync("/api/graduate/report", null));

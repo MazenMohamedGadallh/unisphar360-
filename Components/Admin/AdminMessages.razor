@@ -1,0 +1,174 @@
+@* Admin "Messages" tab: broadcast notifications by role, post and remove university announcements. *@
+@inject HttpClient Http
+
+<div class="card">
+    <div class="card-header"><h3>Send a notification</h3></div>
+    <p class="course-meta">Goes to the notifications of every active and inactive account with that role. To message one person, use "Message" in the Users tab.</p>
+    <div class="form-group">
+        <label for="broadcastRole">Send to</label>
+        <select id="broadcastRole" @bind="_roleId">
+            <option value="1">All students</option>
+            <option value="2">All graduates</option>
+            <option value="3">All doctors</option>
+            <option value="4">All admins</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" @onclick="() => _composing = true">Write the message</button>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header"><h3>Post an announcement</h3></div>
+    <p class="course-meta">Shows on the services page of everyone at that university.</p>
+    @if (_postError is not null)
+    {
+        <div class="alert alert-error">@_postError</div>
+    }
+    <div class="form-row">
+        <div class="form-group">
+            <label for="annUniversity">University</label>
+            <select id="annUniversity" @bind="_annUniversityId">
+                <option value="">Choose a university</option>
+                @foreach (var uni in Universities)
+                {
+                    <option value="@uni.Id">@uni.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="annCategory">Category</label>
+            <select id="annCategory" @bind="_annCategory">
+                <option value="general">General</option>
+                <option value="academic">Academic</option>
+                <option value="exam">Exams</option>
+                <option value="event">Event</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="annTitle">Title</label>
+        <input id="annTitle" @bind="_annTitle" maxlength="200" />
+    </div>
+    <div class="form-group">
+        <label for="annBody">Text</label>
+        <textarea id="annBody" @bind="_annBody" rows="4" maxlength="4000"></textarea>
+    </div>
+    <button class="btn btn-primary" @onclick="PostAsync" disabled="@_posting">@(_posting ? "Posting..." : "Post announcement")</button>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header"><h3>Announcements</h3></div>
+    @if (_announcements is null)
+    {
+        <div class="loading">Loading announcements...</div>
+    }
+    else if (_announcements.Count == 0)
+    {
+        <div class="empty-state">No announcements yet.</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Posted</th><th>University</th><th>Category</th><th>Title</th><th>Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var a in _announcements)
+                    {
+                        <tr>
+                            <td>@a.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+                            <td>@UniversityName(a.UniversityId)</td>
+                            <td>@a.Category</td>
+                            <td dir="auto">@a.Title</td>
+                            <td class="row-actions">
+                                <button class="btn btn-sm btn-danger" @onclick="() => AskDelete(a)">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (_composing)
+{
+    <AdminNotifyModal ToLabel="@RoleLabel" RoleId="@int.Parse(_roleId)" OnClose="OnComposeClosed" />
+}
+
+@code {
+    [Parameter, EditorRequired] public List<UniversityDto> Universities { get; set; } = new();
+    [Parameter, EditorRequired] public Action<string, string, Func<Task>> Ask { get; set; } = default!;
+    [Parameter] public EventCallback<(string Message, bool IsError)> OnToast { get; set; }
+
+    private string _roleId = "1";
+    private bool _composing;
+    private List<AnnouncementRow>? _announcements;
+    private string _annUniversityId = "", _annCategory = "general", _annTitle = "", _annBody = "";
+    private string? _postError;
+    private bool _posting;
+
+    private string RoleLabel => _roleId switch { "2" => "all graduates", "3" => "all doctors", "4" => "all admins", _ => "all students" };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try { _announcements = await Http.GetFromJsonAsync<List<AnnouncementRow>>("/api/admin/announcements") ?? new(); }
+        catch { await OnToast.InvokeAsync(("Could not load announcements.", true)); _announcements = new(); }
+    }
+
+    private string UniversityName(int? id) => Universities.FirstOrDefault(u => u.Id == id)?.Name ?? "-";
+
+    private async Task OnComposeClosed(string? result)
+    {
+        _composing = false;
+        if (result is not null) await OnToast.InvokeAsync((result, false));
+    }
+
+    private async Task PostAsync()
+    {
+        if (_posting) return;
+        _postError = null;
+        if (!int.TryParse(_annUniversityId, out var universityId) || string.IsNullOrWhiteSpace(_annTitle) || string.IsNullOrWhiteSpace(_annBody))
+        {
+            _postError = "Choose a university and write a title and text.";
+            return;
+        }
+        _posting = true;
+        try
+        {
+            var response = await Http.PostAsJsonAsync("/api/admin/announcements",
+                new { title = _annTitle.Trim(), body = _annBody.Trim(), category = _annCategory, universityId });
+            if (response.IsSuccessStatusCode)
+            {
+                _annTitle = _annBody = "";
+                await OnToast.InvokeAsync(("Announcement posted.", false));
+                await LoadAsync();
+            }
+            else
+            {
+                var text = await response.Content.ReadAsStringAsync();
+                _postError = string.IsNullOrWhiteSpace(text) ? $"Could not post it ({(int)response.StatusCode})." : text;
+            }
+        }
+        catch
+        {
+            _postError = "Could not post it. Check your connection and try again.";
+        }
+        finally
+        {
+            _posting = false;
+        }
+    }
+
+    private void AskDelete(AnnouncementRow a) => Ask("Delete announcement", $"Delete \"{a.Title}\"? Nobody will see it anymore.", async () =>
+    {
+        var response = await Http.DeleteAsync($"/api/admin/announcements/{a.Id}");
+        await OnToast.InvokeAsync(response.IsSuccessStatusCode
+            ? ("Announcement deleted.", false)
+            : ($"Could not delete it: {await response.Content.ReadAsStringAsync()}", true));
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private record AnnouncementRow(int Id, string Title, string Body, string Category, DateTime CreatedAtUtc, int? UniversityId);
+}

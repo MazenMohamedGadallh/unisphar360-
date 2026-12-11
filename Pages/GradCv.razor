@@ -1,291 +1,389 @@
 @page "/graduate/cv"
 @inherits UniSphere.Api.Components.GradPageBase
+@implements IDisposable
 @using System.Net.Http.Headers
+@using System.Net.Http.Json
 @using Microsoft.AspNetCore.Components.Forms
-@using UniSphere.Api.Services
+@using UniSphere.Api.Dtos
 
-<PageTitle>CV & Resume Studio - UniSphere 360+</PageTitle>
+<PageTitle>CV Analysis - UniSphere 360+</PageTitle>
 
 <div class="page-header">
-    <h1>CV &amp; Resume Studio</h1>
-    <p>Upload your CV, review the AI analysis and refine your draft</p>
+    <h1>CV Analysis</h1>
+    <p>Upload your CV, then run the analysis. Nothing is analyzed until you ask.</p>
 </div>
 
-@* Errors sit above the studio instead of replacing it, so upload / manual text stay usable. *@
 @if (_error is not null)
 {
-    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="() => _error = null">Dismiss</button></div>
+    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
 }
-@if (_loading)
+else if (_docs is null)
 {
-    <div class="loading">Loading CVs...</div>
+    <div class="loading">Loading your CVs...</div>
 }
 else
 {
-    <div class="grad-two-col">
-        <div class="card">
-            <div class="card-header"><h3>Upload a CV</h3></div>
-            <p class="muted">Accepted: .pdf, .docx, .txt (max 10 MB). The text is extracted automatically; if extraction fails you can paste the text manually.</p>
-            <InputFile OnChange="UploadAsync" accept=".pdf,.docx,.txt" class="form-control" />
-            @if (!string.IsNullOrWhiteSpace(_selectedFileName))
-            {
-                <p class="muted" style="margin-top:8px;"><UiIcon Name="file-text" /> Selected: <strong>@_selectedFileName</strong></p>
-            }
-            @if (_uploading)
-            {
-                <div class="loading">Uploading...</div>
-            }
-            @if (_successMessage is not null)
-            {
-                <div class="grad-badge" style="margin-top:8px;">@_successMessage</div>
-            }
-        </div>
-
-        <div class="card">
-            <div class="card-header"><h3>Your CVs (@_cvs.Count)</h3></div>
-            @if (_cvs.Count == 0)
-            {
-                <div class="empty-state"><div class="empty-icon"><UiIcon Name="file-text" /></div>No CVs uploaded yet.</div>
-            }
-            else
-            {
-                <ul class="grad-list grad-cv-list">
-                    @foreach (var cv in _cvs)
+    var doc = Doc;
+    var shown = Shown;
+    var result = shown?.Analysis;
+    <div class="grad-lab">
+        <div class="grad-lab-side">
+            <div class="card grad-panel">
+                <div class="grad-panel-head"><h3>Your CV</h3></div>
+                @if (_message is not null) { <div class="alert @(_ok ? "alert-success" : "alert-error")">@_message</div> }
+                @if (doc is not null)
+                {
+                    @if (_docs.Count > 1)
                     {
-                        <li>
-                            <div>
-                                <strong>@cv.FileName</strong>
-                                <div class="muted">@(cv.SizeBytes / 1024) KB &middot; @(cv.ParseStatus switch { "Parsed" => "text extracted", "Failed" => "needs manual text", "Manual" => "manual text", _ => "processing" })</div>
-                            </div>
-                            <div style="display:flex; gap:6px;">
-                                <button class="btn btn-small" @onclick="() => SelectAsync(cv.Id)">Manage</button>
-                                <button class="btn btn-small btn-danger" @onclick="() => DeleteAsync(cv.Id)">Delete</button>
-                            </div>
-                        </li>
-                    }
-                </ul>
-            }
-        </div>
-    </div>
-
-    @if (_selected is not null)
-    {
-        <div class="card" style="margin-bottom:14px;">
-            <div class="card-header"><h3>@_selected.FileName</h3></div>
-            <div class="grad-two-col">
-                <div>
-                    @if (_selected.ParseStatus == "Failed" || _selected.ParseStatus == "UploadOnly" || _selected.TextChars < 80)
-                    {
-                        <div class="form-group">
-                            <label for="grCvManual">Extracted text missing or thin — paste your CV text</label>
-                            <textarea id="grCvManual" rows="8" @bind-value="_manualText" @bind-value:event="oninput" placeholder="Paste the full text of your CV here..."></textarea>
-                        </div>
-                        <button class="btn btn-primary" @onclick="SaveManualTextAsync" disabled="@string.IsNullOrWhiteSpace(_manualText)">Save text</button>
+                        <select aria-label="Uploaded files" value="@doc.Id" @onchange="PickDoc">
+                            @foreach (var d in _docs) { <option value="@d.Id">@d.FileName (@GradUi.Date(d.UploadedAtUtc))</option> }
+                        </select>
                     }
                     else
                     {
-                        <p>Extracted text: <strong>@_selected.TextChars characters</strong>. You can regenerate the analysis or edit the manual text below.</p>
+                        <p class="grad-flat grad-break"><strong>@doc.FileName</strong></p>
+                    }
+                    <p class="muted">Uploaded @GradUi.Date(doc.UploadedAtUtc), @Math.Max(1, (int)Math.Round(doc.SizeBytes / 1024.0)) KB, @doc.TextChars characters read.</p>
+                    <span class="grad-badge @(doc.ParseStatus == "Failed" ? "bad" : "good")">@(doc.ParseStatus == "Failed" ? "Text not readable" : "Ready to analyze")</span>
+                }
+                else
+                {
+                    <p class="muted grad-flat">No CV uploaded yet. PDF or DOCX, up to 10 MB.</p>
+                }
+                @if (_uploading) { <div class="loading">Uploading...</div> }
+                <div class="grad-actions">
+                    <label class="btn btn-secondary grad-file">
+                        @(doc is null ? "Choose file" : "Upload another file")
+                        <InputFile OnChange="UploadAsync" accept=".pdf,.docx,.txt" disabled="@(_busy is not null || _uploading)" />
+                    </label>
+                    @if (doc is not null)
+                    {
+                        @if (_confirmDelete)
+                        {
+                            <button class="btn btn-danger btn-small" disabled="@(_busy is not null)" @onclick="DeleteCvAsync">Delete CV</button>
+                            <button class="btn btn-ghost btn-small" @onclick="() => _confirmDelete = false">Cancel</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-ghost" disabled="@(_busy is not null)" @onclick="() => _confirmDelete = true">Delete</button>
+                        }
+                    }
+                </div>
+                @if (_confirmDelete && doc is not null)
+                {
+                    <p class="muted grad-small">@doc.FileName, its extracted text and all of its analyses will be permanently removed.</p>
+                }
+            </div>
+
+            @if (doc is not null)
+            {
+                <div class="card grad-panel">
+                    <div class="grad-panel-head"><h3>Run the analysis</h3></div>
+                    <div class="grad-form">
                         <div class="form-group">
-                            <label for="grCvManual2">Manual text override</label>
-                            <textarea id="grCvManual2" rows="6" @bind-value="_manualText" @bind-value:event="oninput" placeholder="Optional: paste refined CV text to analyze instead"></textarea>
+                            <label for="cvField">Field you are applying in</label>
+                            <input id="cvField" list="cvFieldList" maxlength="120" placeholder="e.g. Backend developer, Data analyst, Accounting"
+                                   @bind="_field" @bind:event="oninput" />
+                            <datalist id="cvFieldList">@foreach (var f in _fields) { <option value="@f"></option> }</datalist>
+                            <p class="muted grad-small">Write it in your own words, in English. Leave it empty to let the model detect it from your CV.</p>
                         </div>
-                        <button class="btn btn-small" @onclick="SaveManualTextAsync" disabled="@string.IsNullOrWhiteSpace(_manualText)">Save text override</button>
+                        @if (_fieldsError is not null) { <p class="muted grad-small">@_fieldsError</p> }
+                        <div class="form-group">
+                            <label for="cvJob">Job description (optional, adds a job-fit check)</label>
+                            <textarea id="cvJob" rows="4" maxlength="8000" @bind="_jobDescription" @bind:event="oninput"></textarea>
+                        </div>
+                        @if (doc.ParseStatus == "Failed")
+                        {
+                            <div class="alert alert-warning">@(doc.ParseError ?? "The text could not be read.")</div>
+                            <textarea rows="6" aria-label="Paste your CV text" placeholder="Paste your CV text here" @bind="_manualText" @bind:event="oninput"></textarea>
+                            <div><button class="btn btn-secondary btn-small" disabled="@(string.IsNullOrWhiteSpace(_manualText) || _busy is not null)" @onclick="SaveTextAsync">Save text</button></div>
+                        }
+                    </div>
+                    <div class="grad-actions">
+                        <button class="btn btn-primary" disabled="@(_busy is not null)" @onclick="AnalyzeAsync">@(_busy == "analyze" ? "Analyzing..." : "Analyze CV")</button>
+                    </div>
+                    @if (_busy == "analyze")
+                    {
+                        <p class="muted grad-small" role="status">The UniSphere CV model is reading your CV (@(_seconds)s).</p>
                     }
                 </div>
-                <div>
-                    <h3>AI analysis</h3>
-                    <p class="muted">Analyzed by UniSphere RAG using your CV as the source.</p>
-                    @if (_busyAnalyze)
+            }
+
+            <div class="card grad-panel">
+                <div class="grad-panel-head"><h3>History</h3></div>
+                @if (_history.Count == 0)
+                {
+                    <p class="muted grad-flat">Your past analyses will appear here.</p>
+                }
+                <ul class="grad-attempts">
+                    @for (var hi = 0; hi < _history.Count; hi++)
                     {
-                        <div class="loading">Analyzing your CV... this can take up to a minute.</div>
+                        var h = _history[hi];
+                        var previous = _history.Skip(hi + 1).FirstOrDefault(x => !x.Analysis.IsDeterministicFallback);
+                        int? delta = previous is not null && !h.Analysis.IsDeterministicFallback ? (h.Analysis.ScorePercent ?? 0) - (previous.Analysis.ScorePercent ?? 0) : null;
+                        <li>
+                            <button type="button" class="@(h.Analysis.Id == result?.Id ? "selected" : "")" aria-pressed="@(h.Analysis.Id == result?.Id)" @onclick="() => _shownId = h.Analysis.Id">
+                                <span class="grad-min">
+                                    <span class="grad-block grad-truncate">@h.FileName</span>
+                                    <span class="muted">@GradUi.Date(h.Analysis.CreatedAtUtc)@(h.Analysis.IsDeterministicFallback ? ", rules only" : "")</span>
+                                </span>
+                                <span class="grad-score-cell">
+                                    @h.Analysis.ScorePercent
+                                    @if (delta is int dv && dv != 0) { <span class="grad-delta @(dv > 0 ? "up" : "down")">@(dv > 0 ? "+" : "")@dv</span> }
+                                </span>
+                            </button>
+                        </li>
                     }
-                    <button class="btn btn-primary" @onclick="AnalyzeAsync" disabled="@_busyAnalyze"><UiIcon Name="sparkles" /> Analyze CV</button>
-                    @if (_analysis is not null)
-                    {
-                        <div style="margin-top:12px;">
-                            @if (_analysis.ScorePercent is not null)
-                            {
-                                <div class="grad-score-meter"><div style="width:@_analysis.ScorePercent%;"></div></div>
-                                <p><strong> ATS score: @_analysis.ScorePercent%</strong></p>
-                            }
-                            <p>@_analysis.OverallAssessment</p>
-                            <p class="muted">Provider: @_analysis.ProviderName / @_analysis.Model</p>
-                            @if (_analysis.Strengths.Count > 0)
-                            {
-                                <h4>Strengths</h4>
-                                <ul class="grad-list">@foreach (var s in _analysis.Strengths) { <li><UiIcon Name="circle-check" Class="success" /> @s</li> }</ul>
-                            }
-                            @if (_analysis.Weaknesses.Count > 0)
-                            {
-                                <h4>Weaknesses</h4>
-                                <ul class="grad-list">@foreach (var s in _analysis.Weaknesses) { <li><UiIcon Name="circle-x" Class="danger" /> @s</li> }</ul>
-                            }
-                            @if (_analysis.Suggestions.Count > 0)
-                            {
-                                <h4>Suggestions</h4>
-                                <ul class="grad-list">@foreach (var s in _analysis.Suggestions) { <li><UiIcon Name="lightbulb" Class="info" /> @s</li> }</ul>
-                            }
-                            @if (_analysis.IsDeterministicFallback)
-                            {
-                                <div class="alert alert-warning">Deterministic ATS fallback used because no configured AI provider completed the request.</div>
-                            }
-                            @if (_analysis.TechnicalSkills.Count > 0)
-                            {
-                                <h4>Technical skills evidenced</h4>
-                                <p>@foreach (var k in _analysis.TechnicalSkills) { <span class="grad-badge">@k</span> }</p>
-                            }
-                            @if (_analysis.SoftSkills.Count > 0)
-                            {
-                                <h4>Soft skills evidenced</h4>
-                                <p>@foreach (var k in _analysis.SoftSkills) { <span class="grad-badge warn">@k</span> }</p>
-                            }
-                            @if (_analysis.Sections.Count > 0)
-                            {
-                                <h4>Detected sections</h4>
-                                <p>@foreach (var k in _analysis.Sections) { <span class="grad-badge">@k</span> }</p>
-                            }
-                            @if (_analysis.ParsingRisks.Count > 0)
-                            {
-                                <h4>Formatting and parsing risks</h4>
-                                <ul class="grad-list">@foreach (var risk in _analysis.ParsingRisks) { <li><UiIcon Name="triangle-alert" Class="danger" /> @risk</li> }</ul>
-                            }
-                            @if (_analysis.Keywords.Count > 0)
-                            {
-                                <h4>Top ATS keywords</h4>
-                                <p>
-                                    @foreach (var k in _analysis.Keywords) { <span class="grad-badge">@k</span> }
-                                </p>
-                            }
-                            @if (_analysis.Rewrites.Count > 0)
-                            {
-                                <h4>Rewrites</h4>
-                                <div class="clips">
-                                    <table>
-                                        <thead><tr><th>Original</th><th>Rewritten</th><th>Why</th></tr></thead>
-                                        <tbody>
-                                            @foreach (var r in _analysis.Rewrites)
-                                            {
-                                                <tr><td>@r.Original</td><td>@r.Rewritten</td><td class="muted">@r.Why</td></tr>
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-                            }
-                        </div>
-                    }
-                </div>
+                </ul>
             </div>
         </div>
-    }
+
+        <div class="grad-lab-main">
+            @if (result is null)
+            {
+                <div class="card grad-panel"><p class="muted grad-flat">@(doc is null ? "Upload a CV to begin." : "Select Analyze CV to see your score, evidence and recommendations.")</p></div>
+            }
+            else
+            {
+                @if (result.IsDeterministicFallback)
+                {
+                    <div class="alert alert-warning">The AI provider was unavailable, so this is a rule-based check only. It does not count towards your career journey. Select Analyze CV to try again.</div>
+                }
+                <div class="card grad-panel">
+                    <div class="grad-panel-head"><h3>ATS result for @shown!.FileName</h3><span class="muted">@GradUi.Date(result.CreatedAtUtc), @result.ProviderName</span></div>
+                    <div class="grad-ats">
+                        <p class="grad-ats-score">@result.ScorePercent<span>/100</span></p>
+                        <p class="grad-flat">@result.OverallAssessment</p>
+                    </div>
+                    <p class="muted">
+                        @(result.Field is { } fi
+                            ? $"Scored by the UniSphere CV model against what {fi.Field} CVs usually show, learned from thousands of real CVs{(fi.ModelAccuracy is double acc ? $" (the model names the right field {acc:P0} of the time on CVs it has not seen)" : "")}."
+                            : "The score comes from the checks below.") It is an estimate, not an employer's system.
+                    </p>
+                    @if (result.ScoreBreakdown is { Count: > 0 } breakdown)
+                    {
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead><tr><th>Check</th><th>Points</th><th>Why</th></tr></thead>
+                                <tbody>
+                                    @foreach (var c in breakdown) { <tr><td>@c.Criterion</td><td>@c.Points/@c.Max</td><td class="muted">@c.Reason</td></tr> }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+                @if (result.Field is { } field)
+                {
+                    <div class="card grad-panel">
+                        <div class="grad-panel-head"><h3>Your field: @field.Field</h3><span class="muted">@field.FieldPercent% match</span></div>
+                        @if (FieldNote(field) is { } note) { <p class="grad-flat grad-field-note">@note</p> }
+                        <p class="grad-flat">
+                            @(field.PredictedField == field.Field
+                                ? $"Your CV reads as a {field.PredictedField} CV."
+                                : $"You chose {field.Field}, but your CV reads more like {field.PredictedField}.")
+                        </p>
+                        <p class="muted grad-small">Closest fields: @string.Join(", ", field.TopFields.Select(t => $"{t.Field} ({t.Percent}%)")).</p>
+                        <p class="grad-flat grad-gap-top"><strong>What @field.Field CVs usually show</strong></p>
+                        <div class="grad-chips">
+                            @foreach (var t in field.MatchedTerms) { <span class="grad-badge good">@t</span> }
+                            @foreach (var t in field.MissingTerms.Take(20)) { <span class="grad-badge warn">@t</span> }
+                        </div>
+                        <p class="muted grad-small">Green: found in your CV. Orange: common in the field but missing from yours; add only what is true for you.</p>
+                    </div>
+                }
+                @if (result.JobFit is { } fit)
+                {
+                    <div class="card grad-panel">
+                        <div class="grad-panel-head"><h3>Fit with the job description: @fit.FitPercent%</h3></div>
+                        <p class="muted grad-flat">Skills named in the description, checked against your CV text. This is separate from the ATS score.</p>
+                        <div class="grad-chips">
+                            @foreach (var s in fit.Evidenced) { <span class="grad-badge good">@s: in your CV</span> }
+                            @foreach (var s in fit.NotEvidenced) { <span class="grad-badge warn">@s: not evidenced</span> }
+                        </div>
+                    </div>
+                }
+                <div class="grad-two-col">
+                    @List("Strengths", result.Strengths, "Nothing to show.")
+                    @List("Weaknesses", result.Weaknesses, "Nothing to show.")
+                    @List("Recommended changes", result.Suggestions, "Nothing to show.")
+                    @List("Parsing and formatting risks", result.ParsingRisks ?? [], "No risks detected.")
+                </div>
+                <div class="card grad-panel">
+                    <div class="grad-panel-head"><h3>What was found</h3></div>
+                    @foreach (var (name, items) in new[] { ("Sections", result.Sections), ("Technical skills", result.TechnicalSkills), ("Soft skills", result.SoftSkills), ("Field terms to consider", result.Keywords) })
+                    {
+                        <p class="grad-flat"><strong>@name</strong></p>
+                        <div class="grad-chips">
+                            @if (items is not { Count: > 0 }) { <span class="muted">None detected</span> }
+                            else { @foreach (var s in items) { <span class="grad-badge">@s</span> } }
+                        </div>
+                    }
+                </div>
+                @if (result.Rewrites.Count > 0)
+                {
+                    <div class="card grad-panel">
+                        <div class="grad-panel-head"><h3>Suggested rewrites</h3></div>
+                        <p class="muted grad-flat">Check every rewrite is true before you use it.</p>
+                        <ul class="grad-missions">
+                            @foreach (var r in result.Rewrites)
+                            {
+                                <li class="grad-plan-item">
+                                    <p class="grad-flat muted grad-strike">@r.Original</p>
+                                    <p class="grad-flat">@r.Rewritten</p>
+                                    <p class="grad-flat muted">@r.Why</p>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            }
+        </div>
+    </div>
 }
 
 @code {
-    private List<GradCvModel> _cvs = [];
-    private GradCvModel? _selected;
-    private GradCvAnalysisModel? _analysis;
-    private string _manualText = "";
-    private bool _uploading;
-    private bool _busyAnalyze;
-    private string? _successMessage;
-    private string _selectedFileName = "";
+    private const long MaxBytes = 10 * 1024 * 1024;
+
+    private List<CvDocumentDto>? _docs;
+    private List<GradCvHistoryRow> _history = [];
+    private int? _docId, _shownId;
+    private string _field = "", _jobDescription = "", _manualText = "";
+    private List<string> _fields = [];
+    private string? _fieldsError;
+    private string? _busy, _message;
+    private bool _ok, _uploading, _confirmDelete;
+    private int _seconds;
+    private System.Threading.Timer? _timer;
+
+    private CvDocumentDto? Doc => _docs?.FirstOrDefault(d => d.Id == _docId) ?? _docs?.FirstOrDefault();
+    private GradCvHistoryRow? Shown =>
+        _history.FirstOrDefault(h => h.Analysis.Id == _shownId) ?? _history.FirstOrDefault(h => h.Analysis.CvDocumentId == Doc?.Id);
 
     protected override async Task OnInitializedAsync()
     {
         if (!await GuardGraduateAsync()) return;
         await LoadAsync();
+        try
+        {
+            _fields = await Http.GetFromJsonAsync<List<string>>("/api/grad/profile/cv/fields") ?? [];
+        }
+        catch
+        {
+            _fieldsError = "The CV model is not running, so fields cannot be listed and analysis will not work until it starts.";
+        }
     }
 
     private async Task LoadAsync()
     {
         _error = null;
-        _loading = true;
-        StateHasChanged();
-        var cvs = await GetJsonAsync<List<GradCvModel>>("/api/grad/profile/cv");
-        if (cvs is not null) _cvs = cvs;
-        _loading = false;
-        StateHasChanged();
+        var docs = GetJsonAsync<List<CvDocumentDto>>("/api/grad/profile/cv");
+        var history = GetJsonAsync<List<GradCvHistoryRow>>("/api/grad/profile/cv-history");
+        await Task.WhenAll(docs, history);
+        _docs = docs.Result ?? _docs;
+        _history = history.Result ?? [];
     }
+
+    /// <summary>How the field the graduate typed was understood.</summary>
+    private static string? FieldNote(UniSphere.Api.Services.CvFieldInsight f) => f.FieldMatchedBy switch
+    {
+        "closest" => $"You wrote \"{f.RequestedField}\". The closest field the model knows is {f.Field}, so your CV was measured against it.",
+        "unrecognised" => $"The model could not match \"{f.RequestedField}\" to a field it knows, so it used the field your CV reads as: {f.Field}. Try other words, in English.",
+        _ => null
+    };
+
+    private void PickDoc(ChangeEventArgs e)
+    {
+        _docId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        (_shownId, _confirmDelete) = (null, false);
+    }
+
+    private void Say(string? error, string done) => (_ok, _message) = error is null ? (true, done) : (false, error);
 
     private async Task UploadAsync(InputFileChangeEventArgs e)
     {
-        _successMessage = null;
-        if (e.File is null) return;
-        _selectedFileName = e.File.Name;
-        var extension = Path.GetExtension(e.File.Name).ToLowerInvariant();
-        if (extension is not (".pdf" or ".docx" or ".txt"))
+        _message = null;
+        var file = e.File;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(file.Name, @"\.(pdf|docx|txt)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
         {
-            _error = "Unsupported CV format. Choose a PDF, DOCX, or TXT file.";
+            Say("Choose a PDF, DOCX or TXT file.", "");
             return;
         }
-        if (e.File.Size > 10 * 1024 * 1024)
+        if (file.Size == 0 || file.Size > MaxBytes)
         {
-            _error = "File is larger than 10 MB.";
+            Say("The file must be between 1 byte and 10 MB.", "");
             return;
         }
         _uploading = true;
-        _error = null;
         StateHasChanged();
         using var content = new MultipartFormDataContent();
-        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data") { Name = "file" };
-        await using var stream = e.File.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
+        await using var stream = file.OpenReadStream(maxAllowedSize: MaxBytes);
         var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer);
         buffer.Position = 0;
         var fileContent = new StreamContent(buffer);
-        fileContent.Headers.ContentType = new MediaTypeHeaderValue(e.File.ContentType);
-        content.Add(fileContent, "file", e.File.Name);
-        var (value, error) = await PostMultipartAsync<GradCvModel>("/api/grad/profile/cv", content);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrEmpty(file.ContentType) ? "application/octet-stream" : file.ContentType);
+        content.Add(fileContent, "file", file.Name);
+        var (_, error) = await PostMultipartAsync<CvDocumentDto>("/api/grad/profile/cv", content);
         _uploading = false;
-        if (error is not null) { _error = error; }
-        else { _successMessage = "CV uploaded."; }
-        StateHasChanged();
-        await LoadAsync();
-    }
-
-    private void SelectAsync(int id)
-    {
-        var cv = _cvs.FirstOrDefault(c => c.Id == id);
-        if (cv is not null)
+        Say(error, "CV uploaded. Select Analyze CV when you are ready.");
+        if (error is null)
         {
-            _selected = cv;
-            _analysis = null;
-            _manualText = "";
+            (_docId, _shownId) = (null, null);
+            await LoadAsync();
         }
-        StateHasChanged();
     }
 
-    private async Task SaveManualTextAsync()
+    private async Task SaveTextAsync()
     {
-        if (_selected is null || string.IsNullOrWhiteSpace(_manualText)) return;
-        var (value, error) = await PutJsonAsync<GradCvModel>($"/api/grad/profile/cv/{_selected.Id}/manual-text", new { text = _manualText });
-        if (error is not null) { _error = error; StateHasChanged(); return; }
-        if (value is not null) _selected = value;
-        _successMessage = "Text saved. You can now run the analysis.";
-        StateHasChanged();
+        if (_busy is not null || Doc is not { } doc) return;
+        _busy = "text";
+        var (_, error) = await PutJsonAsync<CvDocumentDto>($"/api/grad/profile/cv/{doc.Id}/manual-text", new { text = _manualText });
+        Say(error, "Text saved.");
+        if (error is null) await LoadAsync();
+        _busy = null;
     }
 
     private async Task AnalyzeAsync()
     {
-        if (_selected is null) return;
-        _busyAnalyze = true;
-        _error = null;
-        StateHasChanged();
-        var (value, error) = await PostJsonAsync<GradCvAnalysisModel>($"/api/grad/profile/cv/{_selected.Id}/analyze", new { });
-        _busyAnalyze = false;
-        if (error is not null) { _error = error; }
-        else { _analysis = value; _successMessage = "Analysis ready."; }
-        StateHasChanged();
+        if (_busy is not null || Doc is not { } doc) return;
+        (_busy, _message, _seconds) = ("analyze", null, 0);
+        _timer = new System.Threading.Timer(_ => InvokeAsync(() => { _seconds++; StateHasChanged(); }), null, 1000, 1000);
+        var (analysis, error) = await PostJsonAsync<CvAnalysisDto>($"/api/grad/profile/cv/{doc.Id}/analyze", new
+        {
+            targetField = string.IsNullOrWhiteSpace(_field) ? null : _field.Trim(),
+            jobDescription = string.IsNullOrWhiteSpace(_jobDescription) ? null : _jobDescription.Trim()
+        });
+        _timer.Dispose();
+        _timer = null;
+        if (error is not null) Say(error, "");
+        else
+        {
+            await LoadAsync();
+            _shownId = analysis?.Id;
+        }
+        _busy = null;
     }
 
-    private async Task DeleteAsync(int id)
+    private async Task DeleteCvAsync()
     {
-        var error = await DeleteAsync($"/api/grad/profile/cv/{id}");
-        if (error is not null) { _error = error; StateHasChanged(); return; }
-        if (_selected?.Id == id)
-        {
-            _selected = null;
-            _analysis = null;
-        }
+        if (_busy is not null || Doc is not { } doc) return;
+        _busy = "delete";
+        var error = await DeleteAsync($"/api/grad/profile/cv/{doc.Id}");
+        Say(error, "CV deleted.");
+        (_docId, _shownId, _confirmDelete) = (null, null, false);
         await LoadAsync();
+        _busy = null;
     }
+
+    private static RenderFragment List(string title, IEnumerable<string> items, string empty) => __builder =>
+    {
+        var list = items.ToList();
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>@title</h3></div>
+            @if (list.Count == 0) { <p class="muted grad-flat">@empty</p> }
+            else { <ul class="grad-bullets">@foreach (var i in list) { <li>@i</li> }</ul> }
+        </div>
+    };
+
+    public void Dispose() => _timer?.Dispose();
 }

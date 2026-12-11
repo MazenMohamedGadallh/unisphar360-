@@ -109,7 +109,8 @@ builder.Services.AddRazorComponents()
         options.MaximumReceiveMessageSize = 25 * 1024 * 1024;
     });
 
-builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("http://127.0.0.1:5080") });
+// Blazor pages call this app's own API; hosts like App Service listen on another port, so it is configurable.
+builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.Configuration["SelfBaseUrl"] ?? "http://127.0.0.1:5080") });
 
 builder.Services.AddScoped<BlazorAuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<BlazorAuthService>());
@@ -123,12 +124,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IUniversityScope, UniversityScope>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
 builder.Services.AddScoped<AcademicService>();
 builder.Services.AddScoped<GraduationService>();
 builder.Services.AddScoped<GraduateProfileService>();
 builder.Services.AddScoped<CvFileService>();
 builder.Services.AddScoped<GraduateAiService>();
 builder.Services.AddScoped<CvAnalysisEngine>();
+var cvModelOptions = builder.Configuration.GetSection("CvModel").Get<CvModelOptions>() ?? new CvModelOptions();
+builder.Services.AddHttpClient<ICvModelClient, CvModelClient>(c =>
+{
+    c.BaseAddress = new Uri(cvModelOptions.BaseUrl.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(cvModelOptions.TimeoutSeconds);
+});
 builder.Services.AddScoped<JobCatalogService>();
 builder.Services.AddScoped<JobMatchingService>();
 builder.Services.AddScoped<JobApplicationService>();
@@ -139,11 +147,18 @@ builder.Services.AddScoped<GraduateNotificationService>();
 builder.Services.AddScoped<CareerEvidenceService>();
 builder.Services.AddScoped<CareerJourneyService>();
 builder.Services.AddScoped<SkillLabService>();
+builder.Services.AddScoped<SkillPlanService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<ThemeService>();builder.Services.AddSingleton(new PerformanceModelWeights());
 builder.Services.AddScoped<IPerformanceModel, WeightedPerformanceModel>();
 builder.Services.AddScoped<PerformanceAnalysisService>();
 builder.Services.AddScoped<StudyPlanGenerator>();
+builder.Services.AddScoped<DailyStudyService>();
+builder.Services.AddScoped<StudentProfileService>();
+builder.Services.AddScoped<AccountSetupService>();
+builder.Services.AddScoped<TopicService>();
+builder.Services.AddScoped<LessonService>();
+builder.Services.AddScoped<StudentProgress>();
 builder.Services.AddScoped<ResearchFileStorage>();
 builder.Services.AddScoped<CourseMaterialFileStorage>();
 
@@ -281,6 +296,8 @@ if (jwtKey.Length < 32)
 // The committed placeholder key is public: anyone with the repo could sign an Admin token.
 if (!builder.Environment.IsDevelopment() && jwtKey.StartsWith("CHANGE-ME", StringComparison.Ordinal))
     throw new InvalidOperationException("Set UNISPHERE_JWT_KEY: the placeholder JWT key in appsettings.json is only allowed in Development.");
+// TokenService signs with JwtOptions.Key, so it must be the same key the bearer handler validates with.
+builder.Services.PostConfigure<JwtOptions>(o => o.Key = jwtKey);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -334,6 +351,12 @@ if (args.Any(a => a.Equals("--import-people", StringComparison.OrdinalIgnoreCase
 {
     var dryRunMode = args.Any(a => a.Equals("--dry-run", StringComparison.OrdinalIgnoreCase));
     var initialPassword = builder.Configuration["Import:InitialPassword"];
+    // The built-in default is public, so only a Development import may fall back to it.
+    if (string.IsNullOrWhiteSpace(initialPassword) && !app.Environment.IsDevelopment())
+    {
+        Console.Error.WriteLine("Set Import:InitialPassword: outside Development imported accounts may not get the public default password.");
+        return 1;
+    }
     if (string.IsNullOrWhiteSpace(initialPassword))
         Console.WriteLine(
             "Import:InitialPassword user-secret is not set — new accounts will be " +
@@ -346,7 +369,7 @@ if (args.Any(a => a.Equals("--import-people", StringComparison.OrdinalIgnoreCase
         {
             db.Database.EnsureCreated();
             SchemaUpgrade.Apply(db, app.Logger);
-            DbSeeder.Seed(db);
+            DbSeeder.Seed(db, app.Environment.IsDevelopment());
         }
 
         var report = PeopleImporter.ImportAll(
@@ -400,7 +423,7 @@ using (var scope = app.Services.CreateScope())
     SchemaUpgrade.Apply(db, app.Logger);
     DbSchemaUpgrade.Apply(db);
     DbSchemaPatcher.Patch(db);
-    DbSeeder.Seed(db);
+    DbSeeder.Seed(db, app.Environment.IsDevelopment());
     var imported = CatalogImporter.ImportAll(db, app.Environment.ContentRootPath, app.Logger);
     DbSeeder.EnsurePostCatalog(db);
     var notes = CourseNotesSeeder.Seed(db, app.Environment.ContentRootPath);
@@ -412,6 +435,9 @@ using (var scope = app.Services.CreateScope())
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+// HSTS on HTTPS responses; the HTTP->HTTPS redirect itself is Azure's "HTTPS Only" switch (TLS ends at its front end).
+if (!app.Environment.IsDevelopment()) app.UseHsts();
 
 app.UseCors();
 app.UseStaticFiles();

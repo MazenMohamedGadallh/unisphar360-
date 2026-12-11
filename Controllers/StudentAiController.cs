@@ -14,6 +14,9 @@ public class StudentAiController(AppDbContext db, GraduateAiService ai) : Contro
 {
     private int MeId => User.GetUserId();
 
+    // Matches the 12,000-character cut in GraduateAiService.GeneratePracticeQuizAsync.
+    private const int QuizTextBudget = 11500;
+
     [HttpGet("courses")]
     public async Task<ActionResult<IReadOnlyList<DoctorCourseSummaryDto>>> Courses(CancellationToken ct)
     {
@@ -59,19 +62,27 @@ public class StudentAiController(AppDbContext db, GraduateAiService ai) : Contro
 
         var materialQuery = db.CourseMaterials.AsNoTracking().Where(m => m.CourseId == req.CourseId);
         if (req.MaterialId.HasValue) materialQuery = materialQuery.Where(m => m.Id == req.MaterialId.Value);
-        var material = await materialQuery.OrderBy(m => m.CreatedAtUtc).FirstOrDefaultAsync(ct);
-        if (material is null) return BadRequest(new { message = "This course has no available lecture material yet." });
+        var materials = (await materialQuery.OrderBy(m => m.CreatedAtUtc)
+                .Select(m => new { m.Title, Text = !string.IsNullOrWhiteSpace(m.Content) ? m.Content : m.Description ?? "" })
+                .ToListAsync(ct))
+            .Where(m => m.Text.Trim().Length >= 80).ToList();
+        if (materials.Count == 0) return BadRequest(new { message = req.MaterialId.HasValue
+            ? "The selected material does not contain enough text to generate a grounded quiz."
+            : "This course has no available lecture material yet." });
 
-        var content = !string.IsNullOrWhiteSpace(material.Content) ? material.Content : material.Description ?? "";
-        if (content.Length < 80) return BadRequest(new { message = "The selected material does not contain enough text to generate a grounded quiz." });
+        // Every lecture gets an equal share of the text the AI reads, so later lectures are not cut off.
+        var share = QuizTextBudget / materials.Count;
+        var content = string.Join("\n\n", materials.Select(m =>
+            $"## {m.Title}\n{(m.Text.Length > share ? m.Text[..share] : m.Text)}"));
+        var title = materials.Count == 1 ? materials[0].Title : $"All lectures ({materials.Count})";
 
         try
         {
-            var (quiz, meta) = await ai.GeneratePracticeQuizAsync(course.Title, material.Title, content,
-                Math.Clamp(req.QuestionCount, 1, 15), ct, MeId);
+            var (quiz, meta) = await ai.GeneratePracticeQuizAsync(course.Title, title, content,
+                Math.Clamp(req.QuestionCount, 1, 15), ct, MeId, req.AvoidQuestions);
             var questions = quiz.Questions.Select(q => new GeneratedQuestionDto(q.Question,
                 q.Options, q.CorrectIndex, q.Explanation,
-                string.IsNullOrWhiteSpace(q.Reference) ? material.Title : q.Reference)).ToArray();
+                string.IsNullOrWhiteSpace(q.Reference) ? title : q.Reference)).ToArray();
             return Ok(new QuizGenerationResponse(meta.ProviderName, meta.Model, questions, IsDraft: true));
         }
         catch (ChatProviderException ex)

@@ -1,0 +1,112 @@
+@page "/student/subjects"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+
+<PageTitle>My Subjects - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Student">
+    <div class="page-header">
+        <h1>My Subjects</h1>
+        <p>Every subject is a path of missions. Master a topic to earn 1 XP; finish a level's missions to unlock its exam.</p>
+    </div>
+
+    @if (_subjects is null)
+    {
+        <div class="loading">Loading your subjects...</div>
+    }
+    else if (_subjects.Count == 0)
+    {
+        <div class="empty-state">
+            You have no subjects for this term yet.
+            <a class="btn btn-primary" href="/student/onboarding">Pick my subjects</a>
+        </div>
+    }
+    else
+    {
+        var cont = StudentGame.ContinueNow(_today?.Subjects);
+        var contSubject = cont is null ? null : _subjects.FirstOrDefault(s => s.CourseId == cont.CourseId);
+        var behind = StudentGame.BehindSchedule(_subjects, DateTime.UtcNow, contSubject?.CourseId);
+        if (contSubject is not null || behind is not null)
+        {
+            <div class="g-featured @(contSubject is not null && behind is not null ? "pair" : "")">
+                @if (contSubject is not null)
+                {
+                    var lvl = contSubject.Level;
+                    <a class="card subject-card g-feature g-feature-now" href="/student/subjects/@contSubject.CourseId">
+                        <div class="g-subject-head">
+                            <span class="g-tag g-tag-now"><UiIcon Name="arrow-right" /> Continue now</span>
+                            <LevelBadge State="lvl" />
+                        </div>
+                        <div class="g-feature-title"><span class="g-code">@contSubject.Code</span><h2 dir="auto">@contSubject.Title</h2></div>
+                        <p class="g-feature-text" dir="auto">
+                            Next: @(cont!.NextTopicTitle ?? "open the subject map")
+                            @if (lvl.Needed > lvl.InLevel) { <span> · @(lvl.Needed - lvl.InLevel) @(lvl.Needed - lvl.InLevel == 1 ? "mission" : "missions") left to unlock the level @(lvl.Level + 1) exam</span> }
+                            else if (lvl.ExamReady) { <span> · Level @(lvl.Level + 1) exam ready</span> }
+                        </p>
+                        <div class="g-feature-progress">
+                            <div class="g-meter"><span style="width:@Percent(lvl)%"></span></div>
+                            <span class="g-meter-label">@Percent(lvl)% · @lvl.InLevel/@lvl.Needed</span>
+                        </div>
+                    </a>
+                }
+                @if (behind is not null)
+                {
+                    var lvl = behind.Level;
+                    <a class="card subject-card g-feature g-feature-behind" href="/student/subjects/@behind.CourseId">
+                        <div class="g-subject-head">
+                            <span class="g-tag g-tag-behind"><UiIcon Name="warning" /> Behind schedule</span>
+                            <LevelBadge State="lvl" />
+                        </div>
+                        <div class="g-feature-title"><span class="g-code">@behind.Code</span><h2 dir="auto">@behind.Title</h2></div>
+                        <p class="g-feature-text" dir="auto">"@behind.NextDueTitle" is due @behind.NextDueUtc!.Value.ToLocalTime().ToString("dddd, d MMM") and this level is not finished yet</p>
+                        <div class="g-feature-progress">
+                            <div class="g-meter danger"><span style="width:@Percent(lvl)%"></span></div>
+                            <span class="g-meter-label danger">@Percent(lvl)% · @lvl.InLevel/@lvl.Needed</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="subject-grid">
+            @foreach (var s in _subjects.Where(s => s.CourseId != contSubject?.CourseId && s.CourseId != behind?.CourseId))
+            {
+                <a class="card subject-card" href="/student/subjects/@s.CourseId">
+                    <div class="g-subject-head">
+                        <span class="g-label">@s.Code</span>
+                        <LevelBadge State="s.Level" />
+                    </div>
+                    <h3>@s.Title</h3>
+                    <XpBar State="s.Level" />
+                    <span class="g-label">@s.Level.Points XP</span>
+                </a>
+            }
+        </div>
+    }
+</RoleGate>
+
+@code {
+    private List<SubjectSummaryDto>? _subjects;
+    private TodayPlanDto? _today;
+
+    private static int Percent(LevelStateDto l) => l.Needed <= 0 ? 100 : l.InLevel * 100 / l.Needed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (!AuthService.IsInitialized) return;
+        var today = LoadTodayAsync();
+        try { _subjects = await Http.GetFromJsonAsync<List<SubjectSummaryDto>>("/api/student/subjects") ?? new(); }
+        catch (Exception) { _subjects = new(); }
+        StateHasChanged(); // show the subjects now; the highlight cards follow when today's plan arrives
+        _today = await today;
+    }
+
+    // The highlight cards are a bonus: if today's plan cannot load, the page still shows every subject.
+    private async Task<TodayPlanDto?> LoadTodayAsync()
+    {
+        try { return await Http.GetFromJsonAsync<TodayPlanDto>("/api/student/today"); }
+        catch (Exception) { return null; }
+    }
+}

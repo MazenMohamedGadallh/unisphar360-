@@ -1,0 +1,22 @@
+@namespace UniSphere.Api.Components
+@* A null value reads "Not assessed": an empty bar would look like a score of zero. *@
+<div class="grad-meter">
+    <div class="grad-meter-head">
+        <span>@Name</span>
+        <span class="muted">@(Value is null ? "Not assessed" : $"{Value}%")</span>
+    </div>
+    <div class="grad-score-meter" role="meter" aria-label="@Name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Value">
+        <div style="width:@(Value ?? 0)%;"></div>
+    </div>
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <p class="grad-meter-note muted">@Note @if (!string.IsNullOrEmpty(Route)) { <a href="@Route">Improve</a> }</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public string? Route { get; set; }
+}

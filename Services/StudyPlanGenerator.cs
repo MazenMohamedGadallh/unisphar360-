@@ -6,7 +6,8 @@ using UniSphere.Api.Models;
 namespace UniSphere.Api.Services;
 
 public record StudyPlanCourseInput(
-    string Course, double GradePoints, int AttendancePercent, int Credits, double ClassAverageGradePoints);
+    string Course, double GradePoints, int AttendancePercent, int Credits, double ClassAverageGradePoints,
+    bool Graded = true, bool ClassAverageKnown = true);
 
 public class StudyPlanGenerator
 {
@@ -51,13 +52,19 @@ public class StudyPlanGenerator
         return scored.Select((s, i) =>
         {
             var priority = s.Need >= maxNeed * 0.75 ? "High" : s.Need >= maxNeed * 0.4 ? "Medium" : "Low";
-            var reasons = new List<string> { $"your grade is {s.Input.GradePoints:0.0}/4" };
-            if (s.Difficulty >= 0.25) reasons.Add($"it is hard for the class (average {s.Input.ClassAverageGradePoints:0.0}/4)");
+            var gradeText = s.Input.Graded ? $"your grade is {s.Input.GradePoints:0.0}/4" : "you have no grade in it yet";
+            // Only real problems justify extra time; a B or better is not one.
+            var reasons = new List<string>();
+            if (s.Input.Graded && s.Input.GradePoints < 3.0) reasons.Add(gradeText);
+            if (s.Input.ClassAverageKnown && s.Input.ClassAverageGradePoints < 3.0)
+                reasons.Add($"it is hard for the class (average {s.Input.ClassAverageGradePoints:0.0}/4)");
             if (s.AttendanceGap > 0) reasons.Add($"attendance is {s.Input.AttendancePercent}%");
             if (s.Input.Credits > 3) reasons.Add($"{s.Input.Credits} credit hours");
             var reason = priority == "Low"
-                ? $"Light weekly review: your grade is {s.Input.GradePoints:0.0}/4 and the course is not hard for the class."
-                : "More time because " + string.Join(", ", reasons) + ".";
+                ? $"Light weekly review: {gradeText}."
+                : reasons.Count > 0
+                    ? "More time because " + string.Join(", ", reasons) + "."
+                    : $"Regular weekly review: {gradeText}.";
             return new StudyPlanCourseDto(s.Input.Course, hours[i], priority,
                 Math.Round(s.Difficulty * 100), reason);
         })
@@ -113,12 +120,20 @@ public class StudyPlanGenerator
             .Select(g => new { g.Key, Avg = g.Average(e => e.GradePoints) })
             .ToDictionaryAsync(x => x.Key, x => x.Avg);
 
-        var inputs = enrollments.Select(e => new StudyPlanCourseInput(
-            e.Course?.Title ?? $"Course {e.CourseId}",
-            e.GradePoints,
-            e.AttendancePercent,
-            e.Course?.Credits ?? 3,
-            classAverages.TryGetValue(e.CourseId, out var avg) ? avg : e.GradePoints)).ToList();
+        // Unknown grades or class averages are treated as a neutral B, never as zero.
+        const double Neutral = 3.0;
+        var inputs = enrollments.Select(e =>
+        {
+            var graded = AcademicService.IsGraded(e);
+            var avgKnown = classAverages.TryGetValue(e.CourseId, out var avg);
+            return new StudyPlanCourseInput(
+                e.Course?.Title ?? $"Course {e.CourseId}",
+                graded ? e.GradePoints : (avgKnown ? avg : Neutral),
+                e.AttendancePercent,
+                e.Course?.Credits ?? 3,
+                avgKnown ? avg : (graded ? e.GradePoints : Neutral),
+                graded, avgKnown);
+        }).ToList();
 
         var totalHours = (int)Math.Round(_weights.TargetStudyHoursPerWeek);
         var courses = Allocate(inputs, totalHours);

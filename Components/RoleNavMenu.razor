@@ -2,14 +2,12 @@
     @if (Is("Student"))
     {
         <NavLink href="/dashboard" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="house" /></span><span>Home</span></NavLink>
-        <NavLink href="/university" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="book-open" /></span><span>My Courses</span></NavLink>
+        <NavLink href="/student/subjects" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="target" /></span><span>My Subjects</span></NavLink>
+        <NavLink href="/student/exams" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="clipboard-list" /></span><span>Exams</span></NavLink>
         <NavLink href="/study-planner" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="calendar-days" /></span><span>Study Plan</span></NavLink>
-        <NavLink href="/student/exams" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="clipboard-check" /></span><span>My Exams</span></NavLink>
         <NavLink href="/student/assistant" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="sparkles" /></span><span>AI Assistant</span></NavLink>
         <NavLink href="/analytics" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="chart-no-axes-combined" /></span><span>Performance</span></NavLink>
-        <NavLink href="/student-services" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="landmark" /></span><span>Campus</span></NavLink>
         <NavLink href="/career-assistant" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="briefcase" /></span><span>Career</span></NavLink>
-        <NavLink href="/research-hub" class="nav-item" @onclick="CloseSidebar"><span class="nav-icon"><UiIcon Name="microscope" /></span><span>Research Hub</span></NavLink>
     }
     else if (Is("Doctor"))
     {

@@ -1,0 +1,64 @@
+@using UniSphere.Api.Dtos
+
+<div class="g-path">
+    @{ var number = 0; }
+    @foreach (var lecture in Map.Lectures)
+    {
+        <div class="g-label g-path-lecture" dir="auto">@lecture.Title</div>
+        @foreach (var t in lecture.Topics)
+        {
+            number++;
+            var offset = Offsets[(number - 1) % Offsets.Length];
+            <div class="g-path-step @t.State" style="--offset:@offset">
+                @if (t.State == "locked")
+                {
+                    <span class="g-hex lock" aria-label="Locked topic @number: @t.Title">@number</span>
+                }
+                else
+                {
+                    <a class="g-hex @(t.State == "mastered" ? "done" : "now")" href="/student/topics/@t.Id"
+                       aria-label="@(t.State == "mastered" ? "Mastered" : "Next mission"): @t.Title">
+                        @if (t.State == "mastered") { <UiIcon Name="check" /> } else { <UiIcon Name="arrow-right" /> }
+                    </a>
+                }
+                @if (t.State == "locked")
+                {
+                    <div class="g-path-title">
+                        <span class="g-label">Locked</span>
+                        <span class="g-path-locked" dir="auto">@t.Title</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="g-path-title">
+                        <a href="/student/topics/@t.Id" dir="auto">@t.Title</a>
+                        @if (t.State == "next") { <span class="g-label">Your next mission</span> }
+                    </div>
+                }
+                @if (t.State == "next")
+                {
+                    <a class="g-btn" href="/student/topics/@t.Id" tabindex="-1" aria-hidden="true">Start</a>
+                }
+            </div>
+        }
+    }
+
+    @if (!Map.Level.Completed)
+    {
+        @if (Map.Level.ExamReady)
+        {
+            <a class="g-btn g-path-exam" href="/student/subjects/@Map.CourseId/exam">Level @(Map.Level.Level + 1) exam</a>
+        }
+        else
+        {
+            <div class="g-path-exam locked">Level @(Map.Level.Level + 1) exam · locked</div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SubjectMapDto Map { get; set; } = default!;
+
+    // Horizontal positions that make the path wind; a fraction of the available swing (see .g-path-step in student.css).
+    private static readonly string[] Offsets = { "-0.6", "0.1", "0.7", "0.1" };
+}

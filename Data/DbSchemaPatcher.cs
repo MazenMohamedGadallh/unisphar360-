@@ -317,12 +317,18 @@ public static class DbSchemaPatcher
                 "ALTER TABLE Announcements ADD COLUMN CourseId INTEGER NULL");
             EnsureTableColumn(cmd, "Users", "Address",
                 "ALTER TABLE Users ADD COLUMN Address TEXT NULL");
+            EnsureTableColumn(cmd, "Users", "RoleVerified",
+                "ALTER TABLE Users ADD COLUMN RoleVerified INTEGER NOT NULL DEFAULT 1");
             EnsureTableColumn(cmd, "CourseMaterials", "DeadlineUtc",
                 "ALTER TABLE CourseMaterials ADD COLUMN DeadlineUtc TEXT NULL");
             EnsureTableColumn(cmd, "CvAnalyses", "ReportJson",
                 "ALTER TABLE CvAnalyses ADD COLUMN ReportJson TEXT NOT NULL DEFAULT '{}'");
             EnsureTableColumn(cmd, "InterviewQuestions", "FeedbackDetailsJson",
                 "ALTER TABLE InterviewQuestions ADD COLUMN FeedbackDetailsJson TEXT NULL");
+            foreach (var column in new[] { "SourceTitle", "SourceUrl" })
+                EnsureTableColumn(cmd, "InterviewQuestions", column, $"ALTER TABLE InterviewQuestions ADD COLUMN {column} TEXT NULL");
+            foreach (var column in new[] { "PlanHours", "PlanWeekStart", "PlanWeekEnd" })
+                EnsureTableColumn(cmd, "RoadmapItems", column, $"ALTER TABLE RoadmapItems ADD COLUMN {column} INTEGER NULL");
 
             foreach (var column in new[] { "TargetRole", "PrimaryStruggle", "PreferredWorkMode", "PreferredCity" })
                 EnsureTableColumn(cmd, "GraduateProfiles", column,
@@ -358,6 +364,17 @@ public static class DbSchemaPatcher
                 CREATE INDEX IF NOT EXISTS IX_CourseAssignments_CourseId ON CourseAssignments(CourseId);
                 CREATE UNIQUE INDEX IF NOT EXISTS IX_CourseAssignments_DoctorUserId_CourseId
                     ON CourseAssignments(DoctorUserId, CourseId);
+                CREATE TABLE IF NOT EXISTS CourseRequests (
+                    Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    DoctorUserId INTEGER NOT NULL,
+                    CourseId INTEGER NOT NULL,
+                    Status TEXT NOT NULL DEFAULT 'Pending',
+                    RequestedAtUtc TEXT NOT NULL,
+                    DecidedByUserId INTEGER,
+                    DecidedAtUtc TEXT
+                );
+                CREATE INDEX IF NOT EXISTS IX_CourseRequests_DoctorUserId ON CourseRequests(DoctorUserId);
+                CREATE INDEX IF NOT EXISTS IX_CourseRequests_Status ON CourseRequests(Status);
 
                 CREATE TABLE IF NOT EXISTS DoctorResearches (
                     Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,

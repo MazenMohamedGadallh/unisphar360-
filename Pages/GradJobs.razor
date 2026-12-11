@@ -1,5 +1,6 @@
 @page "/graduate/jobs"
 @inherits UniSphere.Api.Components.GradPageBase
+@inject IJSRuntime JS
 
 <PageTitle>Find Jobs - UniSphere 360+</PageTitle>
 
@@ -80,6 +81,10 @@ else if (_jobs is null || _jobs.Jobs.Count == 0)
 }
 else
 {
+    @if (_ai is { } ai)
+    {
+        <GradJobAi @key="ai" Mode="@ai.Mode" JobId="ai.JobId" Title="@ai.Title" Company="@ai.Company" OnClose="() => _ai = null" />
+    }
     <p class="muted">@_jobs.Total listings &middot; page @_jobs.Page of @Math.Max(1, (int)Math.Ceiling(_jobs.Total / (double)_jobs.PageSize))</p>
     <div class="clips">
         <table>
@@ -109,6 +114,15 @@ else
                             {
                                 <div class="muted" style="max-width:560px; margin-top:4px;">@(job.Snippet.Length > 240 ? job.Snippet[..240] + "..." : job.Snippet)</div>
                             }
+                            @if (job.Source == "Demo")
+                            {
+                                <div style="margin-top:4px;"><span class="grad-badge warn">Sample listing, not a real vacancy</span></div>
+                            }
+                            <div class="grad-actions">
+                                <a class="btn btn-small btn-secondary" href="/graduate/skill-gap?jobId=@job.Id">Check my evidence</a>
+                                <button class="btn btn-small btn-primary" @onclick="() => OpenAi(job.Id, job.Title, job.CompanyName, prepare: true)"><UiIcon Name="sparkles" /> Prepare for this job</button>
+                                <button class="btn btn-small btn-secondary" @onclick="() => OpenAi(job.Id, job.Title, job.CompanyName, prepare: false)">Draft Pitch / Cover Letter</button>
+                            </div>
                         </td>
                         <td><span class="grad-badge">@job.Source</span></td>
                         <td class="muted">@job.PublishedAtUtc.ToString("d MMM yyyy")</td>
@@ -138,6 +152,14 @@ else
 }
 
 @code {
+    private (string Mode, int JobId, string Title, string Company)? _ai;
+
+    private async Task OpenAi(int jobId, string title, string company, bool prepare)
+    {
+        _ai = (prepare ? "prepare" : "outreach", jobId, title, company);
+        await JS.InvokeVoidAsync("scrollTo", 0, 0);
+    }
+
     private const string AllView = "all"; // catalog + filters
     private const string SavedView = "saved"; // bookmarked listings
     private GradPagedJobsModel? _jobs;

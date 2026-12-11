@@ -113,11 +113,14 @@
 else if (_tab == "users")
 {
     <div class="card">
-        <div class="card-header"><h3>Users</h3></div>
+        <div class="card-header">
+            <h3>Users</h3>
+            <button class="btn btn-primary btn-sm" @onclick="OpenAddUserAsync">Add user</button>
+        </div>
         <div class="form-inline">
             <div class="form-group">
                 <label for="userSearch">Search</label>
-                <input id="userSearch" @bind="_userSearch" @bind:event="oninput" @onkeyup="SearchUsersKeyUpAsync" placeholder="Name or email..." />
+                <input id="userSearch" @bind="_userSearch" @bind:event="oninput" @bind:after="SearchUsersTypedAsync" @onkeyup="SearchUsersKeyUpAsync" placeholder="Name or email..." />
             </div>
             <div class="form-group">
                 <label for="userType">Type</label>
@@ -180,6 +183,7 @@ else if (_tab == "users")
                                 <td class="row-actions">
                                     @if (!u.IsDeleted)
                                     {
+                                        <button class="btn btn-sm btn-secondary" @onclick="() => MessageUsers(u.FullName, u.Id)">Message</button>
                                         <button class="btn btn-sm btn-secondary" @onclick="() => OpenEditUserAsync(u)">Edit details</button>
                                         <button class="btn btn-sm @(u.IsActive ? "btn-secondary" : "btn-primary")" @onclick="() => AskStatusChangeAsync(u)">
                                             @(u.IsActive ? "Deactivate" : "Activate")
@@ -202,6 +206,77 @@ else if (_tab == "users")
 }
 else if (_tab == "instructors")
 {
+    <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header"><h3>Doctors waiting for confirmation</h3><span class="course-meta">@(_pendingDoctors?.Count ?? 0) waiting</span></div>
+        <p class="course-meta">Anyone can sign up as a doctor. Confirm only people who really teach at the university; "Not a doctor" sends them back to pick Student or Graduate.</p>
+        @if (_pendingDoctors is null)
+        {
+            <div class="loading">Loading...</div>
+        }
+        else if (_pendingDoctors.Count == 0)
+        {
+            <div class="empty-state">Nobody is waiting.</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Teaches</th><th>University</th><th>Signed up</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in _pendingDoctors)
+                        {
+                            <tr>
+                                <td>@d.FullName</td>
+                                <td>@d.Email</td>
+                                <td>@(string.IsNullOrWhiteSpace(d.Specialization) ? "-" : d.Specialization)</td>
+                                <td>@(d.UniversityName ?? "-")</td>
+                                <td>@d.CreatedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-primary" disabled="@_deciding" @onclick="() => DecideDoctorAsync(d, true)">Confirm doctor</button>
+                                    <button class="btn btn-sm btn-danger" disabled="@_deciding" @onclick="() => DecideDoctorAsync(d, false)">Not a doctor</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header"><h3>Course requests from doctors</h3><span class="course-meta">@(_courseRequests?.Count ?? 0) waiting</span></div>
+        @if (_courseRequests is null)
+        {
+            <div class="loading">Loading requests...</div>
+        }
+        else if (_courseRequests.Count == 0)
+        {
+            <div class="empty-state">No doctor is waiting for a course.</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Doctor</th><th>Course</th><th>Asked</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in _courseRequests)
+                        {
+                            <tr>
+                                <td>@r.DoctorName@(string.IsNullOrWhiteSpace(r.DoctorSpecialization) ? "" : $" ({r.DoctorSpecialization})")</td>
+                                <td>@r.CourseCode &mdash; @r.CourseTitle</td>
+                                <td>@r.RequestedAtUtc.ToLocalTime().ToString("d MMM yyyy")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-primary" disabled="@_deciding" @onclick="() => DecideRequestAsync(r, true)">Approve</button>
+                                    <button class="btn btn-sm btn-danger" disabled="@_deciding" @onclick="() => DecideRequestAsync(r, false)">Reject</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
     <div class="card">
         <div class="card-header"><h3>Assign a doctor to a course</h3></div>
         <p class="course-meta">Doctors can only be assigned to courses of their own university.</p>
@@ -297,10 +372,30 @@ else if (_tab == "instructors")
         }
     </div>
 }
+else if (_tab == "courses")
+{
+    @if (_universities is not null)
+    {
+        <AdminCourses Universities="_universities" Ask="Ask" OnToast="OnChildToast" />
+    }
+}
+else if (_tab == "messages")
+{
+    @if (_universities is not null)
+    {
+        <AdminMessages Universities="_universities" Ask="Ask" OnToast="OnChildToast" />
+    }
+}
 else if (_tab == "risk")
 {
     <div class="card">
-        <div class="card-header"><h3>Students at risk</h3></div>
+        <div class="card-header">
+            <h3>Students at risk</h3>
+            @if (_risk is { Count: > 0 })
+            {
+                <button class="btn btn-primary btn-sm" @onclick="MessageAllAtRisk">Message all @_risk.Count</button>
+            }
+        </div>
         @if (_risk is null)
         {
             <div class="loading">Scoring students...</div>
@@ -313,7 +408,7 @@ else if (_tab == "risk")
         {
             <div class="table-wrapper">
                 <table class="data-table">
-                    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Score</th><th>Predicted GPA</th></tr></thead>
+                    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Score</th><th>Predicted GPA</th><th>Actions</th></tr></thead>
                     <tbody>
                         @foreach (var s in _risk)
                         {
@@ -323,6 +418,9 @@ else if (_tab == "risk")
                                 <td>@s.Department</td>
                                 <td>@s.Score.ToString("0")</td>
                                 <td>@s.PredictedGpa.ToString("0.00")</td>
+                                <td class="row-actions">
+                                    <button class="btn btn-sm btn-secondary" @onclick="() => MessageUsers(s.FullName, s.Id)">Notify</button>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -493,6 +591,16 @@ else if (_tab == "system")
     </div>
 }
 
+@if (_notifyIds is not null)
+{
+    <AdminNotifyModal ToLabel="@_notifyLabel" UserIds="_notifyIds" InitialTitle="@_notifyTitle" InitialBody="@_notifyBody" OnClose="OnModalClosed" />
+}
+
+@if (_addingUser && _universities is not null)
+{
+    <AdminAddUserModal Universities="_universities" OnClose="OnAddUserClosed" />
+}
+
 @if (_confirmMessage is not null)
 {
     <div class="modal-overlay" @onclick="CancelConfirm">
@@ -520,6 +628,8 @@ else if (_tab == "system")
         ["overview"] = "Overview",
         ["users"] = "Users",
         ["instructors"] = "Instructors",
+        ["courses"] = "Courses",
+        ["messages"] = "Messages",
         ["risk"] = "Student Risk",
         ["departments"] = "Departments",
         ["audit"] = "Audit Log",
@@ -557,8 +667,16 @@ else if (_tab == "system")
     private string _assignTerm = "Fall 2025";
     private bool _assigning;
     private bool HasAssignmentOptions => !string.IsNullOrEmpty(_assignUniversityId);
+    private List<CourseRequestDto>? _courseRequests;
+    private List<PendingDoctorDto>? _pendingDoctors;
+    private bool _deciding;
 
     private SystemHealthDto? _health;
+
+    // Message and add-user dialogs
+    private int[]? _notifyIds;
+    private string _notifyLabel = "", _notifyTitle = "", _notifyBody = "";
+    private bool _addingUser;
 
     private string? _confirmTitle;
     private string? _confirmMessage;
@@ -571,8 +689,30 @@ else if (_tab == "system")
     private string? _editUserError;
     private bool _started;
 
+    // Top-bar search results link here, e.g. /admin?tab=users&search=someone@example.com
+    [SupplyParameterFromQuery(Name = "tab")] public string? QueryTab { get; set; }
+    [SupplyParameterFromQuery(Name = "search")] public string? QuerySearch { get; set; }
+    private string? _appliedQuery;
+
+    private bool ApplyQuery()
+    {
+        var key = $"{QueryTab}|{QuerySearch}";
+        if (key == _appliedQuery) return false;
+        _appliedQuery = key;
+        if (QueryTab is not null && Tabs.ContainsKey(QueryTab)) _tab = QueryTab;
+        if (QuerySearch is not null) { _userSearch = QuerySearch; _userPage = 1; }
+        return true;
+    }
+
+    // Already on /admin and a new search result was clicked: same component, new query.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ApplyQuery() && AuthService.IsInitialized) await LoadTabAsync();
+    }
+
     protected override async Task OnInitializedAsync()
     {
+        ApplyQuery();
         if (!AuthService.IsInitialized)
             await AuthService.RestoreSessionAsync();
         if (!AuthService.IsInitialized)
@@ -623,6 +763,7 @@ else if (_tab == "system")
     {
         "users" => LoadUsersAsync(),
         "instructors" => LoadInstructorsAsync(),
+        "courses" or "messages" => LoadUniversitiesAsync(),
         "risk" => LoadRiskAsync(),
         "departments" => LoadDepartmentsAsync(),
         "audit" => LoadAuditAsync(),
@@ -704,6 +845,59 @@ else if (_tab == "system")
         });
         await LoadAssignmentOptionsAsync();
         await LoadAssignmentsAsync();
+        await LoadCourseRequestsAsync();
+        await LoadPendingDoctorsAsync();
+    }
+
+    private Task LoadPendingDoctorsAsync() => GuardedLoadAsync(async () =>
+        _pendingDoctors = await Http.GetFromJsonAsync<List<PendingDoctorDto>>("/api/admin/doctor-verifications") ?? new());
+
+    private async Task DecideDoctorAsync(PendingDoctorDto d, bool confirm)
+    {
+        _deciding = true;
+        try
+        {
+            var resp = await Http.PostAsync($"/api/admin/doctor-verifications/{d.Id}/{(confirm ? "confirm" : "decline")}", null);
+            if (resp.IsSuccessStatusCode)
+                Toast(confirm ? $"{d.FullName} is now a confirmed doctor." : $"{d.FullName} was sent back to pick Student or Graduate.");
+            else
+                Toast("Could not save the decision. Refresh and try again.", true);
+            await LoadPendingDoctorsAsync();
+            await LoadCourseRequestsAsync();
+        }
+        catch (Exception)
+        {
+            Toast("Could not save the decision. Check your connection and try again.", true);
+        }
+        finally
+        {
+            _deciding = false;
+        }
+    }
+
+    private Task LoadCourseRequestsAsync() => GuardedLoadAsync(async () =>
+        _courseRequests = await Http.GetFromJsonAsync<List<CourseRequestDto>>("/api/course-assignments/requests") ?? new());
+
+    private async Task DecideRequestAsync(CourseRequestDto r, bool approve)
+    {
+        _deciding = true;
+        try
+        {
+            var resp = await Http.PostAsync($"/api/course-assignments/requests/{r.Id}/{(approve ? "approve" : "reject")}", null);
+            if (resp.IsSuccessStatusCode)
+                Toast(approve ? $"{r.DoctorName} now teaches {r.CourseCode}." : $"Declined {r.DoctorName}'s request for {r.CourseCode}.");
+            else
+                Toast("Could not save the decision. Refresh and try again.", true);
+            await LoadCourseRequestsAsync();
+        }
+        catch (Exception)
+        {
+            Toast("Could not save the decision. Check your connection and try again.", true);
+        }
+        finally
+        {
+            _deciding = false;
+        }
     }
 
     private async Task LoadAssignmentOptionsAsync()
@@ -798,13 +992,22 @@ else if (_tab == "system")
             }
         });
 
+    // Search as the admin types (300 ms after the last key); Enter searches at once.
+    private CancellationTokenSource? _searchDebounce;
+    private async Task SearchUsersTypedAsync()
+    {
+        _searchDebounce?.Cancel();
+        var cts = _searchDebounce = new CancellationTokenSource();
+        try { await Task.Delay(300, cts.Token); }
+        catch (TaskCanceledException) { return; }
+        await SearchUsersAsync();
+    }
+
     private async Task SearchUsersKeyUpAsync(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter")
-        {
-            _userPage = 1;
-            await LoadUsersAsync();
-        }
+        if (e.Key != "Enter") return;
+        _searchDebounce?.Cancel();
+        await SearchUsersAsync();
     }
 
     private async Task SearchUsersAsync()
@@ -823,6 +1026,47 @@ else if (_tab == "system")
     {
         _auditPage = Math.Max(1, _auditPage + delta);
         await LoadAuditAsync();
+    }
+
+    private Task LoadUniversitiesAsync() => GuardedLoadAsync(async () =>
+        _universities ??= await Http.GetFromJsonAsync<List<UniversityDto>>("/api/auth/universities") ?? new());
+
+    private void OnChildToast((string Message, bool IsError) t) => Toast(t.Message, t.IsError);
+
+    private void MessageUsers(string name, int id)
+    {
+        _notifyIds = [id];
+        _notifyLabel = name;
+        _notifyTitle = _notifyBody = "";
+    }
+
+    private void MessageAllAtRisk()
+    {
+        if (_risk is not { Count: > 0 }) return;
+        _notifyIds = _risk.Select(s => s.Id).ToArray();
+        _notifyLabel = $"{_risk.Count} at-risk students";
+        _notifyTitle = "Let's get you back on track";
+        _notifyBody = "Your recent grades or attendance need attention. Open your study plan and talk to your doctors or advisor this week.";
+    }
+
+    private void OnModalClosed(string? result)
+    {
+        _notifyIds = null;
+        if (result is not null) Toast(result);
+    }
+
+    private async Task OpenAddUserAsync()
+    {
+        await LoadUniversitiesAsync();
+        _addingUser = _universities is not null;
+    }
+
+    private async Task OnAddUserClosed(string? result)
+    {
+        _addingUser = false;
+        if (result is null) return;
+        Toast(result);
+        await LoadUsersAsync();
     }
 
     private void Ask(string title, string message, Func<Task> action)

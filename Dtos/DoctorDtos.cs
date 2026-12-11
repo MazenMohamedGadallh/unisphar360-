@@ -105,9 +105,15 @@ public record CourseAssignmentDto(
 
 public record CreateCourseAssignmentRequest(int DoctorUserId, int CourseId);
 
+// Doctor course requests: Status is Teaching, Pending, Approved, Rejected or null (not asked yet).
+public record DoctorCourseOptionDto(int CourseId, string Code, string Title, int? AcademicYear, string? Status);
+public record CreateCourseRequestsRequest(IReadOnlyList<int>? CourseIds);
+public record CourseRequestDto(int Id, int CourseId, string CourseCode, string CourseTitle,
+    int DoctorUserId, string DoctorName, string? DoctorSpecialization, DateTime RequestedAtUtc);
+
 // AI teaching assistant (/api/doctor/ai)
 
-public record QuizGenerationRequest(int CourseId, int? MaterialId, int QuestionCount = 5);
+public record QuizGenerationRequest(int CourseId, int? MaterialId, int QuestionCount = 5, IReadOnlyList<string>? AvoidQuestions = null);
 
 public record GeneratedQuestionDto(
     string Question, IReadOnlyList<string> Options, int CorrectIndex,
@@ -125,3 +131,6 @@ public record LectureQuestionRequest(int CourseId, string Question);
 
 public record LectureAnswerDto(
     string Answer, IReadOnlyList<string> Sources, bool Grounded, string Provider, string Model);
+
+public record PendingDoctorDto(int Id, string FullName, string Email, string? Specialization, string Department,
+    string? UniversityName, DateTime CreatedAtUtc);

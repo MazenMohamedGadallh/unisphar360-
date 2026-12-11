@@ -1,137 +1,117 @@
 @page "/career-assistant"
+@using UniSphere.Api.Dtos
 @inject HttpClient Http
 
-<PageTitle>Career Assistant - UniSphere 360+</PageTitle>
+<PageTitle>Career - UniSphere 360+</PageTitle>
 <RoleGate Roles="Student">
+
+<div class="page-header">
+    <h1>Career</h1>
+    <p>Jobs that fit the skills your courses are giving you, and the courses that close the gaps.</p>
+</div>
 
 @if (!string.IsNullOrEmpty(_error))
 {
     <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
 }
+else if (_plan is null)
+{
+    <div class="loading">Reading your courses…</div>
+}
+else
+{
+    <section class="card g-career-skills">
+        <div class="g-section-head"><h2><UiIcon Name="sparkles" /> Your skills so far</h2></div>
+        @if (_plan.SkillsHave.Count == 0 && _plan.SkillsLearning.Count == 0)
+        {
+            <p class="g-feature-text">Your courses don't show any job skills yet. They will appear here as you pass and take courses.</p>
+        }
+        else
+        {
+            <div class="g-chips">
+                @foreach (var s in _plan.SkillsHave) { <span class="g-chip have" title="From a course you passed"><UiIcon Name="check" /> @s</span> }
+                @foreach (var s in _plan.SkillsLearning) { <span class="g-chip learning" title="From a course you are taking now">@s</span> }
+            </div>
+            <p class="g-label g-chip-key"><span class="g-chip have"><UiIcon Name="check" /> Passed course</span><span class="g-chip learning">Taking now</span><span class="g-chip missing">Not yet</span></p>
+        }
+    </section>
 
-<div class="page-header">
-    <h1>Career Assistant</h1>
-    <p>Explore career paths, skill gaps, and opportunities based on your academic profile.</p>
-</div>
-
-<!-- Career Recommendations -->
-<div class="card" style="margin-bottom: 24px;">
-    <div class="card-header">
-        <h3>Recommended Career Paths</h3>
-    </div>
-    @if (_recommendations is null)
-    {
-        <div class="loading">Loading career recommendations...</div>
-    }
-    else if (!_recommendations.Any())
-    {
-        <div class="empty-state">No career recommendations available. Complete more courses to unlock personalized recommendations.</div>
-    }
-    else
-    {
-        <div class="career-list">
-            @foreach (var rec in _recommendations)
-            {
-                <div class="career-item">
-                    <div class="career-header">
-                        <h4>@rec.Title</h4>
-                        <span class="match-badge @rec.MatchConfidence.ToLower()">@rec.MatchConfidence Match</span>
-                    </div>
-                    <p class="career-desc">@rec.Description</p>
-                    <div class="career-details">
-                        <div class="career-section">
-                            <strong>Required Skills:</strong> @rec.RequiredSkills
-                        </div>
-                        <div class="career-section">
-                            <strong>Recommended Courses:</strong> @rec.RecommendedCourses
-                        </div>
-                        <div class="career-section">
-                            <strong>Internship Types:</strong> @rec.InternshipTypes
-                        </div>
-                    </div>
+    <div class="g-section-head"><h2><UiIcon Name="briefcase" /> Career paths that fit you</h2></div>
+    <div class="g-career-grid">
+        @foreach (var p in _plan.Paths)
+        {
+            <article class="card g-career-card">
+                <div class="g-subject-head">
+                    <h3>@p.Title</h3>
+                    <span class="g-tag @(p.MatchPercent >= 60 ? "g-tag-done" : "")">@p.MatchPercent% match</span>
                 </div>
-            }
-        </div>
-    }
-</div>
-
-<!-- Skill Gap Analysis -->
-<div class="card">
-    <div class="card-header">
-        <h3>Skill Gap Analysis</h3>
+                <p class="g-feature-text">@p.Description</p>
+                <div class="g-feature-progress">
+                    <div class="g-meter"><span style="width:@p.MatchPercent%"></span></div>
+                    <span class="g-meter-label">@p.Skills.Count(s => s.Status == "Have")/@p.Skills.Count skills</span>
+                </div>
+                <div class="g-chips">
+                    @foreach (var s in p.Skills)
+                    {
+                        <span class="g-chip @s.Status.ToLowerInvariant()">@if (s.Status == "Have") { <UiIcon Name="check" /> }@s.Name</span>
+                    }
+                </div>
+                @if (p.NextCourses.Count > 0)
+                {
+                    <div class="g-career-next">
+                        <span class="g-label">Courses that build the missing skills</span>
+                        @foreach (var c in p.NextCourses)
+                        {
+                            @if (c.Status == "In progress")
+                            {
+                                <a href="/student/subjects/@c.CourseId"><span class="g-code">@c.Code</span> @c.Title <small>taking now</small></a>
+                            }
+                            else
+                            {
+                                <span><span class="g-code">@c.Code</span> @c.Title</span>
+                            }
+                        }
+                    </div>
+                }
+            </article>
+        }
     </div>
-    @if (_skillGaps is null)
-    {
-        <div class="loading">Analyzing your skills...</div>
-    }
-    else
-    {
-        <div class="skill-gaps-content">
-            <div class="skill-section">
-                <h4>Completed Courses</h4>
-                @if (_skillGaps.CompletedCourses.Any())
-                {
-                    <ul>
-                        @foreach (var course in _skillGaps.CompletedCourses)
-                        {
-                            <li>@course</li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p class="empty-state">No completed courses yet.</p>
-                }
+
+    <div class="g-section-head"><h2><UiIcon Name="book-open" /> Your courses</h2></div>
+    <section class="card g-career-courses">
+        @foreach (var group in _plan.Courses.GroupBy(c => c.Status))
+        {
+            <div>
+                <h3>@group.Key <small>@group.Count()</small></h3>
+                <ul>
+                    @foreach (var c in group)
+                    {
+                        <li><span class="g-code">@c.Code</span> @c.Title</li>
+                    }
+                </ul>
             </div>
-            <div class="skill-section">
-                <h4>Pending Courses</h4>
-                @if (_skillGaps.PendingCourses.Any())
-                {
-                    <ul>
-                        @foreach (var course in _skillGaps.PendingCourses)
-                        {
-                            <li>@course</li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p class="empty-state">You have explored all available courses!</p>
-                }
-            </div>
-            <div class="skill-recommendation">
-                <strong>Recommendation:</strong> @_skillGaps.Recommendation
-            </div>
-        </div>
-    }
-</div>
+        }
+    </section>
+}
 
 </RoleGate>
 @code {
-    private List<CareerRecommendationDto>? _recommendations = null;
-    private SkillGapAnalysis? _skillGaps = null;
+    private StudentCareerPlanDto? _plan;
     private string? _error;
 
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadAsync();
-    }
+    protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task LoadAsync()
     {
         _error = null;
-        _recommendations = null;
-        _skillGaps = null;
-        StateHasChanged();
+        _plan = null;
         try
         {
-            _recommendations = await Http.GetFromJsonAsync<List<CareerRecommendationDto>>("/api/career/recommendations");
-            _skillGaps = await Http.GetFromJsonAsync<SkillGapAnalysis>("/api/career/skill-gaps");
+            _plan = await Http.GetFromJsonAsync<StudentCareerPlanDto>("/api/career/plan");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _error = $"Could not load career data ({(ex.InnerException ?? ex).Message}).";
+            _error = "Could not load your career plan.";
         }
-        StateHasChanged();
     }
 }

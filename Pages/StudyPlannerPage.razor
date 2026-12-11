@@ -1,136 +1,208 @@
 @page "/study-planner"
 @inject HttpClient Http
-@inject NavigationManager Nav
 
-<PageTitle>Study Planner - UniSphere 360+</PageTitle>
+<PageTitle>Study Plan - UniSphere 360+</PageTitle>
 <RoleGate Roles="Student">
 
-<div class="page-header">
-    <h1>Study Planner</h1>
-    <p>Plan and track your weekly study activities.</p>
+<div class="g-home-head">
+    <div>
+        <h1>Study Plan</h1>
+        <p>Your week at a glance. Tick a session when you finish it.</p>
+    </div>
+    <button type="button" class="g-btn" @onclick="PlanWeekAsync" disabled="@_busy"
+            title="Spreads study hours over the next 7 days, more for your harder subjects">
+        <UiIcon Name="sparkles" /> Plan my week for me
+    </button>
 </div>
 
-<div class="card">
-    <div class="card-header">
-        <h3>Weekly Study Plan</h3>
-        <div class="planner-nav">
-            <button class="btn btn-sm" @onclick="PreviousWeek"><UiIcon Name="arrow-left" /> Prev</button>
-            <span class="week-label">@(_planner?.WeekLabel ?? "Loading...")</span>
-            <button class="btn btn-sm" @onclick="NextWeek">Next <UiIcon Name="arrow-right" /></button>
+@if (!string.IsNullOrEmpty(_message))
+{
+    <div class="alert @(_messageIsError ? "alert-error" : "alert-success")" role="status">@_message</div>
+}
+
+<section class="card g-plan">
+    <div class="g-plan-bar">
+        <div class="g-plan-nav">
+            <button type="button" class="g-btn-ghost" @onclick="() => MoveWeekAsync(-7)" aria-label="Previous week"><UiIcon Name="arrow-left" /></button>
+            <strong>@(_planner?.WeekLabel ?? "…")</strong>
+            <button type="button" class="g-btn-ghost" @onclick="() => MoveWeekAsync(7)" aria-label="Next week"><UiIcon Name="arrow-right" /></button>
+            @if (_weekStart != ThisWeek)
+            {
+                <button type="button" class="g-btn-ghost" @onclick="() => MoveWeekAsync(0)">This week</button>
+            }
         </div>
+        @if (_planner is not null && _planner.Days.Count > 0)
+        {
+            var total = _planner.Days.Sum(d => d.Hours);
+            var done = _planner.Days.Where(d => d.IsDone).Sum(d => d.Hours);
+            var pct = total == 0 ? 0 : 100 * done / total;
+            <div class="g-feature-progress g-plan-progress">
+                <div class="g-meter"><span style="width:@pct%"></span></div>
+                <span class="g-meter-label">@done of @Hours(total) done</span>
+            </div>
+        }
     </div>
 
     @if (_planner is null)
     {
-        <div class="loading">Loading study plan...</div>
+        <div class="loading">Loading your week…</div>
     }
     else
     {
-        <div class="planner-grid">
-            @foreach (var item in _planner.Days)
+        <div class="g-plan-week">
+            @for (var i = 0; i < 7; i++)
             {
-                <div class="planner-day @(item.IsDone ? "completed" : "")" @onclick="() => ToggleItem(item.Id)">
-                    <div class="day-header">
-                        <span class="day-name">@item.DayLabel</span>
-                        <span class="day-date">@item.DayNumber</span>
+                var day = _weekStart.AddDays(i);
+                var items = _planner.Days.Where(d => d.Date.Date == day).ToList();
+                <div class="g-plan-day @(day == DateTime.Today ? "today" : "") @(day < DateTime.Today ? "past" : "")">
+                    <div class="g-plan-day-head">
+                        <span>@day.ToString("ddd")</span>
+                        <b>@day.Day</b>
+                        @if (day == DateTime.Today) { <em>Today</em> }
+                        <button type="button" class="g-plan-add" title="Add a session on @day.ToString("dddd")" aria-label="Add a session on @day.ToString("dddd")" @onclick="() => StartAdd(day)"><UiIcon Name="plus" /></button>
                     </div>
-                    <div class="day-content">
-                        <h4>@item.Title</h4>
-                        <p>@item.Hours hours</p>
-                        @if (!string.IsNullOrEmpty(item.Note))
-                        {
-                            <small>@item.Note</small>
-                        }
-                    </div>
-                    <div class="day-status">
-                        @if (item.IsDone)
-                        {
-                            <span class="status-icon completed"><UiIcon Name="check" /></span>
-                        }
-                        else
-                        {
-                            <span class="status-icon"><UiIcon Name="circle" /></span>
-                        }
-                    </div>
+                    @if (items.Count == 0)
+                    {
+                        <p class="g-plan-free">Free</p>
+                    }
+                    @foreach (var item in items)
+                    {
+                        <div class="g-plan-item @(item.IsDone ? "done" : "")">
+                            <button type="button" class="g-plan-check" role="checkbox" aria-checked="@(item.IsDone ? "true" : "false")"
+                                    aria-label="@(item.IsDone ? "Mark not done" : "Mark done"): @item.Title" @onclick="() => ToggleAsync(item.Id)">
+                                @if (item.IsDone) { <UiIcon Name="check" /> }
+                            </button>
+                            <div class="g-plan-text">
+                                <span dir="auto">@item.Title</span>
+                                <small>@Hours(item.Hours)@(string.IsNullOrEmpty(item.Note) ? "" : " · " + item.Note)</small>
+                            </div>
+                            <button type="button" class="g-plan-del" aria-label="Delete @item.Title" title="Delete" @onclick="() => DeleteAsync(item.Id)"><UiIcon Name="x" /></button>
+                        </div>
+                    }
                 </div>
             }
         </div>
     }
-</div>
+</section>
 
-<!-- Add Study Item Form -->
-<div class="card" style="margin-top: 24px;">
-    <div class="card-header">
-        <h3>Add Study Item</h3>
-    </div>
-    <form @onsubmit="AddItem" class="form-inline">
-        <div class="form-group">
-            <label>Date</label>
-            <input type="date" @bind="_newDate" required />
-        </div>
-        <div class="form-group">
-            <label>Title</label>
-            <input type="text" @bind="_newTitle" placeholder="Study topic..." required />
-        </div>
-        <div class="form-group">
-            <label>Hours</label>
-            <input type="number" @bind="_newHours" min="0" max="12" required />
-        </div>
-        <div class="form-group">
-            <label>Note</label>
-            <input type="text" @bind="_newNote" placeholder="Optional note..." />
-        </div>
-        <button type="submit" class="btn btn-primary">Add</button>
+<section class="card g-plan-form" id="add-session">
+    <h2>Add a study session</h2>
+    <form @onsubmit="AddAsync">
+        <label>Day <input class="form-input" type="date" @bind="_newDate" required /></label>
+        <label class="wide">What will you study? <input class="form-input" type="text" @bind="_newTitle" maxlength="200" placeholder="e.g. Revise lecture 3 of Database Systems" required /></label>
+        <label>Hours <input class="form-input" type="number" @bind="_newHours" min="1" max="12" required /></label>
+        <label class="wide">Note <input class="form-input" type="text" @bind="_newNote" maxlength="200" placeholder="Optional" /></label>
+        <button type="submit" class="g-btn" disabled="@_busy"><UiIcon Name="plus" /> Add</button>
     </form>
-</div>
+</section>
 
 </RoleGate>
 @code {
+    private static DateTime ThisWeek => UniSphere.Api.Services.AcademicService.StartOfWeek(DateTime.Today);
+
     private StudyPlannerResponse? _planner;
-    private DateTime _currentWeekStart = DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek);
+    private DateTime _weekStart = ThisWeek;
     private DateTime _newDate = DateTime.Today;
     private string _newTitle = "";
     private int _newHours = 1;
     private string? _newNote;
+    private bool _busy;
+    private string? _message;
+    private bool _messageIsError;
 
-    protected override async Task OnInitializedAsync()
+    private static string Hours(int h) => h == 1 ? "1 hour" : $"{h} hours";
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
     {
-        await LoadPlanner();
+        try
+        {
+            _planner = await Http.GetFromJsonAsync<StudyPlannerResponse>($"/api/study-planner?weekStart={_weekStart:yyyy-MM-dd}");
+        }
+        catch (Exception)
+        {
+            _planner = new StudyPlannerResponse("", _weekStart, Array.Empty<StudyDayDto>());
+            Show("Could not load your study plan. Please try again.", true);
+        }
     }
 
-    private async Task LoadPlanner()
+    private async Task MoveWeekAsync(int days)
     {
-        _planner = await Http.GetFromJsonAsync<StudyPlannerResponse>($"/api/study-planner?weekStart={_currentWeekStart:yyyy-MM-dd}");
+        _weekStart = days == 0 ? ThisWeek : _weekStart.AddDays(days);
+        _planner = null;
+        await LoadAsync();
     }
 
-    private async Task PreviousWeek()
+    private void StartAdd(DateTime day)
     {
-        _currentWeekStart = _currentWeekStart.AddDays(-7);
-        await LoadPlanner();
+        _newDate = day;
+        _message = null;
     }
 
-    private async Task NextWeek()
+    private Task ToggleAsync(int id) => RunAsync(() => Http.PostAsync($"/api/study-planner/{id}/toggle", null), null);
+
+    private Task DeleteAsync(int id) => RunAsync(() => Http.DeleteAsync($"/api/study-planner/{id}"), "Session deleted.");
+
+    private async Task AddAsync()
     {
-        _currentWeekStart = _currentWeekStart.AddDays(7);
-        await LoadPlanner();
-    }
-
-    private async Task ToggleItem(int id)
-    {
-        await Http.PostAsync($"/api/study-planner/{id}/toggle", null);
-        await LoadPlanner();
-    }
-
-    private async Task AddItem(EventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(_newTitle)) return;
-
-        await Http.PostAsJsonAsync("/api/study-planner", new CreateStudyItemRequest(
-            _newDate, _newTitle, _newHours, _newNote
-        ));
-
+        if (string.IsNullOrWhiteSpace(_newTitle)) { Show("Write what you will study.", true); return; }
+        var ok = await RunAsync(() => Http.PostAsJsonAsync("/api/study-planner",
+            new CreateStudyItemRequest(_newDate, _newTitle.Trim(), _newHours, string.IsNullOrWhiteSpace(_newNote) ? null : _newNote.Trim())),
+            $"Added to {_newDate:dddd d MMM}.");
+        if (!ok) return;
         _newTitle = "";
         _newNote = null;
-        await LoadPlanner();
+        // Jump to the week of the new session, so the student sees it.
+        var week = UniSphere.Api.Services.AcademicService.StartOfWeek(_newDate);
+        if (week != _weekStart) { _weekStart = week; await LoadAsync(); }
+    }
+
+    private async Task PlanWeekAsync()
+    {
+        _busy = true;
+        try
+        {
+            var resp = await Http.PostAsync("/api/study-planner/suggestion/apply", null);
+            if (!resp.IsSuccessStatusCode) { Show("Could not plan your week. Please try again.", true); return; }
+            var added = (await resp.Content.ReadFromJsonAsync<Dictionary<string, int>>())?.GetValueOrDefault("added") ?? 0;
+            _weekStart = ThisWeek;
+            await LoadAsync();
+            Show(added == 0 ? "You have no current subjects to plan." : $"Planned {added} study sessions for the next 7 days. Some may be in next week.", false);
+        }
+        catch (Exception) { Show("Could not plan your week. Please try again.", true); }
+        finally { _busy = false; }
+    }
+
+    private async Task<bool> RunAsync(Func<Task<HttpResponseMessage>> call, string? success)
+    {
+        _busy = true;
+        try
+        {
+            var resp = await call();
+            if (!resp.IsSuccessStatusCode)
+            {
+                var text = await resp.Content.ReadAsStringAsync();
+                // Plain-text errors are ours and readable; validation errors come back as JSON.
+                var plain = !string.IsNullOrWhiteSpace(text) && text.Length <= 200 && !text.TrimStart().StartsWith('{');
+                Show(plain ? text.Trim('"') : "Check the session details and try again.", true);
+                return false;
+            }
+            if (success is not null) Show(success, false); else _message = null;
+            await LoadAsync();
+            return true;
+        }
+        catch (Exception)
+        {
+            Show("That did not work. Please try again.", true);
+            return false;
+        }
+        finally { _busy = false; }
+    }
+
+    private void Show(string text, bool error)
+    {
+        _message = text;
+        _messageIsError = error;
     }
 }

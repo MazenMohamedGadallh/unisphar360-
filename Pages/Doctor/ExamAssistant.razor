@@ -85,13 +85,16 @@
 
                 <div class="form-row">
                     <label class="form-label">@T("QuestionCount")</label>
+                    <span class="form-hint" dir="@LangDir">@T("QuestionMixHint")</span>
                     <div class="question-mix">
-                        <label>@T("MCQ") <input class="form-input" type="number" min="0" max="30" @bind="_mcqCount" /></label>
-                        <label>@T("TrueFalse") <input class="form-input" type="number" min="0" max="30" @bind="_trueFalseCount" /></label>
-                        <label>@T("Essay") <input class="form-input" type="number" min="0" max="30" @bind="_essayCount" /></label>
-                        <label>@T("Definition") <input class="form-input" type="number" min="0" max="30" @bind="_definitionCount" /></label>
+                        <label>@T("MCQ") <select class="form-select" @bind="_mcqCount">@MixOptions</select></label>
+                        <label>@T("TrueFalse") <select class="form-select" @bind="_trueFalseCount">@MixOptions</select></label>
+                        <label>@T("Essay") <select class="form-select" @bind="_essayCount">@MixOptions</select></label>
+                        <label>@T("Definition") <select class="form-select" @bind="_definitionCount">@MixOptions</select></label>
                     </div>
-                    <span class="form-hint">@T("TotalQuestions"): @TotalQuestions</span>
+                    <span class="form-hint" dir="@LangDir">@T("TotalQuestions"): <strong>@TotalQuestions</strong> / 30
+                        @if (TotalQuestions is < 1 or > 30) { <span style="color: var(--color-danger);">@($" — {T("QuestionTotalRange")}")</span> }
+                    </span>
                 </div>
 
                 <div class="form-row">
@@ -390,6 +393,8 @@
         ["Essay"] = "Essay",
         ["Definition"] = "Definition",
         ["TotalQuestions"] = "Total",
+        ["QuestionMixHint"] = "Choose how many questions of each type you want. Leave a type at 0 to skip it.",
+        ["QuestionTotalRange"] = "the total must be between 1 and 30",
         ["Translating"] = "Translating the questions...",
         ["Translated"] = "Questions translated.",
         ["TranslateFailed"] = "Could not translate the questions. They are shown in their original language.",
@@ -460,6 +465,8 @@
         ["Essay"] = "مقالي",
         ["Definition"] = "تعريف",
         ["TotalQuestions"] = "الإجمالي",
+        ["QuestionMixHint"] = "اختر عدد الأسئلة من كل نوع، واترك النوع على 0 لتخطيه.",
+        ["QuestionTotalRange"] = "يجب أن يكون الإجمالي من 1 إلى 30",
         ["True"] = "صح",
         ["False"] = "خطأ",
         ["Translating"] = "جارٍ ترجمة الأسئلة...",
@@ -539,6 +546,15 @@
     private int _essayCount = 1;
     private int _definitionCount = 1;
     private int TotalQuestions => Math.Max(0, _mcqCount) + Math.Max(0, _trueFalseCount) + Math.Max(0, _essayCount) + Math.Max(0, _definitionCount);
+
+    // Fixed choices per type, so a count can never be negative or blank.
+    private static readonly RenderFragment MixOptions = b =>
+    {
+        foreach (var n in new[] { 0, 1, 2, 3, 4, 5, 6, 8, 10, 15 })
+        {
+            b.OpenElement(0, "option"); b.AddAttribute(1, "value", n); b.AddContent(2, n); b.CloseElement();
+        }
+    };
     private string _difficulty = "mixed";
     private string _materialLang = "en";
     private bool _generating;

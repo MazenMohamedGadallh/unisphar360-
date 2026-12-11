@@ -144,10 +144,10 @@ public class RoadmapService(AppDbContext db, GraduateAiService ai, CvFileService
 
         progress.PendingQuizJson = JsonSerializer.Serialize(new PendingQuiz(Guid.NewGuid().ToString("N"), level, questions));
         await db.SaveChangesAsync(ct);
-        return new QuizDto(level, [.. questions.Select(q => new QuizQuestionDto(q.Question, q.Options))]);
+        return new QuizDto(level, [.. questions.Select(q => new QuestQuizQuestionDto(q.Question, q.Options))]);
     }
 
-    public async Task<QuizResultDto> SubmitQuizAsync(int userId, int level, IReadOnlyList<int> answers)
+    public async Task<QuestQuizResultDto> SubmitQuizAsync(int userId, int level, IReadOnlyList<int> answers)
     {
         var progress = await GetOrCreateProgressAsync(userId);
         var json = progress.PendingQuizJson;
@@ -195,7 +195,7 @@ public class RoadmapService(AppDbContext db, GraduateAiService ai, CvFileService
             await db.SaveChangesAsync();
         }
         var state = await GetQuestAsync(userId); // persists the new readiness score
-        return new QuizResultDto(passed, score, review.Count, xp, state.ReadinessPercent, review);
+        return new QuestQuizResultDto(passed, score, review.Count, xp, state.ReadinessPercent, review);
     }
 
     /// <summary>Unlocks the next level with no XP; a skipped level does not count towards readiness.</summary>

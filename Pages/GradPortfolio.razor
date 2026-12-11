@@ -1,0 +1,223 @@
+@page "/graduate/portfolio"
+@inherits UniSphere.Api.Components.GradPageBase
+@using UniSphere.Api.Services
+
+<PageTitle>Portfolio Builder - UniSphere 360+</PageTitle>
+
+<div class="page-header grad-header">
+    <div>
+        <h1>Portfolio Builder</h1>
+        <p>Document your projects and your own part in them. Your portfolio is private: only you can see it.</p>
+    </div>
+    <div class="grad-actions">
+        <button class="btn btn-secondary" disabled="@(_projects is not { Count: > 0 })" @onclick="TogglePreview">@(_preview ? "Back to editing" : "Preview")</button>
+        <button class="btn btn-primary" @onclick="() => Edit(null)">Add project</button>
+    </div>
+</div>
+
+@if (_error is not null)
+{
+    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+}
+else if (_projects is null)
+{
+    <div class="loading">Loading your portfolio...</div>
+}
+else
+{
+    @if (_message is not null)
+    {
+        <div class="alert @(_ok ? "alert-success" : "alert-error")">@_message</div>
+    }
+
+    @if (_preview)
+    {
+        <div class="card grad-panel">
+            @foreach (var p in _projects)
+            {
+                <article class="grad-preview">
+                    <h2>@p.Title</h2>
+                    <p class="grad-pre">@p.Description</p>
+                    @foreach (var (name, value) in new[] { ("Problem", p.Problem), ("My contribution", p.Role), ("Outcomes", p.Outcomes), ("Built with", p.Technologies), ("Skills", p.Skills) })
+                    {
+                        if (!string.IsNullOrWhiteSpace(value)) { <p class="muted"><strong>@name. </strong>@value</p> }
+                    }
+                    <p class="grad-actions">
+                        @if (p.GitHubUrl is not null) { <a href="@p.GitHubUrl" target="_blank" rel="noreferrer noopener">Source code</a> }
+                        @if (p.DemoUrl is not null) { <a href="@p.DemoUrl" target="_blank" rel="noreferrer noopener">Live demo</a> }
+                    </p>
+                </article>
+            }
+        </div>
+    }
+    else if (_editing is not null)
+    {
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>@(_editing == 0 ? "New project" : "Edit project")</h3></div>
+            <div class="grad-form">
+                @foreach (var (key, title, rows) in Fields)
+                {
+                    var k = key;
+                    <div class="form-group">
+                        <label for="pf-@k">@title</label>
+                        @if (rows == 1)
+                        {
+                            <input id="pf-@k" value="@Value(k)" @oninput="e => _form[k] = e.Value?.ToString() ?? string.Empty" />
+                        }
+                        else
+                        {
+                            <textarea id="pf-@k" rows="@rows" value="@Value(k)" @oninput="e => _form[k] = e.Value?.ToString() ?? string.Empty"></textarea>
+                        }
+                    </div>
+                }
+                <div class="grad-actions">
+                    <button class="btn btn-primary" disabled="@_busy" @onclick="SaveAsync">Save project</button>
+                    <button class="btn btn-secondary" @onclick="() => _editing = null">Cancel</button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (_projects.Count == 0)
+    {
+        <div class="card grad-panel"><p class="muted grad-flat">No projects yet. Add one you built at university, in a job, or on your own.</p></div>
+    }
+    else
+    {
+        @foreach (var p in _projects)
+        {
+            var project = p;
+            <div class="card grad-panel">
+                <div class="grad-panel-head">
+                    <h3>@project.Title</h3>
+                    <span class="grad-badge @(project.Complete ? "good" : "warn")">@(project.Complete ? "Complete" : "Needs work")</span>
+                </div>
+                <p class="muted">@project.Description</p>
+                <div class="grad-chips">
+                    @foreach (var c in project.Checks) { <span class="grad-badge @(c.Ok ? "good" : "")">@(c.Ok ? "Done" : "Missing"): @c.Name</span> }
+                </div>
+                @if (project.Checks.Any(c => !c.Ok))
+                {
+                    <ul class="grad-bullets">@foreach (var c in project.Checks.Where(c => !c.Ok)) { <li>@c.Tip</li> }</ul>
+                }
+                <div class="grad-actions">
+                    <button class="btn btn-secondary btn-small" @onclick="() => Edit(project)">Edit</button>
+                    <button class="btn btn-secondary btn-small" disabled="@_busy" @onclick="() => ImproveAsync(project)">@(_improving == project.Id ? "Reviewing..." : "Suggest better wording")</button>
+                    @if (_removing == project.Id)
+                    {
+                        <span class="muted">Delete permanently?</span>
+                        <button class="btn btn-danger btn-small" disabled="@_busy" @onclick="() => DeleteAsync(project)">Delete project</button>
+                        <button class="btn btn-ghost btn-small" @onclick="() => _removing = null">Cancel</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-ghost btn-small" @onclick="() => _removing = project.Id">Delete</button>
+                    }
+                </div>
+                @if (_advice is { } advice && _adviceFor == project.Id)
+                {
+                    <div class="grad-advice">
+                        <p>@advice.SuggestedDescription</p>
+                        <p><strong>Only you can add these:</strong></p>
+                        <ul class="grad-bullets">@foreach (var m in advice.Missing) { <li>@m</li> }</ul>
+                        <p class="muted">Check that every statement is true before using it.</p>
+                        <button class="btn btn-primary btn-small" @onclick="() => UseAdvice(project, advice)">Edit with this wording</button>
+                    </div>
+                }
+            </div>
+        }
+    }
+}
+
+@code {
+    private static readonly (string Key, string Title, int Rows)[] Fields =
+    [
+        ("title", "Title", 1), ("description", "Description", 4), ("problem", "Problem solved", 2),
+        ("role", "Your role and contribution", 2), ("technologies", "Technologies (comma separated)", 1),
+        ("skills", "Skills demonstrated (comma separated)", 1), ("outcomes", "Outcomes", 2),
+        ("gitHubUrl", "GitHub address", 1), ("demoUrl", "Demo address", 1)
+    ];
+
+    private List<GradProjectView>? _projects;
+    private int? _editing; // 0 = new project
+    private Dictionary<string, string> _form = [];
+    private bool _preview, _busy, _ok;
+    private string? _message;
+    private int? _removing, _improving, _adviceFor;
+    private GraduateAiService.ProjectAdvice? _advice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await GuardGraduateAsync()) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        _projects = await GetJsonAsync<List<GradProjectView>>("/api/graduate/portfolio");
+    }
+
+    private string Value(string key) => _form.TryGetValue(key, out var v) ? v : "";
+
+    private void TogglePreview() => (_preview, _editing) = (!_preview, null);
+
+    private void Edit(GradProjectView? p)
+    {
+        _form = p is null ? [] : new()
+        {
+            ["title"] = p.Title, ["description"] = p.Description, ["problem"] = p.Problem ?? "", ["role"] = p.Role ?? "",
+            ["technologies"] = p.Technologies ?? "", ["skills"] = p.Skills ?? "", ["outcomes"] = p.Outcomes ?? "",
+            ["gitHubUrl"] = p.GitHubUrl ?? "", ["demoUrl"] = p.DemoUrl ?? ""
+        };
+        (_editing, _preview, _message) = (p?.Id ?? 0, false, null);
+    }
+
+    private void UseAdvice(GradProjectView p, GraduateAiService.ProjectAdvice advice)
+    {
+        Edit(p);
+        _form["description"] = advice.SuggestedDescription;
+        _advice = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy || _editing is not int id) return;
+        if (Value("title").Trim().Length == 0 || Value("description").Trim().Length == 0)
+        {
+            (_ok, _message) = (false, "A project needs a title and a description.");
+            return;
+        }
+        _busy = true;
+        var (_, error) = id == 0
+            ? await PostJsonAsync<GradProjectView>("/api/graduate/portfolio", _form)
+            : await PutJsonAsync<GradProjectView>($"/api/graduate/portfolio/{id}", _form);
+        (_ok, _message) = error is null ? (true, "Project saved.") : (false, error);
+        if (error is null)
+        {
+            _editing = null;
+            await LoadAsync();
+        }
+        _busy = false;
+    }
+
+    private async Task ImproveAsync(GradProjectView p)
+    {
+        if (_busy) return;
+        (_busy, _improving, _message) = (true, p.Id, null);
+        var (advice, error) = await PostJsonAsync<GraduateAiService.ProjectAdvice>($"/api/graduate/portfolio/{p.Id}/improve", new { });
+        (_advice, _adviceFor) = (advice, p.Id);
+        if (error is not null) (_ok, _message) = (false, error);
+        (_busy, _improving) = (false, null);
+    }
+
+    private async Task DeleteAsync(GradProjectView p)
+    {
+        if (_busy) return;
+        _busy = true;
+        var error = await DeleteAsync($"/api/graduate/portfolio/{p.Id}");
+        (_ok, _message) = error is null ? (true, "Project deleted.") : (false, error);
+        _removing = null;
+        await LoadAsync();
+        _busy = false;
+    }
+}

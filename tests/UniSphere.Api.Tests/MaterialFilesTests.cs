@@ -349,10 +349,16 @@ public class MaterialFilesTests : IClassFixture<ApiFactory>, IAsyncLifetime
         var anonymous = _factory.CreateClient();
         var response = await anonymous.PostAsJsonAsync("/api/auth/register", payload);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var auth = await response.Content.ReadFromJsonAsync<TokenRow>();
+        var auth = await response.Content.ReadFromJsonAsync<RegisteredRow>();
         Assert.NotNull(auth);
-        return _factory.AuthedClient(auth!.Token);
+        if (auth!.User.Role != "Doctor") return _factory.AuthedClient(auth.Token);
+        await _factory.ConfirmDoctorAsync(auth.User.Email);
+        var password = (string)payload.GetType().GetProperty("password")!.GetValue(payload)!;
+        return _factory.AuthedClient(await _factory.LoginAsync(auth.User.Email, password));
     }
+
+    private sealed record RegisteredUser(string Email, string Role);
+    private sealed record RegisteredRow(string Token, RegisteredUser User);
 
     private static object DoctorPayload(string email, int universityId) => new
     {
@@ -451,7 +457,6 @@ public class MaterialFilesTests : IClassFixture<ApiFactory>, IAsyncLifetime
 
     private sealed record UniversityRow(int Id, string Name);
 
-    private sealed record TokenRow(string Token);
 
     private sealed record MaterialRow(
         int Id, int CourseId, string Title, string Type, string Description,

@@ -609,3 +609,5 @@
 .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .editing-row td { background: color-mix(in srgb, var(--accent-from) 10%, transparent); }
 @media (max-width: 900px) { .record-form { grid-template-columns: 1fr 1fr; } .record-form .btn { grid-column: 1 / -1; } }
+.reg-hub .invalid { border-color: #ff6b6b !important; }
+.reg-hub .reg-missing { margin: 0 0 10px; font-size: 13px; }

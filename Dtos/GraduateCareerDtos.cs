@@ -41,11 +41,12 @@ public record CvAnalysisDto(
     IReadOnlyList<string>? Sections = null, IReadOnlyList<string>? ParsingRisks = null,
     bool IsDeterministicFallback = false, int? AiScore = null,
     IReadOnlyList<UniSphere.Api.Services.CvScoreItem>? ScoreBreakdown = null,
-    UniSphere.Api.Services.CvJobFit? JobFit = null);
+    UniSphere.Api.Services.CvJobFit? JobFit = null,
+    UniSphere.Api.Services.CvFieldInsight? Field = null);
 
 public record KeywordRewrite(string Original, string Rewritten, string Why);
 
-public record CvAnalyzeRequest(string? TargetRole, string? JobDescription = null);
+public record CvAnalyzeRequest(string? TargetRole, string? JobDescription = null, string? TargetField = null);
 
 public record JobListingDto(
     int Id, string Source, string Title, string CompanyName, string Location, bool Remote,
@@ -116,7 +117,7 @@ public record InterviewFeedbackDetails(
 public record InterviewQuestionDto(
     int Id, string QuestionText, string? AnswerText, string? Feedback, int? FeedbackScore,
     IReadOnlyList<string> Strengths, IReadOnlyList<string> Improvements, IReadOnlyList<RubricItemDto> Rubric,
-    string? StrongerAnswer = null);
+    string? StrongerAnswer = null, string? SourceTitle = null, string? SourceUrl = null);
 
 public record InterviewSessionDto(
     int Id, string TargetRole, int? JobListingId, string QuestionSource,
@@ -125,7 +126,8 @@ public record InterviewSessionDto(
     string InterviewType = "Technical", string Difficulty = "Medium");
 
 public record InterviewSessionCreateRequest(
-    string? TargetRole, int? JobListingId, bool? UseAi, string? InterviewType = null, string? Difficulty = null);
+    string? TargetRole, int? JobListingId, bool? UseAi, string? InterviewType = null, string? Difficulty = null,
+    string? QuestionBank = null); // common | competency: questions from career-advice sites
 
 public record InterviewAnswerRequest(string AnswerText);
 
@@ -181,15 +183,15 @@ public record QuestDto(
     string TargetRole, int Xp, int QuizAttempts, int ReadinessPercent, int PassScore,
     IReadOnlyList<QuestLevelDto> Levels);
 
-public record QuizQuestionDto(string Question, IReadOnlyList<string> Options);
+public record QuestQuizQuestionDto(string Question, IReadOnlyList<string> Options);
 
-public record QuizDto(int Level, IReadOnlyList<QuizQuestionDto> Questions);
+public record QuizDto(int Level, IReadOnlyList<QuestQuizQuestionDto> Questions);
 
 public record QuizSubmitRequest(IReadOnlyList<int>? Answers);
 
 public record QuizReviewDto(bool Correct, int CorrectIndex, string Explanation);
 
-public record QuizResultDto(
+public record QuestQuizResultDto(
     bool Passed, int Score, int Total, int XpAwarded, int ReadinessPercent, IReadOnlyList<QuizReviewDto> Review);
 
 public record PrepItemDto(string Concept, string Detail, bool Reviewed = false);

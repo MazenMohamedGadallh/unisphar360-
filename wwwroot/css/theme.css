@@ -441,3 +441,266 @@ a.activity-item { color: inherit; text-decoration: none; }
 .question-mix { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .question-mix label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
 .written-answer { width: 100%; min-height: 110px; resize: vertical; }
+
+.today-card { margin-bottom: 24px; }
+.today-list { list-style: none; margin: 0; padding: 0 20px; }
+.today-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border, rgba(127,127,127,.2)); }
+.today-item input { width: 18px; height: 18px; flex-shrink: 0; }
+.today-item.done .today-title { text-decoration: line-through; opacity: .6; }
+.today-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.today-icon { width: 18px; flex-shrink: 0; display: inline-flex; color: var(--primary, currentColor); }
+.today-reason { font-size: .85em; }
+.today-title { font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.today-quiz { padding: 16px 20px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.today-question, .today-result { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.mcq-option.correct { border-color: #1E9E5E; background: rgba(30,158,94,.12); }
+.mcq-option.wrong { border-color: #D64545; background: rgba(214,69,69,.12); }
+.today-excerpt { margin: 0; padding: 10px 14px; border-inline-start: 3px solid currentColor; opacity: .85; white-space: pre-wrap; }
+
+.today-progress { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 8px; }
+.today-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .85rem; background: rgba(127,127,127,.12); }
+.today-done { margin: 8px 20px 0; }
+
+.onboarding-card { margin-bottom: 20px; }
+.tag-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+.tag-choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid rgba(127,127,127,.25); border-radius: 12px; cursor: pointer; }
+.tag-choice.on { border-color: currentColor; background: rgba(127,127,127,.1); }
+.course-pick-list { max-height: 320px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; }
+.course-pick { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid rgba(127,127,127,.15); }
+.course-pick > span:first-of-type { flex: 1; }
+.grade-select { width: 120px; margin-inline-start: auto; }
+
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.subject-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; color: inherit; text-decoration: none; }
+.subject-card h3 { margin: 0; }
+.subject-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 20px; margin-bottom: 20px; }
+.subject-hero h1 { margin: 4px 0 0; }
+.level-bar { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+.level-bar-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.level-badge { font-weight: 700; padding: 2px 10px; border-radius: 999px; background: rgba(127,127,127,.15); }
+.topic-lecture { margin-bottom: 16px; }
+.topic-path { list-style: none; margin: 0; padding: 8px 20px 16px; }
+.topic-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(127,127,127,.15); }
+.topic-step .topic-title { flex: 1; font-weight: 600; }
+.topic-step.locked { opacity: .55; }
+.topic-step.mastered .topic-icon { color: #1E9E5E; }
+.topic-step.next { font-size: 1.02rem; }
+
+.lesson-card { margin-bottom: 20px; }
+.lesson-card .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lesson-part { margin-bottom: 16px; white-space: pre-wrap; line-height: 1.7; }
+.quiz-runner { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.quiz-question { width: 100%; padding: 14px; border: 1px solid rgba(127,127,127,.2); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.quiz-question.right { border-color: #1E9E5E; }
+.quiz-question.missed { border-color: #D64545; }
+.quiz-summary { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.quiz-summary .material-content { white-space: pre-wrap; }
+.lesson-next { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.level-exam-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.home-attention { margin-bottom: 24px; }
+
+/* Graduate Career Journey pages (Dashboard, Journey, Reports, Skill Gap, Skill Lab, Portfolio, Onboarding, Career DNA). */
+.grad-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.grad-panel { padding: 20px; margin-bottom: 16px; }
+.grad-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.grad-panel-head h3 { margin: 0; font-size: 1rem; }
+.grad-panel-head a { font-size: 0.88rem; }
+.grad-flat { margin: 0; }
+.grad-small { font-size: 0.8rem; margin: 10px 0 0; }
+.grad-block { display: block; }
+.grad-pre { white-space: pre-wrap; }
+.grad-xp { margin: 4px 0 0; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.grad-xp-inline { font-size: 1.4rem; font-weight: 800; color: var(--text); margin-inline-end: 10px; }
+.grad-big { margin: 0; font-size: 2rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+.grad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.grad-header .grad-actions { margin-top: 0; }
+.grad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.grad-badge.good { background: var(--success-light); color: var(--success); }
+.grad-badge.info { background: var(--primary-light); color: var(--primary); }
+.grad-badge:not(.good):not(.info):not(.warn):not(.bad) { background: var(--surface-2); color: var(--text-secondary); }
+.grad-bullets { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; }
+.grad-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.9rem; }
+.grad-rows li, .grad-rows-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.alert-info { background: var(--primary-light); color: var(--text); border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); }
+.grad-setup { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* Dashboard */
+.grad-dash-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.grad-next { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: 560px; padding: 12px 16px; border-radius: var(--radius); background: var(--primary-light); }
+.grad-dash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grad-dash-grid .grad-panel { margin-bottom: 0; }
+.grad-span-2 { grid-column: span 2; }
+@media (max-width: 1000px) { .grad-dash-grid { grid-template-columns: 1fr; } .grad-span-2 { grid-column: auto; } }
+
+/* Meters */
+.grad-meter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; }
+.grad-meter-head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9rem; font-weight: 600; }
+.grad-meter-head .muted { font-weight: 500; font-variant-numeric: tabular-nums; }
+.grad-meter-note { margin: 2px 0 0; font-size: 0.8rem; }
+
+/* Journey trail */
+.grad-trail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 0; }
+.grad-trail li { position: relative; }
+.grad-trail li + li::before { content: ""; position: absolute; top: 19px; right: 50%; width: 100%; height: 2px; background: var(--primary); }
+.grad-trail li.locked::before { background: var(--border); }
+.grad-trail button, .grad-trail div { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; color: inherit; font: inherit; }
+.grad-trail div { cursor: default; }
+.grad-trail-dot { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface-2); color: var(--text-secondary); font-weight: 700; font-size: 0.88rem; }
+.grad-trail .completed .grad-trail-dot { background: var(--primary); border-color: var(--primary); color: #fff; }
+.grad-trail .active .grad-trail-dot { background: var(--surface); border: 3px solid var(--primary); color: var(--primary); }
+.grad-trail-name { padding: 0 4px; text-align: center; font-size: 0.76rem; line-height: 1.3; color: var(--text-secondary); }
+.grad-trail .selected .grad-trail-name { font-weight: 700; color: var(--text); }
+@media (max-width: 900px) {
+    .grad-trail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grad-trail li:nth-child(4n + 1)::before { display: none; }
+}
+
+/* Missions, criteria and other rows with an action on the right */
+.grad-missions { list-style: none; margin: 0; padding: 0; }
+.grad-missions > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--border); }
+.grad-missions > li > div:first-child { min-width: 0; max-width: 68ch; }
+.grad-mission-side { display: flex; align-items: center; gap: 12px; }
+.grad-xp-tag { color: var(--primary); font-weight: 700; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.grad-missions > li.grad-plan-item { display: block; }
+
+/* Skill gap */
+.grad-compare { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px; }
+.grad-missions > li > .grad-gap-skill { flex: 0 0 200px; }
+.grad-gap-why { flex: 1 1 260px; font-size: 0.9rem; }
+.grad-plan-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.grad-plan-row input { flex: 1 1 240px; min-width: 0; }
+@media (max-width: 700px) { .grad-compare { grid-template-columns: 1fr; } }
+
+/* Skill Proof Lab */
+.grad-lab { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.grad-attempts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.grad-attempts button { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--radius-xs); background: transparent; color: inherit; font: inherit; font-size: 0.88rem; text-align: start; cursor: pointer; }
+.grad-attempts button:hover, .grad-attempts button.selected { background: var(--primary-light); }
+.grad-question { margin: 0; padding: 0; border: 0; }
+.grad-question legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.grad-option { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; }
+.grad-option input { accent-color: var(--primary); margin-top: 3px; }
+.grad-correct { color: var(--success); }
+.grad-lab-main textarea, .grad-form textarea, .grad-form input, .grad-form select { width: 100%; }
+@media (max-width: 900px) { .grad-lab { grid-template-columns: 1fr; } }
+
+/* Portfolio */
+.grad-form { display: grid; gap: 4px; }
+.grad-preview { padding: 22px 0; border-bottom: 1px solid var(--border); }
+.grad-preview:first-child { padding-top: 0; }
+.grad-preview:last-child { border-bottom: 0; }
+.grad-preview h2 { margin: 0 0 8px; font-size: 1.4rem; }
+.grad-preview p { max-width: 70ch; }
+.grad-advice { margin-top: 14px; padding: 16px; border-radius: var(--radius-xs); background: var(--primary-light); font-size: 0.9rem; }
+
+/* Onboarding */
+.grad-onboarding { max-width: 760px; margin: 0 auto; }
+.grad-steps { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 8px; }
+.grad-steps li { flex: 1; }
+.grad-steps button { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.grad-step-bar { display: block; height: 6px; border-radius: 999px; background: var(--border); }
+.grad-steps button.done .grad-step-bar { background: var(--primary); }
+.grad-step-name { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--text-secondary); }
+.grad-step-name.current { font-weight: 700; color: var(--text); }
+.grad-step-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 20px; }
+.grad-skill-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface-2); font-size: 0.88rem; }
+.grad-skill-chip button { border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; }
+.grad-skill-chip button:hover { color: var(--danger); }
+.grad-entry-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.grad-entry-form > * { min-width: 0; }
+@media (max-width: 600px) { .grad-steps .grad-step-name { display: none; } .grad-entry-form { grid-template-columns: 1fr; } .grad-entry-form .grad-span-2 { grid-column: auto; } }
+
+/* Career DNA */
+.grad-profile-setup { justify-content: flex-end; margin: 0 0 12px; }
+.grad-dna-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.grad-dna-report { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.grad-dna-report > p:first-child { max-width: 75ch; margin-top: 0; }
+.grad-dna-report h4 { margin: 12px 0 8px; font-size: 0.9rem; }
+.grad-dna-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.grad-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.88rem; }
+.grad-findings strong, .grad-findings span { display: block; }
+
+/* CV Analysis */
+.grad-file { position: relative; overflow: hidden; cursor: pointer; }
+.grad-file input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.grad-break { overflow-wrap: anywhere; }
+.grad-min { min-width: 0; }
+.grad-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grad-score-cell { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grad-delta { display: block; font-size: 0.75rem; }
+.grad-delta.up { color: var(--success); }
+.grad-delta.down { color: var(--danger); }
+.grad-ats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; margin-bottom: 10px; }
+.grad-ats > p:last-child { flex: 1 1 280px; max-width: 60ch; }
+.grad-ats-score { margin: 0; font-size: 3rem; line-height: 1; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+.grad-ats-score span { font-size: 1.2rem; color: var(--text-secondary); }
+.grad-strike { text-decoration: line-through; }
+.grad-two-col > .grad-panel { margin-bottom: 0; }
+
+/* Mock Interview */
+.grad-interview-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+.grad-interview-form select, .grad-interview-form input, .grad-qa textarea, .grad-drill textarea, .grad-jobai textarea { width: 100%; }
+.grad-qa { padding: 14px 0; border-top: 1px solid var(--border); }
+.grad-feedback { margin-top: 12px; padding: 14px; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--success) 8%, transparent); }
+.grad-feedback .grad-meter-grid { margin: 10px 0 14px; }
+.grad-feedback .grad-two-col { margin-bottom: 10px; }
+.grad-drill { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--warning); border-radius: var(--radius-xs); background: color-mix(in srgb, var(--warning) 8%, transparent); }
+.grad-drill-kicker { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warning); }
+
+.grad-q-source { margin: 2px 0 8px; }
+
+/* Jobs AI and applications */
+.grad-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.grad-checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.grad-checks input { accent-color: var(--primary); }
+.grad-bullet-card { margin-top: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-xs); font-size: 0.9rem; }
+.grad-gap-top { margin-top: 18px; }
+.grad-interview-date { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 0.82rem; }
+.grad-interview-date input { padding: 4px 8px; font-size: 0.82rem; }
+
+/* CV Analysis: how the typed field was understood */
+.grad-field-note { margin-bottom: 8px; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--primary-light); font-size: 0.9rem; }
+
+/* Dashboard CV summary */
+.grad-cv-summary { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .grad-cv-summary { grid-template-columns: 1fr; } }
+
+/* Skill gap weekly plan */
+.grad-plan-build { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.grad-plan-build .form-group { margin-bottom: 0; }
+.grad-plan-summary { margin: 16px 0 4px; font-weight: 600; }
+.grad-week { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.grad-week h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.95rem; }
+.grad-week.current { border-top: 2px solid var(--primary); }
+.grad-plan-card { margin-top: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface); }
+.grad-plan-card.done { opacity: 0.75; }
+.grad-resources { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+.grad-resources li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Career profile tabs */
+.grad-tabs { margin-bottom: 14px; }
+.grad-tabs button.admin-tab { border: 0; background: transparent; font: inherit; cursor: pointer; }
+
+/* Readiness report */
+.grad-report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+.grad-report { padding: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.grad-report section { margin-top: 22px; }
+.grad-report h1 { margin: 4px 0; font-size: 1.6rem; }
+.grad-report h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.grad-report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 2px solid var(--primary); }
+.grad-report-kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary); }
+.grad-report-ready { display: grid; justify-items: end; text-align: end; }
+.grad-report-ready strong { font-size: 1.6rem; color: var(--warning); }
+.grad-report-ready.yes strong { color: var(--success); }
+.grad-report-table td, .grad-report-table th { vertical-align: top; }
+.grad-report-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.9rem; }
+.grad-report footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.grad-up { color: var(--success); font-weight: 700; }
+.grad-down { color: var(--danger); font-weight: 700; }
+@media print {
+    body * { visibility: hidden; }
+    .grad-report, .grad-report * { visibility: visible; }
+    .grad-report { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; padding: 0; background: #fff; color: #111; }
+    .grad-report .muted { color: #555; }
+    .no-print { display: none !important; }
+}

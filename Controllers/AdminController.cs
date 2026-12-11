@@ -119,41 +119,33 @@ public class AdminController : ControllerBase
         if (string.IsNullOrWhiteSpace(req.Title) || string.IsNullOrWhiteSpace(req.Body))
             return BadRequest("Title and Body are required.");
 
-        if (req.UserId.HasValue)
+        List<int> userIds;
+        if (req.UserId.HasValue || req.UserIds is { Length: > 0 })
         {
-            // Send to specific user
-            _db.Notifications.Add(new Notification
-            {
-                UserId = req.UserId.Value,
-                Title = req.Title,
-                Body = req.Body
-            });
+            var wanted = (req.UserIds ?? []).Append(req.UserId ?? 0).Where(id => id > 0).Distinct().ToList();
+            userIds = await _db.Users.Where(u => wanted.Contains(u.Id) && !u.IsDeleted).Select(u => u.Id).ToListAsync();
+            if (userIds.Count != wanted.Count) return NotFound("One or more users were not found.");
         }
         else if (req.RoleId.HasValue)
         {
-            // Broadcast to all users with a role
-            var userIds = await _db.Users
-                .Where(u => (int)u.Role == req.RoleId.Value)
+            // Broadcast to every live account with that role.
+            userIds = await _db.Users
+                .Where(u => (int)u.Role == req.RoleId.Value && !u.IsDeleted)
                 .Select(u => u.Id)
                 .ToListAsync();
-
-            foreach (var uid in userIds)
-            {
-                _db.Notifications.Add(new Notification
-                {
-                    UserId = uid,
-                    Title = req.Title,
-                    Body = req.Body
-                });
-            }
         }
         else
         {
-            return BadRequest("Either UserId or RoleId must be specified.");
+            return BadRequest("Either UserId, UserIds or RoleId must be specified.");
         }
 
-        await _db.SaveChangesAsync();
-        return Ok(new { Message = "Notification sent." });
+        var title = req.Title.Trim();
+        var body = req.Body.Trim();
+        foreach (var uid in userIds)
+            _db.Notifications.Add(new Notification { UserId = uid, Title = title, Body = body });
+
+        await LogAdminAsync(User.GetUserId(), $"POST /api/admin/notifications ({userIds.Count} recipients)");
+        return Ok(new { Message = "Notification sent.", Recipients = userIds.Count });
     }
 
     [HttpPost("announcements")]
@@ -176,7 +168,7 @@ public class AdminController : ControllerBase
         };
 
         _db.Announcements.Add(announcement);
-        await _db.SaveChangesAsync();
+        await LogAdminAsync(User.GetUserId(), "POST /api/admin/announcements");
 
         return Ok(new { announcement.Id, announcement.Title, announcement.Body, announcement.Category, announcement.UniversityId, announcement.CreatedAtUtc });
     }
@@ -190,6 +182,60 @@ public class AdminController : ControllerBase
             .ToListAsync();
 
         return Ok(announcements);
+    }
+
+    [HttpDelete("announcements/{id:int}")]
+    public async Task<IActionResult> DeleteAnnouncement(int id)
+    {
+        var announcement = await _db.Announcements.FindAsync(id);
+        if (announcement is null) return NotFound();
+        _db.Announcements.Remove(announcement);
+        await LogAdminAsync(User.GetUserId(), $"DELETE /api/admin/announcements/{id}");
+        return NoContent();
+    }
+
+    [HttpPost("users")]
+    public async Task<ActionResult<AdminUserDetailDto>> CreateUser([FromBody] AdminCreateUserRequest req)
+    {
+        var first = req.FirstName?.Trim() ?? "";
+        var last = req.LastName?.Trim() ?? "";
+        var email = (req.Email ?? "").Trim().ToLowerInvariant();
+        if (first.Length is 0 or > 100 || last.Length is 0 or > 100)
+            return BadRequest("First and last name are required (up to 100 characters).");
+        if (email.Length > 200 || !System.Net.Mail.MailAddress.TryCreate(email, out var parsed) || parsed.Address != email)
+            return BadRequest("Enter a valid email address.");
+        if (!Enum.TryParse<UserRole>(req.Role?.Trim(), true, out var role) || !Enum.IsDefined(role) || int.TryParse(req.Role, out _))
+            return BadRequest("Role must be Student, Graduate, Doctor or Admin.");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(req.Password ?? "", Validators.RegisterRequestValidator.PasswordPattern))
+            return BadRequest("Password must be at least 8 characters and include an upper-case letter, a lower-case letter, a digit and a symbol.");
+        if (req.UniversityId.HasValue && !await _db.Universities.AnyAsync(u => u.Id == req.UniversityId.Value))
+            return BadRequest("Selected university does not exist.");
+        if (await _db.Users.AnyAsync(u => u.Email == email))
+            return Conflict("This email is already registered.");
+
+        var department = req.Department?.Trim() ?? "";
+        var user = new User
+        {
+            FirstName = first,
+            LastName = last,
+            FullName = $"{first} {last}",
+            Email = email,
+            Role = role,
+            UniversityId = req.UniversityId,
+            Department = department,
+            Major = department.Length == 0 ? "Undeclared" : department,
+            PasswordHash = PasswordService.Hash(req.Password!)
+        };
+        _db.Users.Add(user);
+        await _db.SaveChangesAsync();
+
+        // Same starting data as self-registration, so the new account's dashboard works.
+        if (role is UserRole.Student or UserRole.Graduate)
+            _db.SemesterRecords.Add(new SemesterRecord { UserId = user.Id, Label = "Current semester", IsCurrent = true });
+        _db.Notifications.Add(new Notification { UserId = user.Id, Title = "Welcome to UniSphere 360+", Body = "Your account is ready. Explore your dashboard." });
+        await LogAdminAsync(User.GetUserId(), $"POST /api/admin/users ({user.Id})");
+
+        return StatusCode(StatusCodes.Status201Created, await ToAdminUserDetailDtoAsync(user));
     }
 
     [HttpGet("users")]
@@ -592,9 +638,81 @@ public class AdminController : ControllerBase
         }
 
         return await query.OrderBy(c => c.Code).Take(500)
-            .Select(c => new AdminCourseDto(c.Id, c.Code, c.Title, c.UniversityId))
+            .Select(c => new AdminCourseDto(c.Id, c.Code, c.Title, c.UniversityId, c.Department, c.AcademicYear, c.Credits, c.Description))
             .ToListAsync();
     }
+
+    [HttpPost("courses")]
+    public async Task<ActionResult<AdminCourseDto>> CreateCourse([FromBody] AdminCourseRequest req)
+    {
+        var error = await ValidateCourseAsync(req, null);
+        if (error is not null) return error;
+        var course = new Course { UniversityId = req.UniversityId };
+        ApplyCourse(course, req);
+        _db.Courses.Add(course);
+        await LogAdminAsync(User.GetUserId(), "POST /api/admin/courses");
+        return StatusCode(StatusCodes.Status201Created, ToCourseDto(course));
+    }
+
+    [HttpPut("courses/{id:int}")]
+    public async Task<ActionResult<AdminCourseDto>> UpdateCourse(int id, [FromBody] AdminCourseRequest req)
+    {
+        var course = await _db.Courses.FindAsync(id);
+        if (course is null) return NotFound();
+        var error = await ValidateCourseAsync(req, id);
+        if (error is not null) return error;
+        if (course.UniversityId != req.UniversityId && await _db.CourseInstructors.AnyAsync(ci => ci.CourseId == id))
+            return Conflict("Remove this course's doctor assignments before moving it to another university.");
+        course.UniversityId = req.UniversityId;
+        ApplyCourse(course, req);
+        await LogAdminAsync(User.GetUserId(), $"PUT /api/admin/courses/{id}");
+        return ToCourseDto(course);
+    }
+
+    [HttpDelete("courses/{id:int}")]
+    public async Task<IActionResult> DeleteCourse(int id)
+    {
+        var course = await _db.Courses.FindAsync(id);
+        if (course is null) return NotFound();
+        // Deleting cascades to grades and files, so only empty courses can go.
+        var enrollments = await _db.Enrollments.CountAsync(e => e.CourseId == id);
+        var materials = await _db.CourseMaterials.CountAsync(m => m.CourseId == id);
+        var doctors = await _db.CourseInstructors.CountAsync(ci => ci.CourseId == id);
+        if (enrollments + materials + doctors > 0)
+            return Conflict($"This course still has {enrollments} enrolled student(s), {materials} material(s) and {doctors} doctor assignment(s). Remove them first.");
+        _db.Courses.Remove(course);
+        await LogAdminAsync(User.GetUserId(), $"DELETE /api/admin/courses/{id}");
+        return NoContent();
+    }
+
+    private async Task<ActionResult?> ValidateCourseAsync(AdminCourseRequest req, int? id)
+    {
+        var code = req.Code?.Trim() ?? "";
+        var title = req.Title?.Trim() ?? "";
+        if (code.Length is 0 or > 20) return BadRequest("Course code is required (up to 20 characters).");
+        if (title.Length is 0 or > 200) return BadRequest("Course title is required (up to 200 characters).");
+        if (req.Credits is < 1 or > 10) return BadRequest("Credits must be between 1 and 10.");
+        if (req.AcademicYear is < 1 or > 5) return BadRequest("Academic year must be between 1 and 5.");
+        if ((req.Description?.Length ?? 0) > 2000) return BadRequest("Description is too long (up to 2000 characters).");
+        if (!await _db.Universities.AnyAsync(u => u.Id == req.UniversityId)) return BadRequest("Selected university does not exist.");
+        var lower = code.ToLower();
+        if (await _db.Courses.AnyAsync(c => c.Id != id && c.UniversityId == req.UniversityId && c.Code.ToLower() == lower))
+            return Conflict("A course with this code already exists at that university.");
+        return null;
+    }
+
+    private static void ApplyCourse(Course c, AdminCourseRequest req)
+    {
+        c.Code = req.Code.Trim();
+        c.Title = req.Title.Trim();
+        c.Department = req.Department?.Trim() ?? "";
+        c.AcademicYear = req.AcademicYear;
+        c.Credits = req.Credits;
+        c.Description = req.Description?.Trim() ?? "";
+    }
+
+    private static AdminCourseDto ToCourseDto(Course c) =>
+        new(c.Id, c.Code, c.Title, c.UniversityId, c.Department, c.AcademicYear, c.Credits, c.Description);
 
     // Admin panel: risk, departments, audit, health
 
@@ -660,5 +778,9 @@ public class AdminController : ControllerBase
     }
 }
 
-public record SendNotificationRequest(string Title, string Body, int? UserId = null, int? RoleId = null);
+public record SendNotificationRequest(string Title, string Body, int? UserId = null, int? RoleId = null, int[]? UserIds = null);
+public record AdminCreateUserRequest(string FirstName, string LastName, string Email, string Role, string Password,
+    int? UniversityId = null, string? Department = null);
+public record AdminCourseRequest(string Code, string Title, int UniversityId, string? Department = null,
+    int? AcademicYear = null, int Credits = 3, string? Description = null);
 public record CreateAnnouncementRequest(string Title, string Body, string? Category = null, int? UniversityId = null);

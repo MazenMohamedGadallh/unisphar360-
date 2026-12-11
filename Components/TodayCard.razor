@@ -1,0 +1,295 @@
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<section class="g-home" aria-label="Today">
+    <div class="g-home-head">
+        <div>
+            <h1>@Greeting</h1>
+            <p>
+                @if (Subjects.Count > 0)
+                {
+                    @($"Today's plan splits {Subjects.Sum(s => s.Minutes)} minutes across {Subjects.Count} subject{(Subjects.Count == 1 ? "" : "s")} by difficulty.")
+                }
+                else
+                {
+                    @("Here is your day.")
+                }
+            </p>
+        </div>
+        @if (Subjects.Count > 0)
+        {
+            <span class="g-goal">Daily goal: @MissionsDone of @MissionsTarget missions done</span>
+        }
+    </div>
+
+    @if (_plan is not null && Total > 0 && _plan.DoneCount == Total)
+    {
+        <div class="alert alert-success today-done">
+            Today's plan is done. @(_plan.StreakDays > 1 ? $"That's {_plan.StreakDays} days in a row, keep it going tomorrow." : "Come back tomorrow to start a streak.")
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="alert alert-error">@_error</div>
+    }
+
+    @if (_plan is null)
+    {
+        <div class="loading">Preparing your day...</div>
+    }
+    else if (Total == 0)
+    {
+        <div class="empty-state">You have no subjects yet. <a href="/student/onboarding">Pick your subjects</a> to get a daily plan.</div>
+    }
+    else
+    {
+        @if (Subjects.Count > 0)
+        {
+            var nextId = Subjects.FirstOrDefault(x => !x.IsDone)?.CourseId;
+            <div class="g-section-head">
+                <h2>Today's @Subjects.Count subject@(Subjects.Count == 1 ? "" : "s")</h2>
+                <span class="g-label">Sorted by priority</span>
+            </div>
+            <div class="g-today-rows">
+                @foreach (var s in Subjects)
+                {
+                    var isNext = s.CourseId == nextId;
+                    <article class="g-today-row @(isNext ? "next" : "") @(s.IsDone ? "done" : "")">
+                        <div class="g-today-main">
+                            <div class="g-today-titleline">
+                                <LevelBadge State="s.Level" />
+                                @if (!string.IsNullOrEmpty(s.Code)) { <span class="g-code">@s.Code</span> }
+                                <h3 dir="auto">@s.Title</h3>
+                            </div>
+                            @if (s.IsDone)
+                            {
+                                <p class="g-today-donetext"><UiIcon Name="check" /> Today's missions done</p>
+                            }
+                            else if (!string.IsNullOrEmpty(s.NextTopicTitle))
+                            {
+                                <p class="g-today-next" dir="auto">Next mission: @s.NextTopicTitle</p>
+                            }
+                            else
+                            {
+                                <p class="g-today-next">Open the subject to prepare its missions</p>
+                            }
+                            <div class="g-today-meta">
+                                <XpBar State="s.Level" ShowCaption="false" />
+                                <span class="g-label">@s.Minutes min today · @s.TopicsDoneToday of @s.TopicsTarget mission@(s.TopicsTarget == 1 ? "" : "s") done</span>
+                            </div>
+                            @if (s.Reasons.Count > 0)
+                            {
+                                <span class="g-label today-reason">More time because: @string.Join(", ", s.Reasons).ToLowerInvariant()</span>
+                            }
+                        </div>
+                        @if (s.Level.ExamReady)
+                        {
+                            <a class="g-btn" href="/student/subjects/@s.CourseId/exam">Level exam</a>
+                        }
+                        else if (s.NextTopicId is int topic)
+                        {
+                            <a class="@(isNext ? "g-btn" : "g-btn-ghost")" href="/student/topics/@topic" title="@s.NextTopicTitle">
+                                @if (isNext) { <UiIcon Name="arrow-right" /> }
+                                @(s.IsDone ? "Keep going" : "Start mission")
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="@(isNext ? "g-btn" : "g-btn-ghost")" href="/student/subjects/@s.CourseId">Open subject</a>
+                        }
+                    </article>
+                }
+            </div>
+        }
+
+        @if (_plan.Items.Count > 0)
+        {
+        <div class="g-section-head"><h2>Reviews for today</h2></div>
+        <ul class="today-list card">
+            @foreach (var item in _plan.Items)
+            {
+                <li class="today-item @(item.IsDone ? "done" : "")">
+                    <input type="checkbox" checked="@item.IsDone" aria-label="Mark @item.MaterialTitle as studied"
+                           @onchange="() => ToggleAsync(item)" />
+                    <div class="today-text">
+                        <span class="today-title">
+                            @if (item.IsReview)
+                            {
+                                <span class="status-badge needs-attention">Review</span>
+                            }
+                            @item.CourseTitle
+                        </span>
+                        <span class="muted">@item.MaterialTitle · @item.Hours h</span>
+                    </div>
+                    <a class="btn btn-sm btn-outline" href="/student/subjects/@item.CourseId?material=@item.MaterialId">Open lesson</a>
+                </li>
+            }
+        </ul>
+        }
+
+        <div class="today-quiz card">
+            @if (_quiz is null)
+            {
+                <div>
+                    <strong>Test yourself</strong>
+                    <p class="muted">@QuizSize short questions on what you study today. Wrong answers come back for review.</p>
+                </div>
+                <button class="btn btn-primary" @onclick="StartQuizAsync" disabled="@_loadingQuiz">
+                    <UiIcon Name="sparkles" /> @(_loadingQuiz ? "Preparing your questions..." : "Start")
+                </button>
+            }
+            else if (_quiz.Questions.Count == 0)
+            {
+                <div class="empty-state">No lesson text to quiz you on today.</div>
+            }
+            else if (_index < _quiz.Questions.Count)
+            {
+                var q = _quiz.Questions[_index];
+                <div class="today-question">
+                    <span class="muted">Question @(_index + 1) of @_quiz.Questions.Count · @q.CourseTitle</span>
+                    <h4 dir="auto">@q.Question</h4>
+                    <div class="mcq-options">
+                        @for (var i = 0; i < q.Options.Count; i++)
+                        {
+                            var option = i;
+                            <button type="button" class="mcq-option @OptionClass(q, option)" disabled="@(_picked is not null)"
+                                    @onclick="() => Pick(q, option)" dir="auto">
+                                @q.Options[i]
+                            </button>
+                        }
+                    </div>
+                    @if (_picked is not null)
+                    {
+                        <div class="answer-block">
+                            @if (_picked == q.CorrectIndex)
+                            {
+                                <p><strong>Correct.</strong> @q.Explanation</p>
+                            }
+                            else
+                            {
+                                <p><strong>Not quite. The answer is:</strong> @q.Options[q.CorrectIndex]</p>
+                                <p dir="auto">@q.Explanation</p>
+                                @if (!string.IsNullOrWhiteSpace(q.Excerpt))
+                                {
+                                    <p class="muted">From @q.MaterialTitle:</p>
+                                    <blockquote class="today-excerpt" dir="auto">@q.Excerpt</blockquote>
+                                }
+                            }
+                        </div>
+                        <button class="btn btn-primary" @onclick="NextAsync">
+                            @(_index + 1 < _quiz.Questions.Count ? "Next question" : "See my result")
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="today-result">
+                    <h4>@_correct of @_quiz.Questions.Count correct</h4>
+                    @if (_wrong.Count == 0)
+                    {
+                        <p>Every answer right. Nice work.</p>
+                    }
+                    else
+                    {
+                        <p>@(_reviewsAdded > 0
+                               ? $"{_reviewsAdded} topic{(_reviewsAdded == 1 ? "" : "s")} added to your plan for review in the next days."
+                               : "The topics you missed are already in your review plan.")</p>
+                    }
+                    <button class="btn btn-outline" @onclick="StartQuizAsync" disabled="@_loadingQuiz">New questions</button>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public string Greeting { get; set; } = "Your day";
+
+    private int MissionsDone => Subjects.Sum(s => Math.Min(s.TopicsDoneToday, s.TopicsTarget));
+    private int MissionsTarget => Subjects.Sum(s => s.TopicsTarget);
+
+    private const int QuizSize = 5;
+    private TodayPlanDto? _plan;
+    private IReadOnlyList<TodaySubjectDto> Subjects => _plan?.Subjects ?? Array.Empty<TodaySubjectDto>();
+    private int Total => (_plan?.Items.Count ?? 0) + Subjects.Count;
+    private DailyQuizDto? _quiz;
+    private bool _loadingQuiz;
+    private int _index;
+    private int? _picked;
+    private int _correct;
+    private int _reviewsAdded;
+    private readonly HashSet<int> _wrong = new();
+    private string _error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // First visit: the study path starts with the onboarding questions.
+        try
+        {
+            var profile = await Http.GetFromJsonAsync<StudentProfileDto>("/api/student/profile");
+            if (profile is { Completed: false }) { Nav.NavigateTo("/student/onboarding"); return; }
+        }
+        catch (Exception) { /* the plan still loads; onboarding can be opened later */ }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try { _plan = await Http.GetFromJsonAsync<TodayPlanDto>("/api/student/today"); }
+        catch (Exception) { _error = "Could not load today's plan."; _plan = new TodayPlanDto(DateTime.Today, Array.Empty<TodayPlanItemDto>(), 0); }
+    }
+
+    private async Task ToggleAsync(TodayPlanItemDto item)
+    {
+        var resp = await Http.PostAsync($"/api/study-planner/{item.Id}/toggle", null);
+        if (resp.IsSuccessStatusCode) await LoadAsync();
+        else _error = "Could not update the session.";
+    }
+
+    private async Task StartQuizAsync()
+    {
+        _loadingQuiz = true;
+        _error = "";
+        try
+        {
+            var resp = await Http.PostAsync("/api/student/today/quiz", null);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _error = "The questions could not be prepared right now. Try again in a minute.";
+                return;
+            }
+            _quiz = await resp.Content.ReadFromJsonAsync<DailyQuizDto>();
+            _index = 0; _picked = null; _correct = 0; _reviewsAdded = 0; _wrong.Clear();
+        }
+        catch (Exception) { _error = "The questions could not be prepared right now. Try again in a minute."; }
+        finally { _loadingQuiz = false; }
+    }
+
+    private void Pick(DailyQuizQuestionDto q, int option)
+    {
+        _picked = option;
+        if (option == q.CorrectIndex) _correct++;
+        else _wrong.Add(q.MaterialId);
+    }
+
+    private async Task NextAsync()
+    {
+        _picked = null;
+        _index++;
+        if (_quiz is not null && _index >= _quiz.Questions.Count && _wrong.Count > 0)
+        {
+            var resp = await Http.PostAsJsonAsync("/api/student/today/mistakes", new RecordMistakesRequest(_wrong.ToList()));
+            if (resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadFromJsonAsync<Dictionary<string, int>>();
+                _reviewsAdded = body?.GetValueOrDefault("reviewsAdded") ?? 0;
+            }
+        }
+    }
+
+    private string OptionClass(DailyQuizQuestionDto q, int option) =>
+        _picked is null ? "" : option == q.CorrectIndex ? "correct" : option == _picked ? "wrong" : "";
+}

@@ -193,12 +193,15 @@ public class ExamAssistantService : IExamAssistantService
             "\"optionsJson\" (JSON array of exactly 4 option strings, only for MCQ; null otherwise). " +
             "For TrueFalse the correctAnswer is exactly \"True\" or \"False\". " +
             "For Essay the correctAnswer is a model answer with the key points a grader should look for. " +
-            "For Definition the question asks to define one term and the correctAnswer is the definition. " +
+            "For Definition the questionText is a full question sentence asking to define one term (not the bare term) and the correctAnswer is the definition. " +
             "Do not include any text outside the JSON object.";
 
+        var arabic = req.Language.Equals("ar", StringComparison.OrdinalIgnoreCase);
         var userPrompt =
             $"Course: {course.Title} ({course.Code})\n" +
-            $"Difficulty: {req.Difficulty}\nLanguage: {req.Language}\n" +
+            $"Difficulty: {req.Difficulty}\n" +
+            $"Language: write every questionText, option, correctAnswer and explanation in {(arabic ? "Arabic" : "English")}, " +
+            "even when the lecture material is in another language (keep code, formulas and technical terms as they are).\n" +
             $"Number of questions: {req.QuestionCount}\n" +
             $"{QuestionMix(req)}\n\n" +
             $"Lecture material:\n{content}" +
@@ -207,8 +210,19 @@ public class ExamAssistantService : IExamAssistantService
                 : $"\n\nRetrieved context from the selected materials:\n{retrievedContext}");
 
         var raw = await _ai.CompleteAsync(systemPrompt, userPrompt, ct);
-        var questions = ParseQuestions(raw, req.QuestionCount)
+        IReadOnlyList<GeneratedExamQuestionDto> questions = ParseQuestions(raw, req.QuestionCount)
             .Select(q => WithTrueFalseChoices(q, req.Language)).ToList();
+
+        // Fallback models often ignore the language line and answer in English: translate those.
+        if (arabic && !questions.Any(q => q.QuestionText.Any(c => c is >= '؀' and <= 'ۿ')))
+        {
+            try { questions = await TranslateQuestionsAsync(questions, req.Language, ct); }
+            catch (Exception ex) when (ex is AiUnavailableException or AiInvalidResponseException)
+            {
+                _logger.LogWarning(ex, "Arabic translation of generated questions failed (course {CourseId})", req.CourseId);
+                ragWarning = "The AI wrote these questions in English and translating them to Arabic failed. Switch the page to Arabic to try again.";
+            }
+        }
 
         return new ExamGenerationResponse(
             (await _ai.GetProvidersAsync(ct)).FirstOrDefault()?.Name ?? "unknown",

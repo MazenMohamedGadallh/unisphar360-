@@ -1,0 +1,44 @@
+@namespace UniSphere.Api.Components
+
+@* One row of the profile card: opens in place, or goes to the page that owns it when Href is set. *@
+@if (Href is not null)
+{
+    <a class="psec-row" href="@Href">
+        <UiIcon Name="@Icon" Class="psec-icon" />
+        <span class="psec-title">@Title</span>
+        @if (!string.IsNullOrWhiteSpace(Hint)) { <span class="psec-hint">@Hint</span> }
+        <UiIcon Name="chevron-right" Class="psec-chev" />
+    </a>
+}
+else
+{
+    <div class="psec @(Open ? "open" : "")" id="@Id">
+        <button type="button" class="psec-row" aria-expanded="@(Open ? "true" : "false")" @onclick="ToggleAsync">
+            <UiIcon Name="@Icon" Class="psec-icon" />
+            <span class="psec-title">@Title</span>
+            @if (!string.IsNullOrWhiteSpace(Hint)) { <span class="psec-hint">@Hint</span> }
+            <UiIcon Name="chevron-right" Class="psec-chev" />
+        </button>
+        @if (Open)
+        {
+            <div class="psec-body">@ChildContent</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "circle";
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private async Task ToggleAsync()
+    {
+        Open = !Open;
+        await OpenChanged.InvokeAsync(Open);
+    }
+}

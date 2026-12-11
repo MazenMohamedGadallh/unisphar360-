@@ -13,10 +13,6 @@
 }
 else
 {
-    <div class="page-header">
-        <h1>My Profile</h1>
-        <p>Personal details are verified by the administration. You can edit your avatar, password and course display titles.</p>
-    </div>
 
     @if (!string.IsNullOrEmpty(_error))
     {
@@ -33,13 +29,8 @@ else
     }
     else
     {
-        <div class="two-column">
-            <!-- Locked fields (read-only) -->
-            <div class="card">
-                <div class="card-header">
-                    <h3>Personal Information</h3>
-                    <span class="status-badge good"><UiIcon Name="lock" /> Locked</span>
-                </div>
+        <ProfileCard Name="@_profile.FullName" Subtitle="@DoctorSubtitle" AvatarUrl="@AvatarUrl" Status="Verified doctor" Stats="@Stats" OnEdit="() => _personalOpen = true">
+            <ProfileSection Title="Personal Information" Icon="user-round" Id="personal" @bind-Open="_personalOpen">
                 <div class="locked-hint"><UiIcon Name="info" /> Contact an administrator to change this.</div>
                 <div class="locked-fields">
                     <div class="locked-field">
@@ -75,17 +66,8 @@ else
                         <span class="locked-value">@(string.IsNullOrWhiteSpace(_profile.Department) ? "—" : _profile.Department)</span>
                     </div>
                 </div>
-            </div>
-
-            <div>
-                <!-- Avatar (editable) -->
-                <div class="card" style="margin-bottom: 20px;">
-                    <div class="card-header">
-                        <h3>Avatar</h3>
-                        <span class="status-badge excellent"><UiIcon Name="pencil" /> Editable</span>
-                    </div>
-                    <div>
-                        <div class="avatar-preview-wrap">
+                <h4 style="margin:18px 0 8px;">Profile photo</h4>
+                <div class="avatar-preview-wrap">
                             @if (AvatarUrl is { Length: > 0 })
                             {
                                 <img class="avatar-preview" src="@AvatarUrl" alt="Avatar" />
@@ -110,44 +92,16 @@ else
                         {
                             <button type="button" class="btn btn-outline" @onclick="RemoveAvatarAsync" disabled="@_saving">Remove photo</button>
                         }
-                    </div>
-                </div>
+            </ProfileSection>
 
-                <!-- Password (editable, current password required) -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Change Password</h3>
-                        <span class="status-badge excellent"><UiIcon Name="pencil" /> Editable</span>
-                    </div>
-                    <div>
-                        <div class="form-group">
-                            <label for="curPassword">Current password</label>
-                            <input id="curPassword" type="password" @bind="_currentPassword" autocomplete="current-password" />
-                        </div>
-                        <div class="form-group">
-                            <label for="newPassword">New password</label>
-                            <input id="newPassword" type="password" @bind="_newPassword" autocomplete="new-password" />
-                        </div>
-                        <div class="form-group">
-                            <label for="confirmPassword">Confirm new password</label>
-                            <input id="confirmPassword" type="password" @bind="_confirmPassword" autocomplete="new-password" />
-                        </div>
-                        <p class="rec-track">At least 8 characters. Your current password is required by the server.</p>
-                        <button class="btn btn-primary" @onclick="ChangePasswordAsync" disabled="@_saving">
-                            @(_saving ? "Saving..." : "Update Password")
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <ProfileSection Title="Teaching Information" Icon="graduation-cap">
+                <div class="prof-row"><span class="prof-label">University</span><span>@(string.IsNullOrWhiteSpace(_profile.UniversityName) ? "—" : _profile.UniversityName)</span></div>
+                <div class="prof-row"><span class="prof-label">Department</span><span>@(string.IsNullOrWhiteSpace(_profile.Department) ? "—" : _profile.Department)</span></div>
+                <div class="prof-row"><span class="prof-label">Specialization</span><span>@(string.IsNullOrWhiteSpace(_profile.Specialization) ? "—" : _profile.Specialization)</span></div>
+            </ProfileSection>
 
-        <!-- Course display titles (editable by the doctor) -->
-        <div class="card">
-            <div class="card-header">
-                <h3>My Course Display Titles</h3>
-                <span class="status-badge excellent"><UiIcon Name="pencil" /> Editable</span>
-            </div>
-            <p class="locked-hint" style="padding: 0 20px;">
+            <ProfileSection Title="Course Display Titles" Icon="square-pen">
+                <p class="locked-hint" style="padding: 0 20px;">
                 The name students see for your courses. The official course code and catalog title stay unchanged.
             </p>
             @if (_profile.Courses.Count == 0)
@@ -202,7 +156,34 @@ else
                     </table>
                 </div>
             }
-        </div>
+            </ProfileSection>
+
+            <ProfileSection Title="My Courses" Icon="book-open" Href="/doctor/courses" Hint="@($"{_profile.Courses.Count} courses")" />
+            <ProfileSection Title="Request More Courses" Icon="plus" Href="/doctor/onboarding" />
+            <ProfileSection Title="Students" Icon="users" Href="/doctor/students" />
+            <ProfileSection Title="Research" Icon="microscope" Href="/doctor/research" />
+            <ProfileSection Title="Announcements" Icon="megaphone" Href="/doctor/announcements" />
+            <ProfileSection Title="AI Assistant" Icon="sparkles" Href="/doctor/ai" />
+
+            <ProfileSection Title="Account & Security" Icon="shield-check">
+                <div class="form-group">
+                            <label for="curPassword">Current password</label>
+                            <input id="curPassword" type="password" @bind="_currentPassword" autocomplete="current-password" />
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">New password</label>
+                            <input id="newPassword" type="password" @bind="_newPassword" autocomplete="new-password" />
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm new password</label>
+                            <input id="confirmPassword" type="password" @bind="_confirmPassword" autocomplete="new-password" />
+                        </div>
+                        <p class="rec-track">At least 8 characters. Your current password is required by the server.</p>
+                        <button class="btn btn-primary" @onclick="ChangePasswordAsync" disabled="@_saving">
+                            @(_saving ? "Saving..." : "Update Password")
+                        </button>
+            </ProfileSection>
+        </ProfileCard>
     }
 }
 
@@ -219,6 +200,18 @@ else
     private string _currentPassword = "";
     private string _newPassword = "";
     private string _confirmPassword = "";
+
+    private bool _personalOpen;
+
+    private string DoctorSubtitle => string.Join(" · ", new[] { _profile?.Specialization, _profile?.Department, _profile?.UniversityName }
+        .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    private IReadOnlyList<(string, string)>? Stats => _profile is null ? null : new[]
+    {
+        (_profile.Courses.Count.ToString(), "Courses"),
+        (_profile.Courses.Sum(c => c.EnrolledCount).ToString(), "Students"),
+        (_profile.Courses.Select(c => c.Semester).Distinct().Count().ToString(), "Terms")
+    };
 
     private int? _editingCourseId;
     private string _editTitle = "";

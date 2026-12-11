@@ -207,6 +207,7 @@ public record RegisterRequest(
 
 // RoleId is optional: if sent, it must match the account's role (1 Student, 2 Graduate, 3 Doctor, 4 Admin).
 public record LoginRequest(string Email, string Password, int? RoleId = null);
+public record FirebaseLoginRequest(string IdToken);
 
 public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
@@ -228,7 +229,8 @@ public record AdminDoctorDto(
     int Id, string FullName, string Email, int? UniversityId,
     string UniversityName, string Specialization, bool IsActive);
 
-public record AdminCourseDto(int Id, string Code, string Title, int? UniversityId);
+public record AdminCourseDto(int Id, string Code, string Title, int? UniversityId,
+    string Department = "", int? AcademicYear = null, int Credits = 3, string Description = "");
 
 // Part 1: doctor workspace (/api/doctor/*)
 public record DoctorCourseDto(
@@ -439,3 +441,97 @@ public record StudyPlanCourseDto(string Course, int WeeklyHours, string Priority
 public record StudyPlanSessionDto(DateTime Date, string Course, int Hours);
 public record StudyPlanSuggestionDto(DateTime WeekStart, int TotalHours,
     IReadOnlyList<StudyPlanCourseDto> Courses, IReadOnlyList<StudyPlanSessionDto> Sessions);
+
+// Student's day: plan, self-test and reviews
+public record TodayPlanItemDto(
+    int Id, int CourseId, string CourseTitle, int MaterialId, string MaterialTitle,
+    int Hours, bool IsDone, bool IsReview);
+
+/// Status: "Passed", "In progress" or "Not taken".
+public record CareerCourseDto(int CourseId, string Code, string Title, string Status);
+/// Status: "Have" (from a passed course), "Learning" (a current course) or "Missing".
+public record CareerSkillDto(string Name, string Status);
+public record CareerPathDto(string Title, string Description, int MatchPercent, IReadOnlyList<CareerSkillDto> Skills, IReadOnlyList<CareerCourseDto> NextCourses);
+public record StudentCareerPlanDto(IReadOnlyList<string> SkillsHave, IReadOnlyList<string> SkillsLearning,
+    IReadOnlyList<CareerPathDto> Paths, IReadOnlyList<CareerCourseDto> Courses);
+
+/// One thing the student did: a mastered topic (+1 XP, exact time) or a finished review (date only, no XP).
+public record ProgressEventDto(DateTime At, bool IsTopic, string Title, string CourseTitle, int CourseId, int? TopicId);
+
+public record TodayPlanDto(DateTime Date, IReadOnlyList<TodayPlanItemDto> Items, int DoneCount,
+    int StreakDays = 0, int LessonsThisWeek = 0, IReadOnlyList<TodaySubjectDto>? Subjects = null);
+
+// One subject in today's plan: its time comes from how hard it is for this student.
+public record TodaySubjectDto(
+    int CourseId, string Title, int Difficulty, IReadOnlyList<string> Reasons, int Minutes,
+    int TopicsTarget, int TopicsDoneToday, int? NextTopicId, string? NextTopicTitle, int? MaterialId,
+    LevelStateDto Level, string Code = "")
+{
+    public bool IsDone => TopicsDoneToday >= TopicsTarget;
+}
+
+public record DailyQuizQuestionDto(
+    int MaterialId, string CourseTitle, string MaterialTitle,
+    string Question, IReadOnlyList<string> Options, int CorrectIndex,
+    string Explanation, string Excerpt);
+
+public record DailyQuizDto(IReadOnlyList<DailyQuizQuestionDto> Questions);
+
+public record RecordMistakesRequest(IReadOnlyList<int> MaterialIds);
+
+// Student onboarding profile
+public record PreviousGradeDto(int CourseId, string GradeLetter);
+
+public record StudentProfileDto(
+    bool Completed, string FullName, int? AcademicYear, string UniversityName,
+    string Goals, string Problems, IReadOnlyList<string> Tags,
+    IReadOnlyList<int> CurrentCourseIds, IReadOnlyList<PreviousGradeDto> PreviousGrades);
+
+public record SaveStudentProfileRequest(
+    string? Goals, string? Problems, IReadOnlyList<string>? Tags,
+    IReadOnlyList<int>? CurrentCourseIds, IReadOnlyList<PreviousGradeDto>? PreviousGrades);
+
+public record CompleteSignupRequest(string? Role, int UniversityId, int? AcademicYear, string? Department,
+    string? Specialization, string? GraduatedFrom, int? GraduationYear);
+
+public record SetupStatusDto(string? NextStep);
+
+public record StudentCatalogCourseDto(int Id, string Code, string Title, int? AcademicYear);
+
+public record TagTextRequest(string? Text);
+
+// Subjects as levels and topics
+public record LevelStateDto(int Level, int Points, int InLevel, int Needed, bool ExamReady, bool Completed);
+
+// NextDue*: the soonest upcoming doctor deadline (assignment, exam) in this subject, if any.
+public record SubjectSummaryDto(int CourseId, string Code, string Title, LevelStateDto Level,
+    string? NextDueTitle = null, DateTime? NextDueUtc = null);
+
+public record SubjectTopicDto(int Id, string Title, string State);   // mastered | next | locked
+
+public record SubjectLectureDto(int MaterialId, string Title, IReadOnlyList<SubjectTopicDto> Topics);
+
+public record SubjectMapDto(int CourseId, string Code, string Title, LevelStateDto Level,
+    IReadOnlyList<SubjectLectureDto> Lectures);
+
+public record TopicDto(int Id, int CourseId, string CourseTitle, string LectureTitle,
+    string Title, string Content, bool Mastered);
+
+// Topic lesson and self-tests
+public record TopicLessonDto(int TopicId, int CourseId, string CourseTitle, string Title,
+    IReadOnlyList<string> Parts, IReadOnlyList<string> Tags, bool OnePartAtATime,
+    string YouTubeUrl, string State, bool IsRawLectureText);
+
+public record QuizQuestionDto(int Index, string Type, string Question, IReadOnlyList<string> Options);
+
+public record StudentQuizDto(int QuizId, string Kind, int? Level, IReadOnlyList<QuizQuestionDto> Questions);
+
+public record QuizAnswerDto(int Index, int? Option, string? Text);
+
+public record SubmitQuizRequest(IReadOnlyList<QuizAnswerDto>? Answers);
+
+public record QuizResultItemDto(int Index, bool Correct, string CorrectAnswer, string Feedback);
+
+public record QuizResultDto(int QuizId, int Correct, int Total, bool Passed,
+    IReadOnlyList<QuizResultItemDto> Items, string? ReExplanation, IReadOnlyList<int> FailedTopicIds,
+    LevelStateDto? Level, int? NextTopicId);

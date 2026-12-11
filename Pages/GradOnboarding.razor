@@ -1,0 +1,192 @@
+@page "/graduate/onboarding"
+@inherits UniSphere.Api.Components.GradPageBase
+@using UniSphere.Api.Dtos
+
+<PageTitle>Set up your career profile - UniSphere 360+</PageTitle>
+
+<div class="page-header grad-header">
+    <div>
+        <h1>Set up your career profile</h1>
+        <p>Five short steps. Each step is saved when you continue, so you can stop and come back later.</p>
+    </div>
+    @if (_profile is not null) { <button class="btn btn-ghost" disabled="@_busy" @onclick="SkipAsync">Skip for now</button> }
+</div>
+
+@if (_error is not null)
+{
+    <div class="alert alert-error">@_error <button class="btn btn-small" @onclick="LoadAsync">Retry</button></div>
+}
+else if (_profile is null || _options is null)
+{
+    <div class="loading">Loading your profile...</div>
+}
+else
+{
+    <div class="grad-onboarding">
+        <ol class="grad-steps" aria-label="Progress">
+            @for (var si = 0; si < Steps.Length; si++)
+            {
+                var i = si;
+                <li aria-current="@(i == _step ? "step" : null)">
+                    <button type="button" class="@(i <= _step ? "done" : "")" @onclick="() => _step = i">
+                        <span class="grad-step-bar"></span>
+                        <span class="grad-step-name @(i == _step ? "current" : "")">@Steps[i]</span>
+                    </button>
+                </li>
+            }
+        </ol>
+
+        @if (_message is not null) { <div class="alert alert-error">@_message</div> }
+
+        <div class="card grad-panel">
+            <div class="grad-panel-head"><h3>@Steps[_step]</h3></div>
+            <div class="grad-form">
+                @switch (_step)
+                {
+                    case 0:
+                        <p class="muted grad-flat">From your university account: @string.Join(", ", new object?[] { _profile.FullName, _profile.UniversityName ?? _profile.GraduatedFrom, string.IsNullOrEmpty(_profile.Major) ? _profile.Department : _profile.Major, _profile.GraduationYear }.Where(v => v is not null && v.ToString() != "")).</p>
+                        @Text("Professional headline", "headline", _profile.Headline, "e.g. Junior backend developer")
+                        @Text("Languages and proficiency", "languages", _profile.Languages, "Arabic (native), English (fluent)")
+                        @Text("GitHub address", "gitHubUrl", _profile.GitHubUrl, "https://github.com/...")
+                        @Text("Portfolio address", "portfolioUrl", _profile.PortfolioUrl, "https://...")
+                        break;
+                    case 1:
+                        <GradSkillsEditor Skills="_profile.Skills" OnChanged="ReloadProfileAsync" />
+                        break;
+                    case 2:
+                        <GradEntriesEditor Entries="_profile.Entries" OnChanged="ReloadProfileAsync" />
+                        break;
+                    case 3:
+                        @Text("Preferred industries", "preferredIndustries", _profile.PreferredIndustries, "Fintech, Health")
+                        @Text("Preferred locations", "preferredLocations", _profile.PreferredLocations, "Cairo, Remote")
+                        @Text("Employment type", "employmentType", _profile.EmploymentType, "Full-time, Internship")
+                        @Text("Short-term career goal", "careerGoal", _profile.CareerGoal, "What you want within a year")
+                        break;
+                    default:
+                        <div class="grad-compare">
+                            @Choice("Target role", "targetRole", _options.TargetRole, RoleChoices)
+                            @Choice("Experience level", "experienceLevel", _options.ExperienceLevel, _options.ExperienceLevels)
+                            @Choice("Biggest struggle", "primaryStruggle", _options.PrimaryStruggle, _options.Struggles)
+                            @Choice("Work arrangement", "preferredWorkMode", _options.PreferredWorkMode, _options.WorkModes)
+                        </div>
+                        @Text("Preferred city (optional)", "preferredCity", _options.PreferredCity, "")
+                        <div class="form-group">
+                            <label for="ob-challenges">What do you think stands between you and a job? (optional)</label>
+                            <textarea id="ob-challenges" rows="4" maxlength="1500" placeholder="For example: technical interviews, writing my CV, no portfolio yet"
+                                      value="@Value("careerChallenges", _profile.CareerChallenges)" @oninput="@(e => Set("careerChallenges", e))"></textarea>
+                        </div>
+                        break;
+                }
+            </div>
+            <div class="grad-step-nav">
+                <button class="btn btn-secondary" disabled="@(_step == 0)" @onclick="() => _step--">Back</button>
+                <button class="btn btn-primary" disabled="@_busy" @onclick="NextAsync">@(_busy ? "Saving..." : _step == Steps.Length - 1 ? "Finish setup" : "Save and continue")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly string[] Steps = ["About you", "Skills", "Experience", "Preferences", "Goals and challenges"];
+    private static readonly string[] ProfileKeys =
+        ["headline", "languages", "preferredIndustries", "preferredLocations", "employmentType", "careerGoal", "careerChallenges", "gitHubUrl", "portfolioUrl"];
+
+    private GraduateProfileDto? _profile;
+    private OnboardingStatusDto? _options;
+    private int _step;
+    private readonly Dictionary<string, string> _form = [];
+    private bool _busy;
+    private string? _message;
+
+    private IReadOnlyList<string> RoleChoices =>
+        _options!.TargetRole is { } r && !_options.Roles.Contains(r) ? [r, .. _options.Roles] : _options.Roles;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await GuardGraduateAsync()) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        var profile = GetJsonAsync<GraduateProfileDto>("/api/grad/profile");
+        var options = GetJsonAsync<OnboardingStatusDto>("/api/graduate/profile/onboarding");
+        await Task.WhenAll(profile, options);
+        (_profile, _options) = (profile.Result, options.Result);
+    }
+
+    private async Task ReloadProfileAsync() => _profile = await GetJsonAsync<GraduateProfileDto>("/api/grad/profile") ?? _profile;
+
+    private void Set(string key, ChangeEventArgs e) => _form[key] = e.Value?.ToString() ?? "";
+
+    private string Value(string key, string? saved) => _form.TryGetValue(key, out var v) ? v : saved ?? "";
+
+    private string Pick(string key, string? saved, IReadOnlyList<string> choices)
+    {
+        var v = Value(key, saved);
+        return v.Length > 0 ? v : choices.FirstOrDefault() ?? "";
+    }
+
+    private RenderFragment Text(string title, string key, string? saved, string placeholder) => __builder =>
+    {
+        <div class="form-group">
+            <label for="ob-@key">@title</label>
+            <input id="ob-@key" placeholder="@placeholder" maxlength="300" value="@Value(key, saved)" @oninput="e => _form[key] = e.Value?.ToString() ?? string.Empty" />
+        </div>
+    };
+
+    private RenderFragment Choice(string title, string key, string? saved, IReadOnlyList<string> choices) => __builder =>
+    {
+        <div class="form-group">
+            <label for="ob-@key">@title</label>
+            <select id="ob-@key" value="@Pick(key, saved, choices)" @onchange="e => _form[key] = e.Value?.ToString() ?? string.Empty">
+                @foreach (var c in choices) { <option value="@c">@c</option> }
+            </select>
+        </div>
+    };
+
+    /// <summary>Only edited profile fields are sent; the API keeps everything else.</summary>
+    private async Task<string?> SaveFieldsAsync()
+    {
+        var body = _form.Where(kv => ProfileKeys.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        if (body.Count == 0) return null;
+        var (_, error) = await PutJsonAsync<GraduateProfileDto>("/api/grad/profile", body);
+        return error;
+    }
+
+    private async Task NextAsync()
+    {
+        if (_busy) return;
+        (_busy, _message) = (true, null);
+        _message = await SaveFieldsAsync();
+        if (_message is null && _step == Steps.Length - 1)
+        {
+            var o = _options!;
+            var (_, error) = await PostJsonAsync<OnboardingStatusDto>("/api/graduate/profile/onboarding", new
+            {
+                targetRole = Pick("targetRole", o.TargetRole, RoleChoices),
+                experienceLevel = Pick("experienceLevel", o.ExperienceLevel, o.ExperienceLevels),
+                primaryStruggle = Pick("primaryStruggle", o.PrimaryStruggle, o.Struggles),
+                preferredWorkMode = Pick("preferredWorkMode", o.PreferredWorkMode, o.WorkModes),
+                preferredCity = Value("preferredCity", o.PreferredCity) is { Length: > 0 } city ? city : null
+            });
+            _message = error;
+            if (error is null) { Nav.NavigateTo("/graduate/profile"); return; }
+        }
+        else if (_message is null)
+        {
+            _step++;
+        }
+        _busy = false;
+    }
+
+    private async Task SkipAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _message = await SaveFieldsAsync();
+        _busy = false;
+        if (_message is null) Nav.NavigateTo("/graduate");
+    }
+}

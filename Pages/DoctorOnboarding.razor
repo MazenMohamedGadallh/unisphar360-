@@ -1,0 +1,129 @@
+@page "/doctor/onboarding"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Your courses - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Doctor">
+    <div class="page-header">
+        @if (_options is not null && !_options.Any(o => o.Status is "Teaching" or "Pending"))
+        {
+            <span class="muted">Step 2 of 2</span>
+            <h1>Finish setting up your account</h1>
+        }
+        else
+        {
+            <h1>Your courses</h1>
+        }
+        <p>Pick the courses you teach. The administrator approves each one, then you see its students and materials.</p>
+    </div>
+
+    @if (_options is null)
+    {
+        <div class="loading">Loading...</div>
+    }
+    else if (_options.Count == 0)
+    {
+        <div class="empty-state">Your university has no courses yet. Contact the administrator.</div>
+    }
+    else
+    {
+        <div class="card onboarding-card">
+            <div class="card-header"><h3>Courses at your university</h3><span class="muted">@_picked.Count selected</span></div>
+            <div class="card-body">
+                <input class="form-input" placeholder="Search courses..." @bind="_search" @bind:event="oninput" />
+                <div class="course-pick-list">
+                    @foreach (var c in Filtered)
+                    {
+                        <label class="course-pick">
+                            <input type="checkbox" checked="@(_picked.Contains(c.CourseId) || c.Status is "Teaching" or "Pending")"
+                                   disabled="@(c.Status is "Teaching" or "Pending")" @onchange="() => Toggle(c.CourseId)" />
+                            <span>@c.Code · @c.Title</span>
+                            @if (c.Status is "Teaching" or "Pending")
+                            {
+                                <span class="status-badge @(c.Status == "Teaching" ? "passed" : "in-progress")">@(c.Status == "Teaching" ? "Teaching" : "Waiting for approval")</span>
+                            }
+                            @if (c.Status == "Rejected") { <span class="muted">Declined before</span> }
+                            @if (c.AcademicYear is int year) { <span class="muted">Year @year</span> }
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_message))
+        {
+            <div class="alert @(_isError ? "alert-error" : "alert-success")" role="status">@_message</div>
+        }
+        <div class="form-actions">
+            <button class="btn btn-primary" @onclick="SendAsync" disabled="@(_sending || _picked.Count == 0)">
+                @(_sending ? "Sending..." : "Send to the administrator")
+            </button>
+            @if (_options.Any(o => o.Status is "Teaching" or "Pending"))
+            {
+                <a class="btn btn-outline" href="/doctor">Go to my dashboard</a>
+            }
+            else if (_picked.Count == 0)
+            {
+                <span class="form-hint">Pick at least one course you teach.</span>
+            }
+        </div>
+    }
+</RoleGate>
+
+@code {
+    private List<DoctorCourseOptionDto>? _options;
+    private readonly HashSet<int> _picked = new();
+    private string _search = "";
+    private bool _sending;
+    private string _message = "";
+    private bool _isError;
+
+    private IEnumerable<DoctorCourseOptionDto> Filtered => string.IsNullOrWhiteSpace(_search)
+        ? _options!
+        : _options!.Where(c => c.Title.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                               || c.Code.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (!AuthService.IsInitialized) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try { _options = await Http.GetFromJsonAsync<List<DoctorCourseOptionDto>>("/api/doctor/course-requests") ?? new(); }
+        catch (Exception) { _options = new(); _message = "Could not load the courses. Refresh the page to try again."; _isError = true; }
+    }
+
+    private void Toggle(int id) { if (!_picked.Remove(id)) _picked.Add(id); }
+
+    private async Task SendAsync()
+    {
+        _sending = true;
+        _message = "";
+        try
+        {
+            var resp = await Http.PostAsJsonAsync("/api/doctor/course-requests", new CreateCourseRequestsRequest(_picked.ToList()));
+            if (resp.IsSuccessStatusCode)
+            {
+                _picked.Clear();
+                _message = "Sent. You'll get a notification when the administrator approves your courses.";
+                _isError = false;
+                await LoadAsync();
+            }
+            else
+            {
+                _message = (await resp.Content.ReadFromJsonAsync<ApiMessage>())?.Message ?? "Could not send. Try again.";
+                _isError = true;
+            }
+        }
+        catch (Exception) { _message = "Could not send. Try again in a moment."; _isError = true; }
+        finally { _sending = false; }
+    }
+
+    private sealed record ApiMessage(string? Message);
+}

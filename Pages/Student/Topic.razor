@@ -1,0 +1,134 @@
+@page "/student/topics/{TopicId:int}"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+
+<PageTitle>@(_lesson?.Title ?? "Topic") - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Student">
+    @if (_notFound)
+    {
+        <div class="alert alert-error">This topic is not part of your subjects.</div>
+    }
+    else if (_lesson is null)
+    {
+        <div class="loading">Preparing your explanation...</div>
+    }
+    else
+    {
+        <div class="g-lesson">
+            <a class="back-link" href="/student/subjects/@_lesson.CourseId"><UiIcon Name="arrow-left" /> @_lesson.CourseTitle</a>
+
+            <section class="g-lesson-section">
+                <div class="g-lesson-head">
+                    <span class="g-label g-now-text">Part 1 · Short lesson</span>
+                    <h1 dir="auto">@_lesson.Title</h1>
+                    @if (_lesson.State == "mastered")
+                    {
+                        <span class="g-tag g-tag-done"><UiIcon Name="check" /> Mastered</span>
+                    }
+                </div>
+
+                @if (_lesson.State == "locked")
+                {
+                    <div class="alert">Finish the topics before this one first. You can read it, but the quiz opens when it is your turn.</div>
+                }
+                @if (_lesson.IsRawLectureText)
+                {
+                    <p class="g-lesson-note">A simplified explanation is not available right now, so this is the lecture text.</p>
+                }
+
+                @foreach (var (part, i) in VisibleParts)
+                {
+                    <article class="lesson-part">
+                        @if (_lesson.Parts.Count > 1) { <span class="g-label">Part @(i + 1) of @_lesson.Parts.Count</span> }
+                        <div class="material-content" dir="auto">@part</div>
+                    </article>
+                }
+                @if (_lesson.OnePartAtATime && _shown < _lesson.Parts.Count)
+                {
+                    <button class="g-btn-ghost g-lesson-more" @onclick="() => _shown++">
+                        Next part (@_shown of @_lesson.Parts.Count)
+                    </button>
+                }
+
+                <a class="g-video" href="@_lesson.YouTubeUrl" target="_blank" rel="noopener">
+                    <span class="g-video-icon"><UiIcon Name="external-link" /></span>
+                    <span class="g-video-text">
+                        <strong>Watch videos on this topic</strong>
+                        <span>Opens a YouTube search in a new tab</span>
+                    </span>
+                </a>
+            </section>
+
+            @if (_lesson.State != "locked" && ReadAll)
+            {
+                <section class="g-lesson-section g-quiz-section">
+                    <div class="g-lesson-head">
+                        <span class="g-label g-accent-text">Part 2 · Mastery quiz</span>
+                        <h2>Get every answer right to earn +1 XP</h2>
+                    </div>
+                    <QuizRunner StartUrl="@($"/api/student/topics/{TopicId}/quiz")" OnResult="OnResult"
+                                PassedText="@(_wasNew ? "Topic mastered. Your next mission is open." : "You already mastered this topic, so no new XP this time.")">
+                        <AfterPass>
+                            @if (_after?.Level is { } level && _wasNew)
+                            {
+                                <div class="g-gain-row">
+                                    <XpBar State="level" Lit="@(level.Completed ? 0 : level.InLevel - 1)" />
+                                    <span class="g-plus">+1 XP</span>
+                                </div>
+                            }
+                            <div class="quiz-summary-actions">
+                                <a class="g-btn-ghost" href="/student/subjects/@_lesson.CourseId">Back to subject map</a>
+                                @if (_after?.Level is { ExamReady: true })
+                                {
+                                    <a class="g-btn g-btn-mint" href="/student/subjects/@_lesson.CourseId/exam">Take the Level @(_after.Level.Level + 1) exam</a>
+                                }
+                                else if (_after?.NextTopicId is int next)
+                                {
+                                    <a class="g-btn g-btn-mint" href="/student/topics/@next">Next mission</a>
+                                }
+                            </div>
+                        </AfterPass>
+                    </QuizRunner>
+                </section>
+            }
+        </div>
+    }
+</RoleGate>
+
+@code {
+    [Parameter] public int TopicId { get; set; }
+
+    private TopicLessonDto? _lesson;
+    private QuizResultDto? _after;
+    private bool _notFound;
+    private int _shown = 1;
+
+    private bool ReadAll => _lesson is not null && (!_lesson.OnePartAtATime || _shown >= _lesson.Parts.Count);
+
+    private IEnumerable<(string, int)> VisibleParts =>
+        _lesson!.Parts.Select((p, i) => (p, i)).Take(_lesson.OnePartAtATime ? _shown : _lesson.Parts.Count);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (!AuthService.IsInitialized) return;
+        _lesson = null;
+        _after = null;
+        _notFound = false;
+        _shown = 1;
+        var resp = await Http.GetAsync($"/api/student/topics/{TopicId}/lesson");
+        if (resp.IsSuccessStatusCode) _lesson = await resp.Content.ReadFromJsonAsync<TopicLessonDto>();
+        else _notFound = true;
+    }
+
+    // A topic mastered before gives no new XP, so the +1 only shows the first time.
+    private bool _wasNew;
+
+    private void OnResult(QuizResultDto result)
+    {
+        _wasNew = result.Passed && _lesson?.State != "mastered";
+        _after = result;
+    }
+}

@@ -13,6 +13,7 @@
 
 <div class="login-container reg-hub">
     <div class="login-scene" aria-hidden="true"></div>
+    <div class="hero-bg" aria-hidden="true"><img class="hero-photo" src="/images/campus-hero.jpg" alt="" decoding="async" /><div class="hero-scrim"></div><div class="hero-glow"></div></div>
     <header class="hub-nav reg-nav">
         <a href="/login" class="login-brand-logo reg-logo">
             <span class="logo-mark brand-sphere"><img src="/images/unisphar-sphere.png" alt="UniSphere" /></span>
@@ -34,7 +35,9 @@
             <div class="alert alert-error">@_serverError</div>
         }
 
-        <EditForm Model="_model" OnValidSubmit="HandleRegister">
+        <SocialSignIn DividerText="or sign up with your email" />
+
+        <EditForm Model="_model" OnValidSubmit="HandleRegister" OnInvalidSubmit="ShowMissingFields" novalidate>
             <DataAnnotationsValidator />
 
             <h3 class="form-section-title">I am a</h3>
@@ -250,7 +253,12 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <InputText id="password" type="password" @bind-Value="_model.Password" placeholder="Min 8 chars, upper + lower + digit + symbol" />
+                    <div class="signin-password">
+                        <InputText id="password" type="@(_showPw ? "text" : "password")" @bind-Value="_model.Password" placeholder="Min 8 chars, upper + lower + digit + symbol" autocomplete="new-password" />
+                        <button type="button" @onclick="() => _showPw = !_showPw" aria-label="@(_showPw ? "Hide password" : "Show password")">
+                            <UiIcon Name="@(_showPw ? "eye-off" : "eye")" />
+                        </button>
+                    </div>
                     <ValidationMessage For="@(() => _model.Password)" />
                     @if (ServerError("Password") is string passwordErr)
                     {
@@ -259,11 +267,20 @@
                 </div>
                 <div class="form-group">
                     <label for="confirmPassword">Confirm password</label>
-                    <InputText id="confirmPassword" type="password" @bind-Value="_model.ConfirmPassword" placeholder="Repeat your password" />
+                    <div class="signin-password">
+                        <InputText id="confirmPassword" type="@(_showConfirm ? "text" : "password")" @bind-Value="_model.ConfirmPassword" placeholder="Repeat your password" autocomplete="new-password" />
+                        <button type="button" @onclick="() => _showConfirm = !_showConfirm" aria-label="@(_showConfirm ? "Hide password" : "Show password")">
+                            <UiIcon Name="@(_showConfirm ? "eye-off" : "eye")" />
+                        </button>
+                    </div>
                     <ValidationMessage For="@(() => _model.ConfirmPassword)" />
                 </div>
             </div>
 
+            @if (_formInvalid)
+            {
+                <div class="validation-message reg-missing" role="alert">Some fields are missing or invalid. Check the fields marked in red above.</div>
+            }
             <button type="submit" class="btn btn-primary" disabled="@_loading">
                 @(_loading ? "Creating account..." : "Register")
             </button>
@@ -279,7 +296,7 @@
     private static readonly string[] Roles = { "Student", "Doctor", "Graduate" };
 
     // Single place to edit the department list.
-    private static readonly string[] Departments =
+    public static readonly string[] Departments =
     {
         "Computer Science", "Information Systems", "Artificial Intelligence",
         "Engineering", "Business", "Medicine", "Other"
@@ -288,6 +305,9 @@
     private readonly RegisterForm _model = new();
     private List<UniversityDto>? _universities;
     private bool _loading;
+    private bool _showPw;
+    private bool _showConfirm;
+    private bool _formInvalid;
     private string? _serverError;
     private Dictionary<string, string[]>? _serverFields;
 
@@ -343,9 +363,22 @@
             ? RegistrationRules.GetMinAge(type)
             : RegistrationRules.GetMinAge(UserType.Student);
 
+    // Blazor skips RegisterForm.Validate while any [Required] field is empty, so the role fields would stay silent until the next press.
+    private void ShowMissingFields(EditContext ctx)
+    {
+        _formInvalid = true;
+        _serverError = null;
+        _serverFields = _model.Validate(new ValidationContext(_model))
+            .SelectMany(r => r.MemberNames.Select(m => (m, r.ErrorMessage ?? "")))
+            .Where(e => !ctx.GetValidationMessages(ctx.Field(e.m)).Any()) // Age has a ValidationMessage too: never show a message twice
+            .GroupBy(e => e.m)
+            .ToDictionary(g => g.Key, g => g.Select(e => e.Item2).ToArray());
+    }
+
     private async Task HandleRegister()
     {
         _loading = true;
+        _formInvalid = false;
         _serverError = null;
         _serverFields = null;
 
@@ -364,8 +397,10 @@
 
             if (result.Succeeded)
             {
-                // The API returns a token, so the user is logged in right away.
-                Nav.NavigateTo(UniSphere.Api.Services.RoleRoutes.HomeFor(result.User?.Role));
+                // The API returns a token, so the user is logged in right away. Students go on to step 2: About you.
+                Nav.NavigateTo(string.Equals(result.User?.Role?.ToString(), "Student", StringComparison.OrdinalIgnoreCase)
+                    ? "/student/onboarding"
+                    : UniSphere.Api.Services.RoleRoutes.HomeFor(result.User?.Role));
                 return;
             }
 
@@ -384,8 +419,6 @@
 
     public class RegisterForm : IValidatableObject
     {
-        private const string EgyptianPhone = @"^(\+20|0)?1[0125]\d{8}$";
-        private const string InternationalPhone = @"^\+?[1-9]\d{7,14}$";
         private const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$";
 
         [Required(ErrorMessage = "First name is required.")]
@@ -400,6 +433,8 @@
         public string LastName { get; set; } = "";
 
         [Required(ErrorMessage = "Phone number is required.")]
+        [RegularExpression(@"^\s*((\+20|0)?1[0125]\d{8}|\+?[1-9]\d{7,14})\s*$",
+            ErrorMessage = "Enter a valid phone number (e.g. 01012345678 or +201012345678).")]
         public string PhoneNumber { get; set; } = "";
 
         [Required(ErrorMessage = "Email is required.")]
@@ -435,12 +470,6 @@
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (!Regex.IsMatch(PhoneNumber.Trim(), EgyptianPhone)
-                && !Regex.IsMatch(PhoneNumber.Trim(), InternationalPhone))
-                yield return new ValidationResult(
-                    "Enter a valid phone number (e.g. 01012345678 or +201012345678).",
-                    new[] { nameof(PhoneNumber) });
-
             if (Age.HasValue
                 && Enum.TryParse<UserType>(Role, ignoreCase: true, out var userType)
                 && (Age.Value < RegistrationRules.GetMinAge(userType) || Age.Value > RegistrationRules.MaxAge))

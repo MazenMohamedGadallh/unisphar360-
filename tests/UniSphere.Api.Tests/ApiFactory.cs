@@ -3,7 +3,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using UniSphere.Api.Data;
 
 namespace UniSphere.Api.Tests;
@@ -67,6 +69,12 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
                 ["RagApi:ApiKey"] = null,
             });
         });
+        // Tests never reach the Python CV model; FakeCvModel stands in for it.
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<UniSphere.Api.Services.ICvModelClient>();
+            services.AddSingleton<UniSphere.Api.Services.ICvModelClient, FakeCvModel>();
+        });
     }
 
     public async Task<string> LoginAsync(string email, string password)
@@ -77,6 +85,16 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<LoginResponse>();
         return body!.Token;
+    }
+
+    // Self-registered doctors wait for an admin; tests that only need a working doctor skip that step.
+    public async Task ConfirmDoctorAsync(string email)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = db.Users.Single(u => u.Email == email);
+        user.RoleVerified = true;
+        await db.SaveChangesAsync();
     }
 
     public HttpClient AuthedClient(string token)
@@ -104,7 +122,12 @@ public class ApiFactory : WebApplicationFactory<UniSphere.Api.Services.TokenServ
         base.Dispose(disposing);
         if (disposing)
         {
-            try { File.Delete(_dbPath); } catch { /* best effort */ }
+            // Pooled connections keep the file open on Windows, so the delete silently failed and the temp folder filled up.
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (var file in new[] { _dbPath, _dbPath + "-wal", _dbPath + "-shm" })
+            {
+                try { File.Delete(file); } catch { /* best effort */ }
+            }
             try
             {
                 if (Directory.Exists(_researchPath))

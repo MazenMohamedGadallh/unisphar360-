@@ -36,23 +36,6 @@ public class AuditLogEntry
     public DateTime Timestamp { get; set; }
 }
 
-public class CareerRecommendationDto
-{
-    public string Title { get; set; } = "";
-    public string Description { get; set; } = "";
-    public string RequiredSkills { get; set; } = "";
-    public string RecommendedCourses { get; set; } = "";
-    public string InternshipTypes { get; set; } = "";
-    public string MatchConfidence { get; set; } = "Medium";
-}
-
-public class SkillGapAnalysis
-{
-    public List<string> CompletedCourses { get; set; } = new();
-    public List<string> PendingCourses { get; set; } = new();
-    public string Recommendation { get; set; } = "";
-}
-
 public class EnrollmentDto
 {
     public int Id { get; set; }
@@ -163,40 +146,7 @@ public class GradProfileCompletionModel
     public List<string> NextActions { get; set; } = [];
 }
 
-public class GradCvModel
-{
-    public int Id { get; set; }
-    public string FileName { get; set; } = "";
-    public string ContentType { get; set; } = "";
-    public long SizeBytes { get; set; }
-    public string ParseStatus { get; set; } = "Pending";
-    public string? ParseError { get; set; }
-    public DateTime UploadedAtUtc { get; set; }
-    public bool HasAnalysis { get; set; }
-    public int? AnalysisId { get; set; }
-    public int TextChars { get; set; }
-}
 
-public class GradCvAnalysisModel
-{
-    public int Id { get; set; }
-    public int CvDocumentId { get; set; }
-    public string? OverallAssessment { get; set; }
-    public int? ScorePercent { get; set; }
-    public List<string> Strengths { get; set; } = [];
-    public List<string> Weaknesses { get; set; } = [];
-    public List<string> Suggestions { get; set; } = [];
-    public List<GradRewriteModel> Rewrites { get; set; } = [];
-    public List<string> Keywords { get; set; } = [];
-    public string ProviderName { get; set; } = "";
-    public string Model { get; set; } = "";
-    public DateTime CreatedAtUtc { get; set; }
-    public List<string> TechnicalSkills { get; set; } = [];
-    public List<string> SoftSkills { get; set; } = [];
-    public List<string> Sections { get; set; } = [];
-    public List<string> ParsingRisks { get; set; } = [];
-    public bool IsDeterministicFallback { get; set; }
-}
 
 public class GradRewriteModel
 {
@@ -250,14 +200,6 @@ public class GradGapRowModel
     public string JobsRequiring { get; set; } = "";
 }
 
-public class GradSkillGapModel
-{
-    public string TargetRole { get; set; } = "";
-    public int CoveragePercent { get; set; }
-    public List<GradGapRowModel> Matched { get; set; } = [];
-    public List<GradGapRowModel> Missing { get; set; } = [];
-    public List<string> RecommendedSteps { get; set; } = [];
-}
 
 public class GradApplicationModel
 {
@@ -271,6 +213,7 @@ public class GradApplicationModel
     public DateTime? FollowUpDate { get; set; }
     public DateTime AppliedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
+    public DateTime? InterviewAtUtc { get; set; }
 }
 
 public class GradStatusCountModel
@@ -324,28 +267,7 @@ public class GradRoadmapSuggestionListModel
     public string Source { get; set; } = "";
 }
 
-public class GradInterviewSessionModel
-{
-    public int Id { get; set; }
-    public string TargetRole { get; set; } = "";
-    public int? JobListingId { get; set; }
-    public string QuestionSource { get; set; } = "Curated";
-    public string? ProviderName { get; set; }
-    public string? Model { get; set; }
-    public DateTime CreatedAtUtc { get; set; }
-    public int AnsweredCount { get; set; }
-    public int TotalCount { get; set; }
-    public List<GradInterviewQuestionModel> Questions { get; set; } = [];
-}
 
-public class GradInterviewQuestionModel
-{
-    public int Id { get; set; }
-    public string QuestionText { get; set; } = "";
-    public string? AnswerText { get; set; }
-    public string? Feedback { get; set; }
-    public int? FeedbackScore { get; set; }
-}
 
 public class GradEventModel
 {
@@ -364,29 +286,6 @@ public class GradActivityItemModel
     public DateTime CreatedAtUtc { get; set; }
 }
 
-public class GradOverviewModel
-{
-    public string FirstName { get; set; } = "";
-    public string FullName { get; set; } = "";
-    public int ProfileCompletionPercent { get; set; }
-    public List<string> ProfileMissingFields { get; set; } = [];
-    public string? CvStatus { get; set; }
-    public DateTime? CvUploadedAtUtc { get; set; }
-    public int? CvAnalysisScore { get; set; }
-    public int MatchingJobsCount { get; set; }
-    public int MatchingJobsAboveThreshold { get; set; }
-    public int SavedJobsCount { get; set; }
-    public int ApplicationsCount { get; set; }
-    public int ApplicationsInProgress { get; set; }
-    public int UpcomingFollowUpsCount { get; set; }
-    public int RoadmapProgressPercent { get; set; }
-    public List<GradGapRowModel> TopSkillGaps { get; set; } = [];
-    public List<string> NextActions { get; set; } = [];
-    public List<GradEventModel> UpcomingEvents { get; set; } = [];
-    public List<GradActivityItemModel> RecentActivity { get; set; } = [];
-    public int UnreadNotifications { get; set; }
-    public int PreviousAnalysisCount { get; set; }
-}
 
 public class GradAnnouncementModel
 {

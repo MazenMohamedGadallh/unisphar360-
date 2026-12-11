@@ -1,0 +1,207 @@
+@page "/student/onboarding"
+@using UniSphere.Api.Dtos
+@inject HttpClient Http
+@inject BlazorAuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Get started - UniSphere 360+</PageTitle>
+
+<RoleGate Roles="Student">
+    <div class="page-header">
+        @if (SigningUp)
+        {
+            <span class="muted">Step 2 of 2</span>
+            <h1>Finish creating your account</h1>
+            <p>Your account is ready. Tell us about you and your subjects so UniSphere can build your study path.</p>
+        }
+        else
+        {
+            <h1>About you</h1>
+            <p>Change your answers any time. Your daily plan and explanations follow them.</p>
+        }
+    </div>
+
+    @if (_profile is null || _catalog is null)
+    {
+        <div class="loading">Loading...</div>
+    }
+    else
+    {
+        <div class="card onboarding-card">
+            <div class="card-header"><h3>About you</h3></div>
+            <div class="card-body">
+                <p class="muted">@_profile.FullName · @(string.IsNullOrWhiteSpace(_profile.UniversityName) ? "No university set" : _profile.UniversityName)@(_profile.AcademicYear is int y ? $" · Year {y}" : "")</p>
+                <div class="form-group">
+                    <label for="goals">Why did you join UniSphere?</label>
+                    <textarea id="goals" class="form-input" rows="2" dir="auto" maxlength="2000" @bind="_goals"
+                              placeholder="For example: I want to raise my grades and stop falling behind."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="problems">What makes studying hard for you?</label>
+                    <textarea id="problems" class="form-input" rows="3" dir="auto" maxlength="2000" @bind="_problems"
+                              placeholder="For example: I forget what I memorize, I can't focus for long, math problems are hard for me."></textarea>
+                </div>
+                <button class="btn btn-outline" @onclick="SuggestTagsAsync" disabled="@(_tagging || string.IsNullOrWhiteSpace(_problems))">
+                    <UiIcon Name="sparkles" /> @(_tagging ? "Reading..." : "Find my study needs")
+                </button>
+                <div class="tag-choices" role="group" aria-label="Study needs">
+                    @foreach (var (tag, label, hint) in TagOptions)
+                    {
+                        <label class="tag-choice @(_tags.Contains(tag) ? "on" : "")">
+                            <input type="checkbox" checked="@_tags.Contains(tag)" @onchange="() => ToggleTag(tag)" />
+                            <span><strong>@label</strong><br /><span class="muted">@hint</span></span>
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card onboarding-card">
+            <div class="card-header"><h3>Your subjects this term</h3><span class="muted">@_current.Count selected</span></div>
+            <div class="card-body">
+                <input class="form-input" placeholder="Search subjects..." @bind="_currentSearch" @bind:event="oninput" />
+                <div class="course-pick-list">
+                    @foreach (var c in Filter(_currentSearch))
+                    {
+                        <label class="course-pick">
+                            <input type="checkbox" checked="@_current.Contains(c.Id)" @onchange="() => ToggleCurrent(c.Id)" />
+                            <span>@c.Code · @c.Title</span>
+                            @if (c.AcademicYear is int year) { <span class="muted">Year @year</span> }
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card onboarding-card">
+            <div class="card-header"><h3>Last year's grades</h3><span class="muted">@_grades.Count entered</span></div>
+            <div class="card-body">
+                <p class="muted">Pick the grade you got in each subject you already finished. Leave the rest empty.</p>
+                <input class="form-input" placeholder="Search subjects..." @bind="_previousSearch" @bind:event="oninput" />
+                <div class="course-pick-list">
+                    @foreach (var c in Filter(_previousSearch).Where(c => !_current.Contains(c.Id)))
+                    {
+                        <div class="course-pick">
+                            <span>@c.Code · @c.Title</span>
+                            <select class="form-select grade-select" aria-label="Grade in @c.Title"
+                                    value="@_grades.GetValueOrDefault(c.Id, "")" @onchange="e => SetGrade(c.Id, e.Value?.ToString())">
+                                <option value="">Not taken</option>
+                                @foreach (var g in Grades)
+                                {
+                                    <option value="@g">@g</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <div class="alert alert-error">@_error</div>
+        }
+        <div class="form-actions">
+            <button class="btn btn-primary" @onclick="SaveAsync" disabled="@(_saving || _current.Count == 0)">
+                @(_saving ? "Saving..." : SigningUp ? "Finish sign-up" : "Save")
+            </button>
+            @if (_current.Count == 0)
+            {
+                <span class="form-hint">Pick at least one subject for this term.</span>
+            }
+        </div>
+    }
+</RoleGate>
+
+@code {
+    private static readonly string[] Grades = { "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "F" };
+    private static readonly (string Tag, string Label, string Hint)[] TagOptions =
+    {
+        ("memorization", "Memorizing is hard", "You get the key points only, with memory aids."),
+        ("focus", "Hard to focus for long", "Lessons come in shorter parts."),
+        ("slow_understanding", "I need more time to understand", "Explanations come with more examples."),
+        ("calculations", "Math and problems are hard", "Worked examples step by step, then practice from easy to hard."),
+    };
+
+    private StudentProfileDto? _profile;
+    private bool SigningUp => _profile is { Completed: false };
+    private List<StudentCatalogCourseDto>? _catalog;
+    private string _goals = "";
+    private string _problems = "";
+    private HashSet<string> _tags = new();
+    private HashSet<int> _current = new();
+    private Dictionary<int, string> _grades = new();
+    private string _currentSearch = "";
+    private string _previousSearch = "";
+    private bool _tagging;
+    private bool _saving;
+    private string _error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!AuthService.IsInitialized) await AuthService.RestoreSessionAsync();
+        if (!AuthService.IsInitialized) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _profile = await Http.GetFromJsonAsync<StudentProfileDto>("/api/student/profile");
+            _catalog = await Http.GetFromJsonAsync<List<StudentCatalogCourseDto>>("/api/student/profile/catalog") ?? new();
+            if (_profile is not null)
+            {
+                _goals = _profile.Goals;
+                _problems = _profile.Problems;
+                _tags = _profile.Tags.ToHashSet();
+                _current = _profile.CurrentCourseIds.ToHashSet();
+                _grades = _profile.PreviousGrades.ToDictionary(g => g.CourseId, g => g.GradeLetter);
+            }
+        }
+        catch (Exception) { _error = "Could not load your profile. Refresh the page to try again."; }
+    }
+
+    private IEnumerable<StudentCatalogCourseDto> Filter(string search) =>
+        string.IsNullOrWhiteSpace(search)
+            ? _catalog!
+            : _catalog!.Where(c => c.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+                                   || c.Code.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+    private void ToggleTag(string tag) { if (!_tags.Remove(tag)) _tags.Add(tag); }
+    private void ToggleCurrent(int id) { if (!_current.Remove(id)) { _current.Add(id); _grades.Remove(id); } }
+    private void SetGrade(int id, string? grade)
+    {
+        if (string.IsNullOrWhiteSpace(grade)) _grades.Remove(id);
+        else _grades[id] = grade;
+    }
+
+    private async Task SuggestTagsAsync()
+    {
+        _tagging = true;
+        try
+        {
+            var resp = await Http.PostAsJsonAsync("/api/student/profile/tags", new TagTextRequest(_problems));
+            var tags = resp.IsSuccessStatusCode ? await resp.Content.ReadFromJsonAsync<List<string>>() : null;
+            if (tags is not null) _tags = tags.ToHashSet();
+        }
+        catch (Exception) { _error = "Could not read your answer right now. Pick your study needs below."; }
+        finally { _tagging = false; }
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _error = "";
+        try
+        {
+            var resp = await Http.PutAsJsonAsync("/api/student/profile", new SaveStudentProfileRequest(
+                _goals, _problems, _tags.ToList(), _current.ToList(),
+                _grades.Select(g => new PreviousGradeDto(g.Key, g.Value)).ToList()));
+            if (resp.IsSuccessStatusCode) Nav.NavigateTo("/dashboard");
+            else _error = "Could not save. Check your grades and try again.";
+        }
+        catch (Exception) { _error = "Could not save. Try again in a moment."; }
+        finally { _saving = false; }
+    }
+}
