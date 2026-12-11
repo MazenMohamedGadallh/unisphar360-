@@ -111,10 +111,10 @@ dotnet test tests/UniSphere.Api.Tests/UniSphere.Api.Tests.csproj
 
 | Role | Email | Password |
 |---|---|---|
-| Student | mazenmohamed@unisphere.edu | Password123! |
-| Graduate | graduate@unisphere.edu | Graduate123! |
-| Doctor | doctor@unisphere.edu | Doctor123! |
-| Admin | admin@unisphere.edu | Admin123! |
+| Student | mazenmohamed@unisphere.edu | cWPi49Ak9ylcOh9n |
+| Graduate | graduate@unisphere.edu | aWBpg99GrSBrub8x |
+| Doctor | doctor@unisphere.edu | U2nvubxgIEPfzRCB |
+| Admin | admin@unisphere.edu | Xgql6HMidM7eKn2MLT6b3X5d |
 
 The Graduate account ships with a career-starter bundle: profile + skills, 12 labeled demo jobs, 2 applications, 1 saved job, roadmap steps, settings. Without AI keys configured, AI features fail with an explicit 503 (never fake output); the curated interview bank and deterministic matching work offline.
 
